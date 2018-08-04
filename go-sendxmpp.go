@@ -1,3 +1,6 @@
+/* Copyright 2018 Martin Dosch
+Licensed under the "MIT License" */
+
 package main
 
 import (
