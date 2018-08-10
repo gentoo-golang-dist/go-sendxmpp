@@ -44,7 +44,7 @@ account details via command line options:
 Usage: go-sendxmpp [-cdtx] [-f value] [--help] [-j value] [-p value] [-r value] [-u value] [parameters ...]
  -c, --chatroom    Send message to a chatroom.
  -d, --debug       Show debugging info.
- -f, --file=value  Set configuration file. (Default: ~/.sendxmppr)
+ -f, --file=value  Set configuration file. (Default: ~/.sendxmpprc)
      --help        Show help.
  -j, --jserver=value
                    XMPP server address.
