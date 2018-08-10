@@ -48,6 +48,8 @@ Usage: go-sendxmpp [-cdtx] [-f value] [--help] [-j value] [-p value] [-r value] 
      --help        Show help.
  -j, --jserver=value
                    XMPP server address.
+ -m, --message=value
+                   Set file including the message.
  -p, --password=value
                    Password for XMPP account.
  -r, --resource=value
