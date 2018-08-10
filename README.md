@@ -42,23 +42,25 @@ account details via command line options:
 ```plain
 ./go-sendxmpp --help
 Usage: go-sendxmpp [-cdtx] [-f value] [--help] [-j value] [-p value] [-r value] [-u value] [parameters ...]
- -c, --chatroom    Send message to a chatroom.
- -d, --debug       Show debugging info.
- -f, --file=value  Set configuration file. (Default: ~/.sendxmpprc)
-     --help        Show help.
+-c, --chatroom     Send message to a chatroom.
+ -d, --debug        Show debugging info.
+ -f, --file=value   Set configuration file. (Default: ~/.sendxmpprc)
+     --help         Show help.
+ -i, --interactive  Interactive mode (for use with e.g. 'tail -f').
  -j, --jserver=value
-                   XMPP server address.
+                    XMPP server address.
  -m, --message=value
-                   Set file including the message.
+                    Set file including the message.
  -p, --password=value
-                   Password for XMPP account.
+                    Password for XMPP account.
  -r, --resource=value
-                   Set resource. When sending to a chatroom this is used as
-                   'alias'. (Default: go-sendxmpp)
- -t, --tls         Use TLS.
+                    Set resource. When sending to a chatroom this is used as
+                    'alias'. (Default: go-sendxmpp)
+ -t, --tls          Use TLS.
  -u, --username=value
-                   Username for XMPP account.
- -x, --start-tls   Use StartTLS.
+                    Username for XMPP account.
+ -x, --start-tls    Use StartTLS.
+
 ```
 
 ### examples
@@ -79,4 +81,10 @@ Send a message to two groupchats (`-c`) using a configuration file.
 
 ```bash
 cat message.txt | ./go-sendxmpp -cf ./sendxmpp chat1@conference.example.com chat2@conference.example.com
+```
+
+Send file changes to two groupchats (`-c`) using a configuration file.
+
+```bash
+tail -f example.log | ./go-sendxmpp -cif ./sendxmpp chat1@conference.example.com chat2@conference.example.com
 ```
