@@ -302,14 +302,9 @@ func main() {
 		for _, recipient := range recipients {
 
 			// Join the MUC.
-			mucStatus, err := client.JoinMUCNoHistory(recipient, *flagResource)
+			_, err := client.JoinMUCNoHistory(recipient, *flagResource)
 			if err != nil {
 				log.Fatal(err)
-			}
-
-			// Exit if Status is > 300, see https://xmpp.org/registrar/mucstatus.html
-			if mucStatus > 300 {
-				log.Fatal("Couldn't join MUC. Status:", mucStatus)
 			}
 		}
 
