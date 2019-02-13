@@ -50,7 +50,7 @@ func parseConfig(configPath string) (configuration, error) {
 			// Get home directory.
 			home := curUser.HomeDir
 			if home == "" {
-				return output, errors.New("No home directory found.")
+				return output, errors.New("no home directory found")
 			}
 			configPath = home + "/.sendxmpprc"
 		}
