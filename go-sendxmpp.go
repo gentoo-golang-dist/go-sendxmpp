@@ -13,7 +13,6 @@ import (
 	"os/user"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/mattn/go-xmpp"                // BSD-3-Clause
 	"github.com/pborman/getopt/v2"            // BSD-3-Clause
@@ -353,5 +352,9 @@ func main() {
 		}
 	}
 
-	time.Sleep(1 * time.Second)
+	// Close XMPP connection
+	err = client.Close()
+	if err != nil {
+		log.Fatal(err)
+	}
 }
