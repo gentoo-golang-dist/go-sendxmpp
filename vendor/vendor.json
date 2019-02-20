@@ -1,0 +1,19 @@
+{
+	"comment": "",
+	"ignore": "test",
+	"package": [
+		{
+			"checksumSHA1": "F0EUIs4TuxSnrzbd/SfZdseDtmc=",
+			"path": "github.com/mattn/go-xmpp",
+			"revision": "6093f50721ed2204a87a81109ca5a466a5bec6c1",
+			"revisionTime": "2019-01-24T09:32:44Z"
+		},
+		{
+			"checksumSHA1": "MJT8XvrS9QMyfN41clFA7Dgp5Qk=",
+			"path": "salsa.debian.org/mdosch-guest/gopkg/jid",
+			"revision": "a8de3cd91b5855c3ce84c110472af83feca3042c",
+			"revisionTime": "2018-08-15T18:24:15Z"
+		}
+	],
+	"rootPath": "salsa.debian.org/mdosch-guest/go-sendxmpp"
+}
