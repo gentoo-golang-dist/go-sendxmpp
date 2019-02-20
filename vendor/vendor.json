@@ -9,6 +9,12 @@
 			"revisionTime": "2019-01-24T09:32:44Z"
 		},
 		{
+			"checksumSHA1": "ga3iSYiBaWixOMzuEdqiWSKboIY=",
+			"path": "github.com/pborman/getopt/v2",
+			"revision": "7402d34a12a86832e3faea504d412c319b3bf1a1",
+			"revisionTime": "2019-01-30T02:22:37Z"
+		},
+		{
 			"checksumSHA1": "MJT8XvrS9QMyfN41clFA7Dgp5Qk=",
 			"path": "salsa.debian.org/mdosch-guest/gopkg/jid",
 			"revision": "a8de3cd91b5855c3ce84c110472af83feca3042c",
