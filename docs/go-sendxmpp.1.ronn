@@ -16,7 +16,7 @@ The account data is expected at `~/.sendxmpprc` if no other configuration file l
 * `-c`, `--chatroom`=[<value>]:
 Send message to a chatroom.
 
-* `-d`, `--debug`:        
+* `-d`, `--debug`:
 Show debugging info.
 
 * `-f`, `--file`=[<value>]:
@@ -41,7 +41,7 @@ Password for XMPP account.
 Set resource. When sending to a chatroom this is used as
 'alias'. (Default: go-sendxmpp)
 
-* `-t`, `--tls`:          
+* `-t`, `--tls`:
 Use TLS.
 
 * `-u`, `--username`=[<value>]:
