@@ -76,7 +76,6 @@ func parseConfig(configPath string) (configuration, error) {
 	if err != nil {
 		return output, err
 	}
-	defer file.Close()
 	scanner := bufio.NewScanner(file)
 	scanner.Split(bufio.ScanLines)
 
@@ -111,6 +110,7 @@ func parseConfig(configPath string) (configuration, error) {
 			}
 		}
 	}
+	file.Close()
 
 	return output, err
 }
@@ -132,7 +132,6 @@ func readMessage(messageFilePath string) (string, error) {
 	if err != nil {
 		return output, err
 	}
-	defer file.Close()
 	scanner := bufio.NewScanner(file)
 	scanner.Split(bufio.ScanLines)
 
@@ -150,6 +149,8 @@ func readMessage(messageFilePath string) (string, error) {
 			return "", err
 		}
 	}
+
+	file.Close()
 
 	return output, err
 }
