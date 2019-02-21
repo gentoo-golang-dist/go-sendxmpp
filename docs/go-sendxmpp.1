@@ -1,0 +1,77 @@
+.\" generated with Ronn/v0.7.3
+.\" http://github.com/rtomayko/ronn/tree/0.7.3
+.
+.TH "GO\-SENDXMPP" "1" "February 2019" "" "go-sendxmpp"
+.
+.SH "NAME"
+\fBgo\-sendxmpp\fR \- A little tool to send messages to an XMPP contact or MUC\.
+.
+.SH "SYNOPSIS"
+go\-sendxmpp` [\-cdtx] [\-f value] [\-\-help] [\-j value] [\-p value] [\-r value] [\-u value] [parameters \.\.\.]
+.
+.SH "DESCRIPTION"
+A little tool to send messages to an XMPP contact or MUC inspired by (but not as powerful as) \fBsendxmpp\fR\.
+.
+.br
+You can either pipe a programs output to \fBgo\-sendxmpp\fR, write in your terminal (put \fB^D\fR in a new line to finish) or send the input from a file (\fB\-m\fR or \fB\-\-message\fR)\.
+.
+.br
+The account data is expected at \fB~/\.sendxmpprc\fR if no other configuration file location is specified with \fB\-f\fR or \fB\-\-file\fR\.
+.
+.SH "OPTIONS"
+.
+.IP "\(bu" 4
+\fB\-c\fR, \fB\-\-chatroom\fR=[\fIvalue\fR]: Send message to a chatroom\.
+.
+.IP "\(bu" 4
+\fB\-d\fR, \fB\-\-debug\fR:
+.
+.br
+Show debugging info\.
+.
+.IP "\(bu" 4
+\fB\-f\fR, \fB\-\-file\fR=[\fIvalue\fR]: Set configuration file\. (Default: ~/\.sendxmpprc)
+.
+.IP "\(bu" 4
+\fB\-\-help\fR: Show help\.
+.
+.IP "\(bu" 4
+\fB\-i\fR, \fB\-\-interactive\fR: Interactive mode (for use with e\.g\. `tail \-f)\.
+.
+.IP "\(bu" 4
+\fB\-j\fR, \fB\-\-jserver\fR=[\fIvalue\fR]: XMPP server address\.
+.
+.IP "\(bu" 4
+\fB\-m\fR, \fB\-\-message\fR=[\fIvalue\fR]: Set file including the message\.
+.
+.IP "\(bu" 4
+\fB\-p\fR, \fB\-\-password\fR=[\fIvalue\fR]: Password for XMPP account\.
+.
+.IP "\(bu" 4
+\fB\-r\fR, \fB\-\-resource\fR=[\fIvalue\fR]: Set resource\. When sending to a chatroom this is used as \'alias\'\. (Default: go\-sendxmpp)
+.
+.IP "\(bu" 4
+\fB\-t\fR, \fB\-\-tls\fR:
+.
+.br
+Use TLS\.
+.
+.IP "\(bu" 4
+\fB\-u\fR, \fB\-\-username\fR=[\fIvalue\fR]: Username for XMPP account\.
+.
+.IP "\(bu" 4
+\fB\-x\fR, \fB\-\-start\-tls\fR: Use StartTLS\.
+.
+.IP "" 0
+.
+.SH "AUTHOR"
+Written by Martin Dosch\.
+.
+.SH "REPORTING BUGS"
+Report bugs at https://salsa\.debian\.org/mdosch\-guest/go\-sendxmpp/issues
+.
+.SH "COPYRIGHT"
+Copyright (c) 2018 Martin Dosch License: MIT License
+.
+.SH "SEE ALSO"
+go\-sendxmpp(5), sendxmpp(1)
