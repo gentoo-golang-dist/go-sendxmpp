@@ -15,12 +15,6 @@
 			"revisionTime": "2019-04-09T18:44:31Z"
 		},
 		{
-			"checksumSHA1": "676jBsBJIXqw/YGXnvbZHTbhWhw=",
-			"path": "salsa.debian.org/mdosch-guest/go-sendxmpp",
-			"revision": "a258d35367c53fee8eead25decc930081e02fab3",
-			"revisionTime": "2019-03-25T18:16:44Z"
-		},
-		{
 			"checksumSHA1": "MJT8XvrS9QMyfN41clFA7Dgp5Qk=",
 			"path": "salsa.debian.org/mdosch-guest/gopkg/jid",
 			"revision": "a8de3cd91b5855c3ce84c110472af83feca3042c",
