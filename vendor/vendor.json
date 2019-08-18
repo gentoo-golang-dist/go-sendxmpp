@@ -9,10 +9,16 @@
 			"revisionTime": "2019-01-24T09:32:44Z"
 		},
 		{
-			"checksumSHA1": "ga3iSYiBaWixOMzuEdqiWSKboIY=",
+			"checksumSHA1": "KlQwE6w5hLQlrQQd4oXmNzawGNs=",
 			"path": "github.com/pborman/getopt/v2",
-			"revision": "7402d34a12a86832e3faea504d412c319b3bf1a1",
-			"revisionTime": "2019-01-30T02:22:37Z"
+			"revision": "ee0cd42419d3adee9239dbd1c375717fe482dac7",
+			"revisionTime": "2019-04-09T18:44:31Z"
+		},
+		{
+			"checksumSHA1": "676jBsBJIXqw/YGXnvbZHTbhWhw=",
+			"path": "salsa.debian.org/mdosch-guest/go-sendxmpp",
+			"revision": "a258d35367c53fee8eead25decc930081e02fab3",
+			"revisionTime": "2019-03-25T18:16:44Z"
 		},
 		{
 			"checksumSHA1": "MJT8XvrS9QMyfN41clFA7Dgp5Qk=",
