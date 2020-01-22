@@ -72,8 +72,7 @@ func MarshalJID(input string) (string, error) {
 
 	domainpart = strings.TrimSuffix(domainpart, ".")
 
-	if !utf8.ValidString(localpart) || !utf8.ValidString(domainpart) ||
-		!utf8.ValidString(resourcepart) {
+	if !utf8.ValidString(localpart) || !utf8.ValidString(domainpart) || !utf8.ValidString(resourcepart) {
 		return input, errors.New("Invalid JID: " + input)
 	}
 
