@@ -16,9 +16,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mattn/go-xmpp"                // BSD-3-Clause
-	"github.com/pborman/getopt/v2"            // BSD-3-Clause
-	"salsa.debian.org/mdosch-guest/gopkg/jid" // BSD-2-Clause
+	"github.com/mattn/go-xmpp"     // BSD-3-Clause
+	"github.com/pborman/getopt/v2" // BSD-3-Clause
 )
 
 type configuration struct {
@@ -202,7 +201,7 @@ func main() {
 
 	// Check that all recipient JIDs are valid.
 	for i, recipient := range recipients {
-		validatedJid, err := jid.MarshalJID(recipient)
+		validatedJid, err := MarshalJID(recipient)
 		if err != nil {
 			log.Fatal(err)
 		}
