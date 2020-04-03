@@ -285,6 +285,8 @@ func main() {
 
 			if err := scanner.Err(); err != nil {
 				if err != io.EOF {
+					// Close connection and quit.
+					_ = client.Close()
 					log.Fatal(err)
 				}
 			}
@@ -299,6 +301,9 @@ func main() {
 			// Join the MUC.
 			_, err := client.JoinMUCNoHistory(recipient, *flagResource)
 			if err != nil {
+				// Try to nicely close connection,
+				// even if there was an error joining.
+				_ = client.Close()
 				log.Fatal(err)
 			}
 		}
@@ -313,6 +318,9 @@ func main() {
 					_, err = client.Send(xmpp.Chat{Remote: recipient,
 						Type: "groupchat", Text: message})
 					if err != nil {
+						// Try to nicely close connection,
+						// even if there was an error sending.
+						_ = client.Close()
 						log.Fatal(err)
 					}
 				}
@@ -323,6 +331,9 @@ func main() {
 				_, err = client.Send(xmpp.Chat{Remote: recipient,
 					Type: "groupchat", Text: message})
 				if err != nil {
+					// Try to nicely close connection,
+					// even if there was an error sending.
+					_ = client.Close()
 					log.Fatal(err)
 				}
 			}
@@ -348,6 +359,9 @@ func main() {
 					_, err = client.Send(xmpp.Chat{Remote: recipient,
 						Type: "chat", Text: message})
 					if err != nil {
+						// Try to nicely close connection,
+						// even if there was an error sending.
+						_ = client.Close()
 						log.Fatal(err)
 					}
 				}
@@ -357,6 +371,9 @@ func main() {
 				_, err = client.Send(xmpp.Chat{Remote: recipient, Type: "chat",
 					Text: message})
 				if err != nil {
+					// Try to nicely close connection,
+					// even if there was an error sending.
+					_ = client.Close()
 					log.Fatal(err)
 				}
 			}
