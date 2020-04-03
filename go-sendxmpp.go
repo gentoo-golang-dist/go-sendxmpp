@@ -1,4 +1,4 @@
-/* Copyright 2018 Martin Dosch
+/* Copyright 2018 - 2020 Martin Dosch
 
 Licensed under the "MIT License" */
 
