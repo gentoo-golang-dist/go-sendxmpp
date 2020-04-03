@@ -1,4 +1,4 @@
-// Original taken from mellium.im/xmpp/jid and adjusted for my needs.
+// Original taken from mellium.im/xmpp/jid (BSD 2-Clause) and adjusted for my needs.
 
 package main
 
