@@ -1,0 +1,17 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: go-sendxmpp
+Upstream-Contact: Martin Dosch <spam-debian@mdosch.de> 
+Source: https://salsa.debian.org/mdosch-guest/go-sendxmpp
+Files-Excluded:
+  vendor
+
+Files: *
+Copyright: 2018 - 2020 
+License: BSD 2-CLAUSE
+
+Files: debian/*
+Copyright: 2020 Martin Dosch <spam-debian@mdosch.de>
+License: BSD 2-CLAUSE
+Comment: Debian packaging is licensed under the same terms as upstream
+
+License: BSD 2-CLAUSE

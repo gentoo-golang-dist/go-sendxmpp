@@ -1,0 +1,5 @@
+46922d77300542b5ae6b46d3f2078700  usr/bin/go-sendxmpp
+3c9b42e087ac59e9a40ed0cc1718228d  usr/share/doc/go-sendxmpp/changelog.Debian.gz
+52005f0dfec1d27e803944948a29417c  usr/share/doc/go-sendxmpp/copyright
+6e30bf2aa333a8ad0e943845f817b36a  usr/share/man/man1/go-sendxmpp.1.gz
+003347461feaff4573321aa92f55fe45  usr/share/man/man5/go-sendxmpp.5.gz
