@@ -24,7 +24,7 @@ Report bugs at https://salsa.debian.org/mdosch-guest/go-sendxmpp/issues
 ## COPYRIGHT
 
 Copyright (c) 2018 Martin Dosch
-License: MIT License
+License: BSD 2-clause License
 
 ## SEE ALSO
 
