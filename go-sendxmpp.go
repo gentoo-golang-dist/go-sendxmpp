@@ -200,6 +200,15 @@ func main() {
 		log.Fatal("Use either TLS or StartTLS.")
 	}
 
+	// Check that all recipient JIDs are valid.
+	for i, recipient := range recipients {
+		validatedJid, err := MarshalJID(recipient)
+		if err != nil {
+			log.Fatal(err)
+		}
+		recipients[i] = validatedJid
+	}
+
 	// Read configuration file if user, server or password is not specified.
 	if *flagUser == "" || *flagServer == "" || *flagPassword == "" {
 		// Read configuration from file.
