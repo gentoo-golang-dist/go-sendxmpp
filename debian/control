@@ -1,7 +1,7 @@
 Source: go-sendxmpp
 Maintainer: Debian Go Packaging Team <team+pkg-go@tracker.debian.org>
 Uploaders: Martin Dosch <spam-debian@mdosch.de>
-Section: devel
+Section: net
 Testsuite: autopkgtest-pkg-go
 Priority: optional
 Build-Depends: debhelper-compat (= 12),
