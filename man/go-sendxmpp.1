@@ -4,7 +4,7 @@
 .SH "NAME"
 \fBgo\-sendxmpp\fR \- A little tool to send messages to an XMPP contact or MUC\.
 .SH "SYNOPSIS"
-\fBgo\-sendxmpp\fR [\-cdtx] [\-f value] [\-\-help] [\-j value] [\-p value] [\-r value] [\-u value] [parameters \|\.\|\.\|\.]
+\fBgo\-sendxmpp\fR [\-cdintx] [\-f value] [\-\-help] [\-j value] [\-m value] [\-p value] [\-r value] [\-u value] [parameters \|\.\|\.\|\.]
 .SH "DESCRIPTION"
 A little tool to send messages to an XMPP contact or MUC inspired by (but not as powerful as) \fBsendxmpp\fR\.
 .br
@@ -33,6 +33,9 @@ XMPP server address\.
 .TP
 \fB\-m\fR, \fB\-\-message\fR=[\fIvalue\fR]
 Set file including the message\.
+.TP
+\fB\-n\fR, \fB\-\-no\-tls\-verify\fR
+Skip verification of TLS certificates (not recommended)\.
 .TP
 \fB\-p\fR, \fB\-\-password\fR=[\fIvalue\fR]
 Password for XMPP account\.

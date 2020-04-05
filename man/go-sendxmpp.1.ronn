@@ -3,7 +3,7 @@ go-sendxmpp(1) -- A little tool to send messages to an XMPP contact or MUC.
 
 ## SYNOPSIS
 
-`go-sendxmpp` [-cdtx] [-f value] [--help] [-j value] [-p value] [-r value] [-u value] [parameters ...]
+`go-sendxmpp` [-cdintx] [-f value] [--help] [-j value] [-m value] [-p value] [-r value] [-u value] [parameters ...]
 
 ## DESCRIPTION
 
@@ -33,6 +33,9 @@ XMPP server address.
 
 * `-m`, `--message`=[<value>]:
 Set file including the message.
+
+* `-n`, `--no-tls-verify`:
+Skip verification of TLS certificates (not recommended).
 
 * `-p`, `--password`=[<value>]:
 Password for XMPP account.

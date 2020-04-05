@@ -179,6 +179,8 @@ func main() {
 	flagFile := getopt.StringLong("file", 'f', "", "Set configuration file. (Default: ~/.sendxmpprc)")
 	flagMessageFile := getopt.StringLong("message", 'm', "", "Set file including the message.")
 	flagInteractive := getopt.BoolLong("interactive", 'i', "Interactive mode (for use with e.g. 'tail -f').")
+	flagSkipVerify := getopt.BoolLong("no-tls-verify", 'n',
+		"Skip verification of TLS certificates (not recommended).")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -244,6 +246,7 @@ func main() {
 	var tlsConfig tls.Config
 	tlsConfig.ServerName = strings.Split(server, ":")[0]
 	tlsConfig.NextProtos = append(tlsConfig.NextProtos, "xmpp-client")
+	tlsConfig.InsecureSkipVerify = *flagSkipVerify
 
 	// Set XMPP connection options.
 	options := xmpp.Options{
