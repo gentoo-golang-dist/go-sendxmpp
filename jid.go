@@ -1,8 +1,8 @@
 // Copyright 2014 The Mellium Contributors.
-// Use of this source code is governed by the BSD 2-clause
+// Use of this source code is governed by the BSD-2-clause
 // license that can be found in the LICENSE-mellium file.
 
-// Original taken from mellium.im/xmpp/jid (BSD 2-Clause) and adjusted for my needs.
+// Original taken from mellium.im/xmpp/jid (BSD-2-Clause) and adjusted for my needs.
 // Copyright 2020 Martin Dosch
 
 package main
