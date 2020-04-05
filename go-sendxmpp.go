@@ -244,7 +244,7 @@ func main() {
 
 	// Use ALPN
 	var tlsConfig tls.Config
-	tlsConfig.ServerName = strings.Split(server, ":")[0]
+	tlsConfig.ServerName = strings.Split(user, "@")[1]
 	tlsConfig.NextProtos = append(tlsConfig.NextProtos, "xmpp-client")
 	tlsConfig.InsecureSkipVerify = *flagSkipVerify
 
