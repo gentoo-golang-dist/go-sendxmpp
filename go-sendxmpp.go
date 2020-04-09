@@ -276,7 +276,7 @@ func main() {
 	}
 
 	if *flagHttpUpload != "" {
-		message = httpUpload(client, strings.Split(server, ":")[0],
+		message = httpUpload(client, tlsConfig.ServerName,
 			*flagHttpUpload)
 	}
 
