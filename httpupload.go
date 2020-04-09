@@ -5,7 +5,6 @@
 // TODO:
 // * Check filesize limit before trying to send
 // * Check IQ replies for type='error'
-// * Send link OOB
 // * Update Manpages
 
 package main
