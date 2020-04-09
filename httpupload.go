@@ -190,11 +190,10 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 		log.Fatal(err)
 	}
 	req.Header.Set("Content-Type", mimeType)
-	resp, err := httpClient.Do(req)
+	_, err = httpClient.Do(req)
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(resp.StatusCode)
 
 	// Return http link
 	return iqHttpUploadSlotXML.Get.URL
