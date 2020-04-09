@@ -25,6 +25,9 @@ Set configuration file. (Default: ~/.sendxmpprc)
 * `--help`:
 Show help.
 
+* `--http-upload=`[<value>]:
+Send a file via http-upload.
+
 * `-i`, `--interactive`:
 Interactive mode (for use with e.g. `tail -f`).
 
