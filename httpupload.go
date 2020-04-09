@@ -164,8 +164,8 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 		log.Fatal("No http upload component found.")
 	}
 	for _, r := range iqDiscoInfoXML.X {
-		for _, t := range r.Field {
-			if t.Var == "max-file-size" {
+		for i, t := range r.Field {
+			if t.Var == "max-file-size" && r.Field[i-1].Value == "urn:xmpp:http:upload:0" {
 				maxFileSize, err = strconv.ParseInt(t.Value, 10, 64)
 				if err != nil {
 					log.Fatal("Error while checking server maximum http upload file size.")
