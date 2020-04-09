@@ -243,6 +243,17 @@ func main() {
 		password = *flagPassword
 	}
 
+	if (*flagHttpUpload != "") && (*flagInteractive || (*flagMessageFile != "")) {
+		if *flagInteractive {
+			log.Fatal("Interactive mode and http upload can't" +
+				" be used at the same time.")
+		}
+		if *flagMessageFile != "" {
+			log.Fatal("You can't send a message while using" +
+				" http upload.")
+		}
+	}
+
 	// Use ALPN
 	var tlsConfig tls.Config
 	tlsConfig.ServerName = strings.Split(user, "@")[1]
