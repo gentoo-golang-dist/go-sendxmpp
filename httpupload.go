@@ -122,7 +122,7 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 	// Get file name
 	fileName := filepath.Base(filePath)
 
-	// IQDiscoItemsType server for disco#items
+	// Query server for disco#items
 	id := getID()
 	c := make(chan xmpp.IQ)
 	go getIQ(client, id, c)
