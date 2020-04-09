@@ -167,6 +167,7 @@ func main() {
 
 	// Define command line flags.
 	flagHelp := getopt.BoolLong("help", 0, "Show help.")
+	flagHttpUpload := getopt.StringLong("http-upload", 0, "", "Send a file via http-upload.")
 	flagDebug := getopt.BoolLong("debug", 'd', "Show debugging info.")
 	flagServer := getopt.StringLong("jserver", 'j', "", "XMPP server address.")
 	flagUser := getopt.StringLong("username", 'u', "", "Username for XMPP account.")
@@ -272,6 +273,11 @@ func main() {
 	client, err := options.NewClient()
 	if err != nil {
 		log.Fatal(err)
+	}
+
+	if *flagHttpUpload != "" {
+		message = httpUpload(client, strings.Split(server, ":")[0],
+			*flagHttpUpload)
 	}
 
 	// Skip reading message if '-i' or '--interactive' is set to work with e.g. 'tail -f'.
