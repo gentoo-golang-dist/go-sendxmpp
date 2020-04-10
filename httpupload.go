@@ -5,7 +5,6 @@
 // TODO:
 // * Check IQ replies for type='error' and type='wait'
 // 	* What to do for 'wait'? We are impatient!
-// * Update Manpages
 
 package main
 
