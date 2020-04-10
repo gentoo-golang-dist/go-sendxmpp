@@ -161,8 +161,9 @@ func readMessage(messageFilePath string) (string, error) {
 func main() {
 
 	var (
-		err                             error
-		message, user, server, password string
+		err                                              error
+		message, user, server, password, orgMessageStart string
+		orgChatMessageEnd, orgGroupMessageEnd            string
 	)
 
 	// Define command line flags.
@@ -289,6 +290,13 @@ func main() {
 	if *flagHttpUpload != "" {
 		message = httpUpload(client, tlsConfig.ServerName,
 			*flagHttpUpload)
+		orgMessageStart = "<message to='"
+		orgGroupMessageEnd = "' from ='" + client.JID() + "' type='groupchat' " +
+			"xml:lang='en'><body>" + message + "</body><x xmlns='jabber:x:oob'>" +
+			"<url>" + message + "</url></x></message>"
+		orgChatMessageEnd = "' from ='" + client.JID() + "' type='chat' xml:lang='en'>" +
+			"<body>" + message + "</body><x xmlns='jabber:x:oob'><url>" +
+			message + "</url></x></message>"
 	}
 
 	// Skip reading message if '-i' or '--interactive' is set to work with e.g. 'tail -f'.
@@ -351,12 +359,8 @@ func main() {
 			// Send the message.
 			for _, recipient := range recipients {
 				if *flagHttpUpload != "" {
-					_, err = client.SendOrg("<message to='" +
-						recipient + "' from ='" + client.JID() +
-						"' type='groupchat' xml:lang='en'>" +
-						"<body>" + message + "</body>" +
-						"<x xmlns='jabber:x:oob'><url>" +
-						message + "</url></x></message>")
+					_, err = client.SendOrg(orgMessageStart + recipient +
+						orgGroupMessageEnd)
 				} else {
 					_, err = client.Send(xmpp.Chat{Remote: recipient,
 						Type: "groupchat", Text: message})
@@ -400,12 +404,8 @@ func main() {
 		} else {
 			for _, recipient := range recipients {
 				if *flagHttpUpload != "" {
-					_, err = client.SendOrg("<message to='" +
-						recipient + "' from ='" + client.JID() +
-						"' type='chat' xml:lang='en'>" +
-						"<body>" + message + "</body>" +
-						"<x xmlns='jabber:x:oob'><url>" +
-						message + "</url></x></message>")
+					_, err = client.SendOrg(orgMessageStart + recipient +
+						orgChatMessageEnd)
 				} else {
 					_, err = client.Send(xmpp.Chat{Remote: recipient, Type: "chat",
 						Text: message})
