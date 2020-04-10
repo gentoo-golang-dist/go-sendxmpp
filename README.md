@@ -40,11 +40,13 @@ If no configuration file is present or if the values should be overridden it is 
 account details via command line options:
 
 ```plain
-Usage: go-sendxmpp [-cdintx] [-f value] [--help] [-j value] [-m value] [-p value] [-r value] [-u value] [parameters ...]
+ Usage: go-sendxmpp [-cdintx] [-f value] [--help] [--http-upload value] [-j value] [-m value] [-p value] [-r value] [-u value] [parameters ...]
  -c, --chatroom     Send message to a chatroom.
  -d, --debug        Show debugging info.
  -f, --file=value   Set configuration file. (Default: ~/.sendxmpprc)
      --help         Show help.
+     --http-upload=value
+                    Send a file via http-upload.
  -i, --interactive  Interactive mode (for use with e.g. 'tail -f').
  -j, --jserver=value
                     XMPP server address.
