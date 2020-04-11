@@ -158,21 +158,6 @@ func readMessage(messageFilePath string) (string, error) {
 	return output, err
 }
 
-func oobMessage(recipient string, sender string, messageType string, url string) string {
-	orgMessage := "<message to='" + recipient + "' from='" + sender
-	if messageType == "groupchat" {
-		orgMessage = orgMessage + "' type='groupchat' "
-	}
-	if messageType == "chat" {
-		orgMessage = orgMessage + "' type='chat' "
-	}
-	orgMessage = orgMessage + "id ='" + getID() + "' xml:lang='en'><body>" + url +
-		"</body><x xmlns='jabber:x:oob'><url>" + url + "</url></x></message>"
-	println("OrgMessage: ", orgMessage)
-
-	return orgMessage
-}
-
 func main() {
 
 	var (
@@ -366,8 +351,8 @@ func main() {
 			// Send the message.
 			for _, recipient := range recipients {
 				if *flagHttpUpload != "" {
-					_, err = client.SendOrg(oobMessage(recipient, client.JID(),
-						"groupchat", message))
+					_, err = client.Send(xmpp.Chat{Remote: recipient,
+						Type: "groupchat", Ooburl: message, Text: message})
 				} else {
 					_, err = client.Send(xmpp.Chat{Remote: recipient,
 						Type: "groupchat", Text: message})
@@ -411,8 +396,8 @@ func main() {
 		} else {
 			for _, recipient := range recipients {
 				if *flagHttpUpload != "" {
-					_, err = client.SendOrg(oobMessage(recipient, client.JID(),
-						"chat", message))
+					_, err = client.Send(xmpp.Chat{Remote: recipient, Type: "chat",
+						Ooburl: message, Text: message})
 				} else {
 					_, err = client.Send(xmpp.Chat{Remote: recipient, Type: "chat",
 						Text: message})
