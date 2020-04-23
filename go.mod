@@ -1,4 +1,4 @@
-module salsa.debian.org/mdosch-guest/go-sendxmpp
+module salsa.debian.org/mdosch/go-sendxmpp
 
 go 1.13
 
