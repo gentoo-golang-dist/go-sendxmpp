@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta http-equiv='content-type' content='text/html;charset=utf8'>
-  <meta name='generator' content='Ronn-NG/v0.9.0 (http://github.com/apjanke/ronn-ng/tree/0.9.0)'>
+  <meta name='generator' content='Ronn-NG/v0.9.1 (http://github.com/apjanke/ronn-ng/tree/0.9.1)'>
   <title>go-sendxmpp(5) - A little tool to send messages to an XMPP contact or MUC.</title>
   <style type='text/css' media='all'>
   /* style: man */
@@ -76,7 +76,9 @@
 </p>
 <h2 id="LOCATION">LOCATION</h2>
 
-<p>The account data is expected at ~/.sendxmpprc if no other configuration file location is specified with -f or --file. The configuration file is expected to be in the following format:</p>
+<p>The account data is expected at ~/.config/go-sendxmpp/sendxmpprc (preferred) or ~/.sendxmpprc
+(for compatibility with the original perl sendxmpp) if no other configuration file location is
+specified with -f or --file. The configuration file is expected to be in the following format:</p>
 
 <h2 id="FORMAT">FORMAT</h2>
 
@@ -104,7 +106,7 @@ License: BSD 2-clause License</p>
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>
-    <li class='tc'>April 2020</li>
+    <li class='tc'>May 2020</li>
     <li class='tr'>go-sendxmpp(5)</li>
   </ol>
 
