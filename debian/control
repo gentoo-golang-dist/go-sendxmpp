@@ -19,7 +19,7 @@ Architecture: any
 Depends: ${misc:Depends},
          ${shlibs:Depends}
 Built-Using: ${misc:Built-Using}
-Description: The package provides a little tool to send messages to an XMPP contact or MUC.
+Description: This package provides a tool to send messages to an XMPP contact or MUC.
  Go-sendxmpp is a tool to send messages (or files if the server supports
  http-upload) to XMPP contacts or MUCS.
  .
