@@ -1,0 +1,5 @@
+go-sendxmpp (0.0~git20200523.dd4b2a9-1) UNRELEASED; urgency=medium
+
+  * Initial release (Closes: #905427)
+
+ -- Martin Dosch <spam-debian@mdosch.de>  Tue, 26 May 2020 15:10:09 +0200
