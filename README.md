@@ -2,8 +2,7 @@
 
 ## about
 
-A little tool to send messages to an XMPP contact or MUC inspired by (but not as powerful as)
-[sendxmpp](https://sendxmpp.hostname.sk/).
+A little tool to send messages to an XMPP contact or MUC inspired by [sendxmpp](https://sendxmpp.hostname.sk/).
 
 ## requirements
 
