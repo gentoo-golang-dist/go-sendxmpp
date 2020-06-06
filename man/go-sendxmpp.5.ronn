@@ -9,7 +9,7 @@ specified with -f or --file. The configuration file is expected to be in the fol
 
 ## FORMAT
 
-username: [<your_username>]    
+username: [<your_jid>]    
 jserver: [<jabber_server>]    
 port: [<jabber_port>]    
 password: [<your_jabber_password>]    
