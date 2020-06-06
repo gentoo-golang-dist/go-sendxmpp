@@ -29,7 +29,7 @@ The account data is expected at `~/.sendxmpprc` if no other configuration file l
 `-f` or `--file`. The configuration file is expected to be in the following format:
 
 ```plain
-username: <your_username>
+username: <your_jid>
 jserver: <jabber_server>
 port: <jabber_port>
 password: <your_jabber_password>
@@ -60,7 +60,7 @@ account details via command line options:
                     'alias'. (Default: go-sendxmpp) [go-sendxmpp]
  -t, --tls          Use TLS.
  -u, --username=value
-                    Username for XMPP account.
+                    Username for XMPP account (JID).
  -x, --start-tls    Use StartTLS.
 ```
 
