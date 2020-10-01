@@ -56,6 +56,7 @@
     <a href="#NAME">NAME</a>
     <a href="#LOCATION">LOCATION</a>
     <a href="#FORMAT">FORMAT</a>
+    <a href="#REQUIRED-SETTINGS">REQUIRED SETTINGS</a>
     <a href="#AUTHOR">AUTHOR</a>
     <a href="#REPORTING-BUGS">REPORTING BUGS</a>
     <a href="#COPYRIGHT">COPYRIGHT</a>
@@ -78,8 +79,7 @@
 
 <p>The account data is expected at ~/.config/go-sendxmpp/sendxmpprc (preferred) or ~/.sendxmpprc
 (for compatibility with the original perl sendxmpp) if no other configuration file location is
-specified with -f or --file. <code>jserver</code> and <code>port</code> might not be necessary depending on the used
-server. The configuration file is expected to be in the following format:</p>
+specified with -f or --file. The configuration file is expected to be in the following format:</p>
 
 <h2 id="FORMAT">FORMAT</h2>
 
@@ -89,7 +89,11 @@ port: [<var>jabber_port</var>]  <br>
 password: [<var>your_jabber_password</var>]  <br>
 eval_password: [<var>command_to_unlock_your_password</var>]</p>
 
-<p>You should either use a password manager and the setting <code>eval_password</code> (recommended) or add
+<h2 id="REQUIRED-SETTINGS">REQUIRED SETTINGS</h2>
+
+<p>If all necessary settings are supplied as command line arguments no config file is needed at all.
+Setting <code>jserver</code> and <code>port</code> might not be necessary depending on the used server.  <br>
+You should either use a password manager and the setting <code>eval_password</code> (recommended) or add
 your password in plaintext to the config file with the setting <code>password</code>.</p>
 
 <h2 id="AUTHOR">AUTHOR</h2>
