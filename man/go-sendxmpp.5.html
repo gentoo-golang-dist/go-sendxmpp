@@ -86,7 +86,11 @@ server. The configuration file is expected to be in the following format:</p>
 <p>username: [<var>your_jid</var>]  <br>
 jserver: [<var>jabber_server</var>]  <br>
 port: [<var>jabber_port</var>]  <br>
-password: [<var>your_jabber_password</var>]</p>
+password: [<var>your_jabber_password</var>]  <br>
+eval_password: [<var>command_to_unlock_your_password</var>]</p>
+
+<p>You should either use a password manager and the setting <code>eval_password</code> (recommended) or add
+your password in plaintext to the config file with the setting <code>password</code>.</p>
 
 <h2 id="AUTHOR">AUTHOR</h2>
 

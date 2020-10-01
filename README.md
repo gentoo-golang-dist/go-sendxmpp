@@ -35,9 +35,16 @@ port: <jabber_port>
 password: <your_jabber_password>
 ```
 
-`jserver` and `port` might not be necessary depending on the used server. If no configuration file is
-present or if the values should be overridden it is possible to define the account details via command
-line options:
+`jserver` and `port` might not be necessary depending on the used server. It is also possible to
+use a password manager. In this case the `password` setting should be replaced by the `eval_password`
+setting:    
+
+```
+eval_password: <command_to_unlock_your_password>
+```
+
+If no configuration file is present or if the values should be overridden it is possible to define 
+the account details via command line options:
 
 ```plain
  Usage: go-sendxmpp [-cdintx] [-f value] [--help] [--http-upload value] [-j value] [-m value] [-p value] [-r value] [-u value] [parameters ...]
