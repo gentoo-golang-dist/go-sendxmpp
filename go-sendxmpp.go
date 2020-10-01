@@ -11,6 +11,7 @@ import (
 	"io"
 	"log"
 	"os"
+	"os/exec"
 	"os/user"
 	"runtime"
 	"strconv"
@@ -109,7 +110,7 @@ func parseConfig(configPath string) (configuration, error) {
 			continue
 		}
 
-		row := strings.Split(scanner.Text(), " ")
+		row := strings.SplitN(scanner.Text(), " ", 2)
 
 		switch row[0] {
 		case "username:":
@@ -118,6 +119,19 @@ func parseConfig(configPath string) (configuration, error) {
 			output.jserver = row[1]
 		case "password:":
 			output.password = row[1]
+		case "eval_password:":
+			shell := os.Getenv("SHELL")
+			if shell == "" {
+				shell = "/bin/sh"
+			}
+			out, err := exec.Command(shell, "-c", row[1]).Output()
+			if err != nil {
+				log.Fatal(err)
+			}
+			output.password = string(out)
+			if output.password[len(output.password)-1] == '\n' {
+				output.password = output.password[:len(output.password)-1]
+			}
 		case "port:":
 			output.port = row[1]
 		default:
