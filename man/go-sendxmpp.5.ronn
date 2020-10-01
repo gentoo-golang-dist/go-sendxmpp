@@ -14,7 +14,7 @@ username: [<your_jid>]
 jserver: [<jabber_server>]    
 port: [<jabber_port>]    
 password: [<your_jabber_password>]    
-eval_password: <command_to_unlock_your_password>
+eval_password: [<command_to_unlock_your_password>]
 
 You should either use a password manager and the setting `eval_password` (recommended) or add
 your password in plaintext to the config file with the setting `password`.
