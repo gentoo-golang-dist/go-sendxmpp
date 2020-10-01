@@ -5,7 +5,8 @@ go-sendxmpp(5) -- A little tool to send messages to an XMPP contact or MUC.
 
 The account data is expected at ~/.config/go-sendxmpp/sendxmpprc (preferred) or ~/.sendxmpprc
 (for compatibility with the original perl sendxmpp) if no other configuration file location is
-specified with -f or --file. The configuration file is expected to be in the following format:
+specified with -f or --file. `jserver` and `port` might not be necessary depending on the used
+server. The configuration file is expected to be in the following format:
 
 ## FORMAT
 
