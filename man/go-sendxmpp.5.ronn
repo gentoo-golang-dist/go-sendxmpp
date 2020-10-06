@@ -19,7 +19,7 @@ eval_password: [<command_to_unlock_your_password>]
 
 If all necessary settings are supplied as command line arguments no config file is needed at all.
 Setting `jserver` and `port` might not be necessary depending on the used server.    
-You should either use a password manager and the setting `eval_password` (recommended) or add
+You should either use a password manager and the setting `eval_password` or add
 your password in plaintext to the config file with the setting `password`.
 
 ## AUTHOR
