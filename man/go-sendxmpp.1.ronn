@@ -51,7 +51,7 @@ Set resource. When sending to a chatroom this is used as
 'alias'. (Default: go-sendxmpp)
 
 * `-t`, `--tls`:
-Use TLS.
+Use direct TLS.
 
 * `-u`, `--username`=[<value>]:
 Username for XMPP account (JID).
