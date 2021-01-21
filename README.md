@@ -66,7 +66,7 @@ the account details via command line options:
  -r, --resource=value
                     Set resource. When sending to a chatroom this is used as
                     'alias'. (Default: go-sendxmpp) [go-sendxmpp]
- -t, --tls          Use TLS.
+ -t, --tls          Use direct TLS.
  -u, --username=value
                     Username for XMPP account (JID).
  -x, --start-tls    Use StartTLS.
