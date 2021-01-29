@@ -224,7 +224,7 @@ func main() {
 	flagPassword := getopt.StringLong("password", 'p', "", "Password for XMPP account.")
 	flagChatroom := getopt.BoolLong("chatroom", 'c', "Send message to a chatroom.")
 	flagTLS := getopt.BoolLong("tls", 't', "Use direct TLS.")
-	flagStartTLS := getopt.BoolLong("start-tls", 'x', "Use StartTLS.")
+	flagStartTLS := getopt.BoolLong("start-tls", 'x', "Use StartTLS. (DEPRECATED)")
 	flagResource := getopt.StringLong("resource", 'r', "go-sendxmpp", "Set resource. "+
 		"When sending to a chatroom this is used as 'alias'. (Default: go-sendxmpp)")
 	flagFile := getopt.StringLong("file", 'f', "", "Set configuration file. (Default: ~/.sendxmpprc)")
@@ -341,7 +341,7 @@ func main() {
 		Resource:  *flagResource,
 		Password:  password,
 		NoTLS:     !*flagTLS,
-		StartTLS:  *flagStartTLS,
+		StartTLS:  !*flagTLS,
 		Debug:     *flagDebug,
 		TLSConfig: &tlsConfig,
 	}
