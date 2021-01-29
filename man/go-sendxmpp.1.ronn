@@ -61,12 +61,15 @@ Use StartTLS.
 DEPRECATED: This is used by default as long as direct TLS `-t` is not used.
 The setting will be removed soon.
 
+## CHAT
+
+Feel free to join https://join.jabber.network/#go-sendxmpp@chat.mdosch.de?join
+
 ## AUTHOR
 
 Written by Martin Dosch.
 
 ## REPORTING BUGS
-
 
 Report bugs at https://salsa.debian.org/mdosch/go-sendxmpp/issues
 

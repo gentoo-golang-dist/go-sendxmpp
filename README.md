@@ -4,6 +4,12 @@
 
 A little tool to send messages to an XMPP contact or MUC inspired by [sendxmpp](https://sendxmpp.hostname.sk/).
 
+## support
+
+You might join the [chat](https://join.jabber.network/#go-sendxmpp@chat.mdosch.de?join) if you have problems, 
+want to contribute or just want to talk about the project. You might also talk about any of the other 
+sendxmpp incarnations. :)
+
 ## requirements
 
 * [go](https://golang.org/)
