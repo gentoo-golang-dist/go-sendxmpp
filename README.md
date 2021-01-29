@@ -74,8 +74,9 @@ the account details via command line options:
                     'alias'. (Default: go-sendxmpp) [go-sendxmpp]
  -t, --tls          Use direct TLS.
  -u, --username=value
-                    Username for XMPP account (JID).
- -x, --start-tls    Use StartTLS.
+                    Username for XMPP account.
+ -x, --start-tls    Use StartTLS. (DEPRECATED)
+
 ```
 
 ### examples
