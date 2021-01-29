@@ -15,7 +15,8 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/mattn/go-xmpp" // BSD-3-Clause"
+	"github.com/gabriel-vasile/mimetype" // MIT License
+	"github.com/mattn/go-xmpp"           // BSD-3-Clause"
 )
 
 func getID() string {
@@ -116,7 +117,7 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 	}
 
 	// Get mime type
-	mimeType := http.DetectContentType(buffer)
+	mimeType := mimetype.Detect(buffer).String()
 
 	// Get file name
 	fileName := filepath.Base(filePath)
