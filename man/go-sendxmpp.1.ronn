@@ -46,6 +46,10 @@ Skip verification of TLS certificates (not recommended).
 * `-p`, `--password`=[<value>]:
 Password for XMPP account.
 
+* `--raw`:
+Send raw XML. To send raw XML to a contact as normal chat message no contact must be specified.
+To send raw XML to a MUC you have to specify the MUC via `-c` and `go-sendxmpp` will join the MUC.
+
 * `-r`, `--resource`=[<value>]:
 Set resource. When sending to a chatroom this is used as
 'alias'. (Default: go-sendxmpp)

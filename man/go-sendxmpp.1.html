@@ -124,6 +124,9 @@ compatibility with the original perl sendxmpp) if no other configuration file lo
 <dt>
 <code>-p</code>, <code>--password</code>=[<var>value</var>]</dt>
 <dd>Password for XMPP account.</dd>
+<dt><code>--raw</code></dt>
+<dd>Send raw XML. To send raw XML to a contact as normal chat message no contact must be specified.
+To send raw XML to a MUC you have to specify the MUC via <code>-c</code> and <code>go-sendxmpp</code> will join the MUC.</dd>
 <dt>
 <code>-r</code>, <code>--resource</code>=[<var>value</var>]</dt>
 <dd>Set resource. When sending to a chatroom this is used as

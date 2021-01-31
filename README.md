@@ -69,6 +69,7 @@ the account details via command line options:
                     Skip verification of TLS certificates (not recommended).
  -p, --password=value
                     Password for XMPP account.
+     --raw          Send raw XML
  -r, --resource=value
                     Set resource. When sending to a chatroom this is used as
                     'alias'. (Default: go-sendxmpp) [go-sendxmpp]
