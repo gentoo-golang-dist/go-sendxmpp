@@ -227,7 +227,8 @@ func main() {
 	flagStartTLS := getopt.BoolLong("start-tls", 'x', "Use StartTLS. (DEPRECATED)")
 	flagResource := getopt.StringLong("resource", 'r', "go-sendxmpp", "Set resource. "+
 		"When sending to a chatroom this is used as 'alias'. (Default: go-sendxmpp)")
-	flagFile := getopt.StringLong("file", 'f', "", "Set configuration file. (Default: ~/.sendxmpprc)")
+	flagFile := getopt.StringLong("file", 'f', "", "Set configuration file. (Default: "+
+		"~/.config/go-sendxmpp/sendxmpprc)")
 	flagMessageFile := getopt.StringLong("message", 'm', "", "Set file including the message.")
 	flagInteractive := getopt.BoolLong("interactive", 'i', "Interactive mode (for use with e.g. 'tail -f').")
 	flagSkipVerify := getopt.BoolLong("no-tls-verify", 'n',
