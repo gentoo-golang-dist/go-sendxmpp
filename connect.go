@@ -39,7 +39,7 @@ func connect(options xmpp.Options, directTLS bool) (*xmpp.Client, error) {
 	// Look up SRV records if server is not specified manually.
 	srvMixed := srvMixed{}
 	if options.Host == "" {
-		server := options.User[strings.LastIndex(options.User, "@")+1:]
+		server := options.User[strings.Index(options.User, "@")+1:]
 		// Look up xmpp-client SRV records.
 		if _, addrs, err := net.LookupSRV("xmpp-client", "tcp", server); err == nil {
 			if len(addrs) > 0 {

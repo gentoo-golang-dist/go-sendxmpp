@@ -308,14 +308,14 @@ func main() {
 
 	// Use ALPN
 	var tlsConfig tls.Config
-	tlsConfig.ServerName = user[strings.LastIndex(user, "@")+1:]
+	tlsConfig.ServerName = user[strings.Index(user, "@")+1:]
 	tlsConfig.NextProtos = append(tlsConfig.NextProtos, "xmpp-client")
 	tlsConfig.InsecureSkipVerify = *flagSkipVerify
 
 	// Set XMPP connection options.
 	options := xmpp.Options{
-		Host:        server,
-		User:        user,
+		Host: server,
+		User: user,
 		// TODO: Check whether the timeout is reasonable or maybe make
 		// it configurable
 		DialTimeout: 1 * time.Second,
