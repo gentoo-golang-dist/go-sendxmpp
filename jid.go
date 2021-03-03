@@ -3,7 +3,7 @@
 // license that can be found in the LICENSE-mellium file.
 
 // Original taken from mellium.im/xmpp/jid (BSD-2-Clause) and adjusted for my needs.
-// Copyright 2020 Martin Dosch
+// Copyright 2020 - 2021 Martin Dosch
 
 package main
 
