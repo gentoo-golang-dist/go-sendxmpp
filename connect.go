@@ -29,9 +29,8 @@ func (o byPriority) Swap(i, j int) { o[i], o[j] = o[j], o[i] }
 func (o byPriority) Less(i, j int) bool {
 	if o[i].priority == o[j].priority {
 		return o[i].weight > o[j].weight
-	} else {
-		return o[i].priority < o[j].priority
 	}
+	return o[i].priority < o[j].priority
 }
 
 func connect(options xmpp.Options, directTLS bool) (*xmpp.Client, error) {
