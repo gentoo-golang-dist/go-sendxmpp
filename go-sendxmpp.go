@@ -341,6 +341,23 @@ func main() {
 		log.Fatal(err)
 	}
 
+	// Use a goroutine to check whether there is an error reply.
+	var messageErrors int
+	go func() {
+		for {
+			chat, err := client.Recv()
+			if err != nil {
+				log.Fatal(err)
+			}
+			switch v := chat.(type) {
+			case xmpp.Chat:
+				if strings.ToLower(v.Type) == "error" {
+					messageErrors++
+				}
+			}
+		}
+	}()
+
 	if *flagHttpUpload != "" {
 		message = httpUpload(client, tlsConfig.ServerName,
 			*flagHttpUpload)
@@ -514,9 +531,18 @@ func main() {
 		}
 	}
 
-	// Wait for a short time as some messages are not delievered by the server
-	// if the connection is closed immediately after sending a message.
-	time.Sleep(100 * time.Millisecond)
+	// Wait for 1s whether there will be incoming errors.
+	time.Sleep(1 * time.Second)
+
+	// Log if there were message errors reported.
+	switch(messageErrors) {
+	case 0:
+		break
+	case 1:
+		log.Fatal("There was one error reply.")
+	default:
+		log.Fatal("There were ", messageErrors, " error replies.")
+	}
 
 	// Close XMPP connection
 	err = client.Close()
