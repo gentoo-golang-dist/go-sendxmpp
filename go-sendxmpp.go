@@ -341,6 +341,11 @@ func main() {
 		log.Fatal(err)
 	}
 
+	if *flagHttpUpload != "" {
+		message = httpUpload(client, tlsConfig.ServerName,
+			*flagHttpUpload)
+	}
+
 	// Use a goroutine to check whether there is an error reply.
 	var messageErrors int
 	go func() {
@@ -357,11 +362,6 @@ func main() {
 			}
 		}
 	}()
-
-	if *flagHttpUpload != "" {
-		message = httpUpload(client, tlsConfig.ServerName,
-			*flagHttpUpload)
-	}
 
 	// Skip reading message if '-i' or '--interactive' is set to work with e.g. 'tail -f'.
 	if !*flagInteractive {
@@ -535,7 +535,7 @@ func main() {
 	time.Sleep(1 * time.Second)
 
 	// Log if there were message errors reported.
-	switch(messageErrors) {
+	switch messageErrors {
 	case 0:
 		break
 	case 1:
