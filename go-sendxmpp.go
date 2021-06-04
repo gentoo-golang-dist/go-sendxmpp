@@ -358,6 +358,8 @@ func main() {
 			case xmpp.Chat:
 				if strings.ToLower(v.Type) == "error" {
 					messageErrors++
+					log.Println("Error: Received error reply from",
+						v.Remote)
 				}
 			}
 		}
