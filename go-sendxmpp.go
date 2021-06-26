@@ -27,6 +27,7 @@ type configuration struct {
 	jserver  string
 	port     string
 	password string
+	resource string
 }
 
 // Opens the config file and returns the specified values
@@ -134,6 +135,8 @@ func parseConfig(configPath string) (configuration, error) {
 			}
 		case "port:":
 			output.port = row[1]
+		case "resource:":
+			output.resource = row[1]
 		default:
 			if len(row) >= 2 {
 				if strings.Contains(scanner.Text(), ";") {
@@ -209,8 +212,8 @@ func readMessage(messageFilePath string) (string, error) {
 func main() {
 
 	var (
-		err                             error
-		message, user, server, password string
+		err                                       error
+		message, user, server, password, resource string
 	)
 
 	// Define command line flags.
@@ -223,7 +226,7 @@ func main() {
 	flagChatroom := getopt.BoolLong("chatroom", 'c', "Send message to a chatroom.")
 	flagTLS := getopt.BoolLong("tls", 't', "Use direct TLS.")
 	flagStartTLS := getopt.BoolLong("start-tls", 'x', "Use StartTLS. (DEPRECATED)")
-	flagResource := getopt.StringLong("resource", 'r', "go-sendxmpp", "Set resource. "+
+	flagResource := getopt.StringLong("resource", 'r', "", "Set resource. "+
 		"When sending to a chatroom this is used as 'alias'. (Default: go-sendxmpp)")
 	flagFile := getopt.StringLong("file", 'f', "", "Set configuration file. (Default: "+
 		"~/.config/go-sendxmpp/sendxmpprc)")
@@ -275,6 +278,7 @@ func main() {
 		user = config.username
 		server = config.jserver
 		password = config.password
+		resource = config.resource
 		if config.port != "" {
 			server = server + ":" + config.port
 		}
@@ -293,6 +297,14 @@ func main() {
 	// Overwrite password if specified via command line flag.
 	if *flagPassword != "" {
 		password = *flagPassword
+	}
+
+	// Overwrite resource if specified via command line flag
+	if *flagResource != "" {
+		resource = *flagResource
+	} else if resource == "" {
+		// Use "go-sendxmpp" if no other resource is specified
+		resource = "go-sendxmpp"
 	}
 
 	if (*flagHttpUpload != "") && (*flagInteractive || (*flagMessageFile != "")) {
@@ -319,7 +331,7 @@ func main() {
 		// TODO: Check whether the timeout is reasonable or maybe make
 		// it configurable
 		DialTimeout: 1 * time.Second,
-		Resource:    *flagResource,
+		Resource:    resource,
 		Password:    password,
 		NoTLS:       !*flagTLS,
 		StartTLS:    !*flagTLS,
