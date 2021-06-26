@@ -48,6 +48,12 @@ setting:
 eval_password: <command_to_unlock_your_password>
 ```
 
+You can also configure the resource (and nickname for MUCs) via the `resource` setting:
+
+```
+resource: <my_resourceY>
+```
+
 If no configuration file is present or if the values should be overridden it is possible to define 
 the account details via command line options:
 
