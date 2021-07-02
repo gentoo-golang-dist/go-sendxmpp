@@ -52,7 +52,7 @@ To send raw XML to a MUC you have to specify the MUC via `-c` and `go-sendxmpp` 
 
 * `-r`, `--resource`=[<value>]:
 Set resource. When sending to a chatroom this is used as
-'alias'. (Default: go-sendxmpp)
+'alias'.
 
 * `-t`, `--tls`:
 Use direct TLS.

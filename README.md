@@ -77,7 +77,7 @@ the account details via command line options:
      --raw          Send raw XML
  -r, --resource=value
                     Set resource. When sending to a chatroom this is used as
-                    'alias'. (Default: go-sendxmpp) [go-sendxmpp]
+                    'alias'.
  -t, --tls          Use direct TLS.
  -u, --username=value
                     Username for XMPP account.

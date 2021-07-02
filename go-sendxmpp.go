@@ -227,7 +227,7 @@ func main() {
 	flagTLS := getopt.BoolLong("tls", 't', "Use direct TLS.")
 	flagStartTLS := getopt.BoolLong("start-tls", 'x', "Use StartTLS. (DEPRECATED)")
 	flagResource := getopt.StringLong("resource", 'r', "", "Set resource. "+
-		"When sending to a chatroom this is used as 'alias'. (Default: go-sendxmpp)")
+		"When sending to a chatroom this is used as 'alias'.")
 	flagFile := getopt.StringLong("file", 'f', "", "Set configuration file. (Default: "+
 		"~/.config/go-sendxmpp/sendxmpprc)")
 	flagMessageFile := getopt.StringLong("message", 'm', "", "Set file including the message.")
@@ -303,8 +303,8 @@ func main() {
 	if *flagResource != "" {
 		resource = *flagResource
 	} else if resource == "" {
-		// Use "go-sendxmpp" if no other resource is specified
-		resource = "go-sendxmpp"
+		// Use "go-sendxmpp" plus a random string if no other resource is specified
+		resource = "go-sendxmpp." + getID()
 	}
 
 	if (*flagHttpUpload != "") && (*flagInteractive || (*flagMessageFile != "")) {
