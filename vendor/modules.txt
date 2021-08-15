@@ -3,10 +3,10 @@ github.com/gabriel-vasile/mimetype
 github.com/gabriel-vasile/mimetype/internal/charset
 github.com/gabriel-vasile/mimetype/internal/json
 github.com/gabriel-vasile/mimetype/internal/magic
-# github.com/mattn/go-xmpp v0.0.0-20210121082723-b40e1294994d
+# github.com/mattn/go-xmpp v0.0.0-20210723025538-3871461df959
 github.com/mattn/go-xmpp
 # github.com/pborman/getopt/v2 v2.1.0
 github.com/pborman/getopt/v2
-# golang.org/x/net v0.0.0-20210614182718-04defd469f4e
+# golang.org/x/net v0.0.0-20210813160813-60bc85c4be6d
 golang.org/x/net/html
 golang.org/x/net/html/atom
