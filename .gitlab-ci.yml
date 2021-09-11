@@ -63,3 +63,19 @@ compile_arm:
   artifacts:
     paths:
       - go-sendxmpp
+
+compile_win386:
+  stage: build
+  script:
+    - env GOOS=windows GOARCH=386 go build -ldflags "-extldflags '-static'" -o $CI_PROJECT_DIR/go-sendxmpp.exe
+  artifacts:
+    paths:
+      - go-sendxmpp.exe
+
+compile_win64:
+  stage: build
+  script:
+    - env GOOS=windows GOARCH=amd64 go build -ldflags "-extldflags '-static'" -o $CI_PROJECT_DIR/go-sendxmpp.exe
+  artifacts:
+    paths:
+      - go-sendxmpp.exe
