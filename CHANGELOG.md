@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 ### Changed
-- Use xml.Marshal to safely build HTTP Upload request
+- Use xml.Marshal to safely build HTTP Upload request.
+- Use salsa.debian.org/mdosch/xmppsrv for SRV lookups.
 
 ## [v0.1.1]
 ### Changed
