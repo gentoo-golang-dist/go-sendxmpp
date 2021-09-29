@@ -10,5 +10,5 @@ github.com/pborman/getopt/v2
 # golang.org/x/net v0.0.0-20210929161516-d455829e376d
 golang.org/x/net/html
 golang.org/x/net/html/atom
-# salsa.debian.org/mdosch/xmppsrv v0.0.0-20210910150145-655045c6ae02
+# salsa.debian.org/mdosch/xmppsrv v0.1.0
 salsa.debian.org/mdosch/xmppsrv
