@@ -19,12 +19,16 @@ sendxmpp incarnations. :)
 
 ## installation
 
-If you have *[GOPATH](https://github.com/golang/go/wiki/SettingGOPATH)*
-set just run this commands:
+### Go < 1.16
 
 ```plain
-$ go get salsa.debian.org/mdosch/go-sendxmpp
-$ go install salsa.debian.org/mdosch/go-sendxmpp
+$ go get -u salsa.debian.org/mdosch/go-sendxmpp
+```
+
+### Go >= 1.16
+
+```plain
+$ go install salsa.debian.org/mdosch/go-sendxmpp@latest
 ```
 
 You will find the binary in `$GOPATH/bin` or, if set, `$GOBIN`.
