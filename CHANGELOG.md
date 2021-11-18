@@ -1,5 +1,7 @@
 # Changelog
 
+## [Unreleased]
+
 ## [v0.1.2]
 ### Changed
 - Use xml.Marshal to safely build HTTP Upload request.
