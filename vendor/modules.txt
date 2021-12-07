@@ -7,7 +7,7 @@ github.com/gabriel-vasile/mimetype/internal/magic
 github.com/mattn/go-xmpp
 # github.com/pborman/getopt/v2 v2.1.0
 github.com/pborman/getopt/v2
-# golang.org/x/net v0.0.0-20211116231205-47ca1ff31462
+# golang.org/x/net v0.0.0-20211206223403-eba003a116a9
 golang.org/x/net/html
 golang.org/x/net/html/atom
 # salsa.debian.org/mdosch/xmppsrv v0.1.0
