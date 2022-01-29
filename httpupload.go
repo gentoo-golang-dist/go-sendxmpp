@@ -134,11 +134,11 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 	fileName := filepath.Base(filePath)
 	// Just use alphanumerical characters for now to work around
 	// https://github.com/mattn/go-xmpp/issues/132
-	reg, err := regexp.Compile("[^a-zA-Z0-9.]+")
+	reg, err := regexp.Compile(`[^a-zA-Z0-9\+\-\_\.]+`)
 	if err != nil {
 		log.Fatal(err)
 	}
-	fileNameEscaped := reg.ReplaceAllString(fileName, "")
+	fileNameEscaped := reg.ReplaceAllString(fileName, "_")
 	//var fileNameEscaped bytes.Buffer
 	//xml.Escape(&fileNameEscaped, []byte(fileName))
 
