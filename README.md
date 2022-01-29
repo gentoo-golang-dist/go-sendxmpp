@@ -39,6 +39,11 @@ $ go install salsa.debian.org/mdosch/go-sendxmpp@latest
 
 You will find the binary in `$GOPATH/bin` or, if set, `$GOBIN`.
 
+### binaries
+
+There are some (automatically built and untested) binaries linked to the
+[release](https://salsa.debian.org/mdosch/go-sendxmpp/-/releases).
+
 ## usage
 
 You can either pipe a programs output to `go-sendxmpp`, write in your terminal (put \^D in a new
