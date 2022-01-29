@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [v0.1.3]
 ### Changed
 - Rename files to use a limited character set (alpha numerical and some extra characters) file name before uploading. Workaround for https://github.com/mattn/go-xmpp/issues/132
 
