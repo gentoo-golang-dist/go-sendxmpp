@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 
 	"github.com/gabriel-vasile/mimetype" // MIT License
@@ -131,8 +132,15 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 
 	// Get file name
 	fileName := filepath.Base(filePath)
-	var fileNameEscaped bytes.Buffer
-	xml.Escape(&fileNameEscaped, []byte(fileName))
+	// Just use alphanumerical characters for now to work around
+	// https://github.com/mattn/go-xmpp/issues/132
+	reg, err := regexp.Compile("[^a-zA-Z0-9.]+")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fileNameEscaped := reg.ReplaceAllString(fileName, "")
+	//var fileNameEscaped bytes.Buffer
+	//xml.Escape(&fileNameEscaped, []byte(fileName))
 
 	// Query server for disco#items
 	id := getID()
@@ -204,7 +212,7 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 
 	var request IQHttpUploadSlotRequest
 	request.Xmlns = "urn:xmpp:http:upload:0"
-	request.FileName = fileName
+	request.FileName = fileNameEscaped
 	request.FileSize = fileSize
 	request.FileType = mimeType
 	r, err := xml.Marshal(request)
