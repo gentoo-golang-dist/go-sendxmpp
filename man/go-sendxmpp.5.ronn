@@ -30,7 +30,7 @@ Written by Martin Dosch.
 ## REPORTING BUGS
 
 
-Report bugs at https://salsa.debian.org/mdosch/go-sendxmpp/issues
+Report bugs at [https://salsa.debian.org/mdosch/go-sendxmpp/issues](https://salsa.debian.org/mdosch/go-sendxmpp/issues).
 
 ## COPYRIGHT
 
