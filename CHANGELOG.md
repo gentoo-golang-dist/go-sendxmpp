@@ -1,6 +1,8 @@
 # Changelog
 
 ##[Unreleased]
+### Added
+- Added listening function.
 
 ## [v0.1.3]
 ### Changed
