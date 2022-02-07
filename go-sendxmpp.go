@@ -237,7 +237,7 @@ func main() {
 	flagSkipVerify := getopt.BoolLong("no-tls-verify", 'n',
 		"Skip verification of TLS certificates (not recommended).")
 	flagRaw := getopt.BoolLong("raw", 0, "Send raw XML.")
-	flagListen := getopt.BoolLong("listen", 'l', "Listen for first message from user and echo.")
+	flagListen := getopt.BoolLong("listen", 'l', "Listen for messages and print them to stdout.")
 
 	// Parse command line flags.
 	getopt.Parse()
