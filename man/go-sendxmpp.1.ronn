@@ -64,11 +64,6 @@ Use direct TLS.
 * `-u`, `--username`=[<value>]:
 Username for XMPP account (JID).
 
-* `-x`, `--start-tls`:
-Use StartTLS.  
-DEPRECATED: This is used by default as long as direct TLS `-t` is not used.
-The setting will be removed soon.
-
 ## CHAT
 
 Feel free to join [https://join.jabber.network/#go-sendxmpp@chat.mdosch.de?join](https://join.jabber.network/#go-sendxmpp@chat.mdosch.de?join).

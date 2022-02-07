@@ -100,7 +100,6 @@ Usage: go-sendxmpp [-cdilntx] [-f value] [--help] [--http-upload value] [-j valu
  -t, --tls          Use direct TLS.
  -u, --username=value
                     Username for XMPP account.
- -x, --start-tls    Use StartTLS. (DEPRECATED)
 ```
 
 ### examples

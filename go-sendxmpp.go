@@ -227,7 +227,6 @@ func main() {
 	flagPassword := getopt.StringLong("password", 'p', "", "Password for XMPP account.")
 	flagChatroom := getopt.BoolLong("chatroom", 'c', "Send message to a chatroom.")
 	flagTLS := getopt.BoolLong("tls", 't', "Use direct TLS.")
-	flagStartTLS := getopt.BoolLong("start-tls", 'x', "Use StartTLS. (DEPRECATED)")
 	flagResource := getopt.StringLong("resource", 'r', "", "Set resource. "+
 		"When sending to a chatroom this is used as 'alias'.")
 	flagFile := getopt.StringLong("file", 'f', "", "Set configuration file. (Default: "+
@@ -255,11 +254,6 @@ func main() {
 	if (len(recipients) == 0 && !*flagRaw && !*flagListen) ||
 		(len(recipients) == 0 && *flagChatroom) {
 		log.Fatal("No recipient specified.")
-	}
-
-	// Quit if unreasonable TLS setting is set.
-	if *flagStartTLS && *flagTLS {
-		log.Fatal("Use either TLS or StartTLS.")
 	}
 
 	// Check that all recipient JIDs are valid.
