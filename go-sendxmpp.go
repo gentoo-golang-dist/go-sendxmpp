@@ -423,12 +423,12 @@ func main() {
 
 	if *flagListen {
 		for {
-			recieved, err := client.Recv()
+			received, err := client.Recv()
 			if err != nil {
 				log.Println(err)
 			}
 
-			switch v := recieved.(type)  {
+			switch v := received.(type)  {
 			case xmpp.Chat:
 				if v.Text != "" {
 					fmt.Println(v.Text)
