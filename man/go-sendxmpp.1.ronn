@@ -37,6 +37,10 @@ Interactive mode (for use with e.g. `tail -f`).
 * `-j`, `--jserver`=[<value>]:
 XMPP server address.
 
+* `-l`, `--listen`:
+Listen for messages and print them to stdout. If JIDs are specified only messages from those contacts
+are shown. If no JIDs are specified all received messages will be shown.
+
 * `-m`, `--message`=[<value>]:
 Set file including the message.
 

@@ -1,6 +1,6 @@
 .\" generated with Ronn-NG/v0.9.1
 .\" http://github.com/apjanke/ronn-ng/tree/0.9.1
-.TH "GO\-SENDXMPP" "1" "January 2022" ""
+.TH "GO\-SENDXMPP" "1" "February 2022" ""
 .SH "NAME"
 \fBgo\-sendxmpp\fR \- A little tool to send messages to an XMPP contact or MUC\.
 .SH "SYNOPSIS"
@@ -31,6 +31,9 @@ Interactive mode (for use with e\.g\. \fBtail \-f\fR)\.
 .TP
 \fB\-j\fR, \fB\-\-jserver\fR=[\fIvalue\fR]
 XMPP server address\.
+.TP
+\fB\-l\fR, \fB\-\-listen\fR
+Listen for messages and print them to stdout\. If JIDs are specified only messages from those contacts are shown\. If no JIDs are specified all received messages will be shown\.
 .TP
 \fB\-m\fR, \fB\-\-message\fR=[\fIvalue\fR]
 Set file including the message\.
