@@ -427,14 +427,15 @@ func main() {
 				if v.Text == "" {
 					continue
 				}
+				t := time.Now()
+				bareFrom := strings.Split(v.Remote, "/")[0]
 				// Print any messages if no recipients are specified
 				if len(recipients) == 0 {
-					fmt.Println(v.Text)
+					fmt.Println(t.Format(time.RFC3339), bareFrom+":", v.Text)
 				} else {
-					bareFrom := strings.Split(v.Remote, "/")[0]
 					for _, recipient := range recipients {
 						if bareFrom == strings.ToLower(recipient) {
-							fmt.Println(v.Text)
+							fmt.Println(t.Format(time.RFC3339), bareFrom+":", v.Text)
 						}
 					}
 				}
