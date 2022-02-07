@@ -75,23 +75,25 @@ If no configuration file is present or if the values should be overridden it is 
 the account details via command line options:
 
 ```plain
- Usage: go-sendxmpp [-cdintx] [-f value] [--help] [--http-upload value] [-j value] [-m value] [-p value] [-r value] [-u value] [parameters ...]
+Usage: go-sendxmpp [-cdilntx] [-f value] [--help] [--http-upload value] [-j value] [-m value] [-p value] [--raw] [-r value] [-u value] [parameters ...]
  -c, --chatroom     Send message to a chatroom.
  -d, --debug        Show debugging info.
- -f, --file=value   Set configuration file. (Default: ~/.sendxmpprc)
+ -f, --file=value   Set configuration file. (Default:
+                    ~/.config/go-sendxmpp/sendxmpprc)
      --help         Show help.
      --http-upload=value
                     Send a file via http-upload.
  -i, --interactive  Interactive mode (for use with e.g. 'tail -f').
  -j, --jserver=value
                     XMPP server address.
+ -l, --listen       Listen for messages and print them to stdout.
  -m, --message=value
                     Set file including the message.
  -n, --no-tls-verify
                     Skip verification of TLS certificates (not recommended).
  -p, --password=value
                     Password for XMPP account.
-     --raw          Send raw XML
+     --raw          Send raw XML.
  -r, --resource=value
                     Set resource. When sending to a chatroom this is used as
                     'alias'.
@@ -99,7 +101,6 @@ the account details via command line options:
  -u, --username=value
                     Username for XMPP account.
  -x, --start-tls    Use StartTLS. (DEPRECATED)
-
 ```
 
 ### examples
