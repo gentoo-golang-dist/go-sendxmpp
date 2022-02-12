@@ -3,6 +3,7 @@
 ##[Unreleased]
 ### Added
 - Added listening function.
+- Added flag to configure connection timeout.
 
 ### Removed
 - Removed deprecated option `-x`.

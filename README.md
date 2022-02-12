@@ -75,7 +75,7 @@ If no configuration file is present or if the values should be overridden it is 
 the account details via command line options:
 
 ```plain
-Usage: go-sendxmpp [-cdilntx] [-f value] [--help] [--http-upload value] [-j value] [-m value] [-p value] [--raw] [-r value] [-u value] [parameters ...]
+Usage: go-sendxmpp [-cdilnt] [-f value] [--help] [--http-upload value] [-j value] [-m value] [-p value] [--raw] [-r value] [--timeout value] [-u value] [parameters ...]
  -c, --chatroom     Send message to a chatroom.
  -d, --debug        Show debugging info.
  -f, --file=value   Set configuration file. (Default:
@@ -97,6 +97,8 @@ Usage: go-sendxmpp [-cdilntx] [-f value] [--help] [--http-upload value] [-j valu
  -r, --resource=value
                     Set resource. When sending to a chatroom this is used as
                     'alias'.
+     --timeout=value
+                    Connection timeout in seconds. [10]
  -t, --tls          Use direct TLS.
  -u, --username=value
                     Username for XMPP account.
