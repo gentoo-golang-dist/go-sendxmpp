@@ -47,6 +47,9 @@ Set file including the message.
 * `-n`, `--no-tls-verify`:
 Skip verification of TLS certificates (not recommended).
 
+* `--tls-version`=[<value>]:
+Minimal TLS version. 10 (TSLv1.0), 11 (TLSv1.1) (Default: 12)
+
 * `-p`, `--password`=[<value>]:
 Password for XMPP account.
 
