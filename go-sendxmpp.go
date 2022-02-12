@@ -253,7 +253,7 @@ func main() {
 
 	// If requested, show version and quit.
 	if *flagVersion {
-		fmt.Println("go-sendxmpp", "devel")
+		fmt.Println("go-sendxmpp", "0.2.0")
 		fmt.Println("License: BSD-2-clause")
 		os.Exit(0)
 	}
