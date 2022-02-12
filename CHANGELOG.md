@@ -1,6 +1,8 @@
 # Changelog
 
-##[v0.2.0]
+## Unreleased 
+
+## [v0.2.0]
 ### Added
 - Added listening function.
 - Added flag to configure connection timeout.
