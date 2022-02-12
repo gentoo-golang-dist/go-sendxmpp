@@ -240,6 +240,7 @@ func main() {
 	flagTimeout := getopt.IntLong("timeout", 0, 10, "Connection timeout in seconds.")
 	flagTLSMinVersion := getopt.IntLong("tls-version", 0, 12,
 		"Minimal TLS version. 10 (TSLv1.0), 11 (TLSv1.1), 12 (TLSv1.2) or 13 (TLSv1.3).")
+	flagVersion := getopt.BoolLong("version", 0, "Show version information.")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -247,6 +248,13 @@ func main() {
 	// If requested, show help and quit.
 	if *flagHelp {
 		getopt.Usage()
+		os.Exit(0)
+	}
+
+	// If requested, show version and quit.
+	if *flagVersion {
+		fmt.Println("go-sendxmpp", "devel")
+		fmt.Println("License: BSD-2-clause")
 		os.Exit(0)
 	}
 

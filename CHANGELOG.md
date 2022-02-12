@@ -5,6 +5,7 @@
 - Added listening function.
 - Added flag to configure connection timeout.
 - Added flag to configure minimum TLS version.
+- Added flag to show version.
 
 ### Removed
 - Removed deprecated option `-x`.

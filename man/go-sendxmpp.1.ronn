@@ -70,6 +70,8 @@ Use direct TLS.
 * `-u`, `--username`=[<value>]:
 Username for XMPP account (JID).
 
+* `--version`: Show version information.
+
 ## CHAT
 
 Feel free to join [https://join.jabber.network/#go-sendxmpp@chat.mdosch.de?join](https://join.jabber.network/#go-sendxmpp@chat.mdosch.de?join).
