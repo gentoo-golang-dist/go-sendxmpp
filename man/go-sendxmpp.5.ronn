@@ -13,7 +13,7 @@ username: [<your_jid>]
 jserver: [<jabber_server>]    
 port: [<jabber_port>]    
 password: [<your_jabber_password>]    
-eval_password: [<command_to_unlock_your_password>]
+eval_password: [<command_to_unlock_your_password>]    
 resource: [<your_resource>]
 
 ## REQUIRED SETTINGS
