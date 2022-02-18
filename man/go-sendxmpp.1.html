@@ -91,82 +91,60 @@ compatibility with the original perl sendxmpp) if no other configuration file lo
 
 <h2 id="OPTIONS">OPTIONS</h2>
 
-<ul>
-  <li>
-    <p><code>-c</code>, <code>--chatroom</code>=[<var>value</var>]:
-Send message to a chatroom.</p>
-  </li>
-  <li>
-    <p><code>-d</code>, <code>--debug</code>:
-Show debugging info.</p>
-  </li>
-  <li>
-    <p><code>-f</code>, <code>--file</code>=[<var>value</var>]:
-Set configuration file. (Default: ~/.sendxmpprc)</p>
-  </li>
-  <li>
-    <p><code>--help</code>:
-Show help.</p>
-  </li>
-  <li>
-    <p><code>--http-upload=</code>[<var>value</var>]:
-Send a file via http-upload.</p>
-  </li>
-  <li>
-    <p><code>-i</code>, <code>--interactive</code>:
-Interactive mode (for use with e.g. <code>tail -f</code>).</p>
-  </li>
-  <li>
-    <p><code>-j</code>, <code>--jserver</code>=[<var>value</var>]:
-XMPP server address.</p>
-  </li>
-  <li>
-    <p><code>-l</code>, <code>--listen</code>:
-Listen for messages and print them to stdout. If JIDs are specified only messages from those contacts
-are shown. If no JIDs are specified all received messages will be shown.</p>
-  </li>
-  <li>
-    <p><code>-m</code>, <code>--message</code>=[<var>value</var>]:
-Set file including the message.</p>
-  </li>
-  <li>
-    <p><code>-n</code>, <code>--no-tls-verify</code>:
-Skip verification of TLS certificates (not recommended).</p>
-  </li>
-  <li>
-    <p><code>--tls-version</code>=[<var>value</var>]:
-Minimal TLS version. 10 (TSLv1.0), 11 (TLSv1.1) (Default: 12)</p>
-  </li>
-  <li>
-    <p><code>-p</code>, <code>--password</code>=[<var>value</var>]:
-Password for XMPP account.</p>
-  </li>
-  <li>
-    <p><code>--raw</code>:
-Send raw XML. To send raw XML to a contact as normal chat message no contact must be specified.
-To send raw XML to a MUC you have to specify the MUC via <code>-c</code> and <code>go-sendxmpp</code> will join the MUC.</p>
-  </li>
-  <li>
-    <p><code>-r</code>, <code>--resource</code>=[<var>value</var>]:
-Set resource. When sending to a chatroom this is used as
-'alias'.</p>
-  </li>
-  <li>
-    <p><code>--timeout=</code>[<var>value</var>]:
-Connection timeout in seconds. (Default: 10)</p>
-  </li>
-  <li>
-    <p><code>-t</code>, <code>--tls</code>:
-Use direct TLS.</p>
-  </li>
-  <li>
-    <p><code>-u</code>, <code>--username</code>=[<var>value</var>]:
-Username for XMPP account (JID).</p>
-  </li>
-  <li>
-    <p><code>--version</code>: Show version information.</p>
-  </li>
-</ul>
+<p><code>-c</code>, <code>--chatroom</code>=[<var>value</var>]:
+  Send message to a chatroom.</p>
+
+<p><code>-d</code>, <code>--debug</code>:
+  Show debugging info.</p>
+
+<p><code>-f</code>, <code>--file</code>=[<var>value</var>]:
+  Set configuration file. (Default: ~/.sendxmpprc)</p>
+
+<p><code>--help</code>:
+  Show help.</p>
+
+<p><code>--http-upload=</code>[<var>value</var>]:
+  Send a file via http-upload.</p>
+
+<p><code>-i</code>, <code>--interactive</code>:
+  Interactive mode (for use with e.g. <code>tail -f</code>).</p>
+
+<p><code>-j</code>, <code>--jserver</code>=[<var>value</var>]:
+  XMPP server address.</p>
+
+<p><code>-l</code>, <code>--listen</code>:
+  Listen for messages and print them to stdout. If JIDs are specified only messages from those contacts
+  are shown. If no JIDs are specified all received messages will be shown.</p>
+
+<p><code>-m</code>, <code>--message</code>=[<var>value</var>]:
+  Set file including the message.</p>
+
+<p><code>-n</code>, <code>--no-tls-verify</code>:
+  Skip verification of TLS certificates (not recommended).</p>
+
+<p><code>--tls-version</code>=[<var>value</var>]:
+  Minimal TLS version. 10 (TSLv1.0), 11 (TLSv1.1) (Default: 12)</p>
+
+<p><code>-p</code>, <code>--password</code>=[<var>value</var>]:
+  Password for XMPP account.</p>
+
+<p><code>--raw</code>:
+  Send raw XML. To send raw XML to a contact as normal chat message no contact must be specified.
+  To send raw XML to a MUC you have to specify the MUC via <code>-c</code> and <code>go-sendxmpp</code> will join the MUC.</p>
+
+<p><code>-r</code>, <code>--resource</code>=[<var>value</var>]:
+  Set resource. When sending to a chatroom this is used as 'alias'.</p>
+
+<p><code>--timeout=</code>[<var>value</var>]:
+  Connection timeout in seconds. (Default: 10)</p>
+
+<p><code>-t</code>, <code>--tls</code>:
+  Use direct TLS.</p>
+
+<p><code>-u</code>, <code>--username</code>=[<var>value</var>]:
+  Username for XMPP account (JID).</p>
+
+<p><code>--version</code>: Show version information.</p>
 
 <h2 id="CHAT">CHAT</h2>
 
@@ -187,7 +165,7 @@ License: BSD 2-clause License</p>
 
 <h2 id="SEE-ALSO">SEE ALSO</h2>
 
-<p><a class="man-ref" href="go-sendxmpp.5.html">go-sendxmpp<span class="s">(5)</span></a>, <span class="man-ref">sendxmpp<span class="s">(1)</span></span></p>
+<p><span class="man-ref">go-sendxmpp<span class="s">(5)</span></span>, <span class="man-ref">sendxmpp<span class="s">(1)</span></span></p>
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>
