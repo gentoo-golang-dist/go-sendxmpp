@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased 
+## Added
+- Added support for joining password protected MUCs.
 
 ## [v0.2.0]
 ### Added

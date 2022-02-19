@@ -44,6 +44,9 @@ compatibility with the original perl sendxmpp) if no other configuration file lo
   `-m`, `--message`=[<value>]:
   Set file including the message.
 
+  `--muc-password`=[<value>]:
+  Password for password protected MUCs.
+
   `-n`, `--no-tls-verify`:
   Skip verification of TLS certificates (not recommended).
 
