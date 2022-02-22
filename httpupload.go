@@ -139,8 +139,6 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 		log.Fatal(err)
 	}
 	fileNameEscaped := reg.ReplaceAllString(fileName, "_")
-	//var fileNameEscaped bytes.Buffer
-	//xml.Escape(&fileNameEscaped, []byte(fileName))
 
 	// Query server for disco#items
 	id := getID()
