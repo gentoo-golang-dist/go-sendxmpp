@@ -6,6 +6,7 @@
 
 ### Changed
 - Remove invalid code points from input.
+- Fixed a crash when reading a config with wrong syntax.
 
 ## [v0.2.0]
 ### Added
