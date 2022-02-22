@@ -8,6 +8,7 @@
 - Removed invalid code points from input.
 - Fixed crash when reading a config with wrong syntax.
 - Fixed crash when a non-existing or non-readable config was supplied by `-f`.
+- Changed config file location from `~/.config/go-sendxmpp/sendxmpprc` to `~/.config/go-sendxmpp/config`.
 
 ## [v0.2.0]
 ### Added

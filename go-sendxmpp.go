@@ -46,23 +46,30 @@ func parseConfig(configPath string) (configuration, error) {
 		err    error
 	)
 
-	// Use $XDG_CONFIG_HOME/.config/go-sendxmpp/sendxmpprc or
+	// Use $XDG_CONFIG_HOME/.config/go-sendxmpp/config,
+	// $XDG_CONFIG_HOME/.config/go-sendxmpp/sendxmpprc or
 	// ~/.sendxmpprc if no config path is specified.
 	if configPath == "" {
 		// Get systems user config path.
 		osConfigDir := os.Getenv("$XDG_CONFIG_HOME")
 		if osConfigDir != "" {
-			configPath = osConfigDir + "/go-sendxmpp/sendxmpprc"
+			configPath = osConfigDir + "/go-sendxmpp/config"
 			// Check that the config file is existing.
 			_, err := os.Stat(configPath)
 			if os.IsNotExist(err) {
-				// If the file is not existing at ~/.config/go-sendxmpp/sendxmpprc
-				// check at the perl sendxmpp legacy destination.
-				configPath = osConfigDir + "/.sendxmpprc"
+				// If the file is not existing at ~/.config/go-sendxmpp/config
+				// check at the previous config file destination.
+				configPath = osConfigDir + "/go-sendxmpp/sendxmpprc"
 				_, err = os.Stat(configPath)
 				if os.IsNotExist(err) {
-					return output, errors.New("no configuration file found")
+					// If the file is not existing at ~/.config/go-sendxmpp/sendxmpprc
+					// check at the perl sendxmpp legacy destination.
+					configPath = osConfigDir + "/.sendxmpprc"
+					_, err = os.Stat(configPath)
+					if os.IsNotExist(err) {
+						return output, errors.New("no configuration file found")
 
+					}
 				}
 			}
 		} else {
@@ -76,19 +83,25 @@ func parseConfig(configPath string) (configuration, error) {
 			if home == "" {
 				return output, errors.New("no home directory found")
 			}
-			configPath = home + "/.config/go-sendxmpp/sendxmpprc"
+			configPath = home + "/.config/go-sendxmpp/config"
 			// Check that config file is existing.
 			_, err = os.Stat(configPath)
 			if os.IsNotExist(err) {
-				// If the file is not existing at ~/.config/go-sendxmpp/sendxmpprc
-				// check at the perl sendxmpp legacy destination.
-				configPath = home + "/.sendxmpprc"
+				// If the file is not existing at ~/.config/go-sendxmpp/config
+				// check at the previous config file destination.
+				configPath = home + "/.config/go-sendxmpp/sendxmpprc"
+				// Check that config file is existing.
 				_, err = os.Stat(configPath)
 				if os.IsNotExist(err) {
-					return output, errors.New("no configuration file found")
+					// If the file is not existing at ~/.config/go-sendxmpp/sendxmpprc
+					// check at the perl sendxmpp legacy destination.
+					configPath = home + "/.sendxmpprc"
+					_, err = os.Stat(configPath)
+					if os.IsNotExist(err) {
+						return output, errors.New("no configuration file found")
+					}
 				}
 			}
-
 		}
 	}
 
