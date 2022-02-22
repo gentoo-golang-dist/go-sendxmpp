@@ -152,7 +152,11 @@ func parseConfig(configPath string) (configuration, error) {
 					output.password = row[1]
 				} else {
 					output.username = strings.Split(row[0], ":")[0]
-					output.jserver = strings.Split(row[0], "@")[1]
+					jserver := strings.Split(row[0], "@")
+					if len(jserver) < 2 {
+						log.Fatal("Couldn't parse config: ", row[0])
+					}
+					output.jserver = jserver[0]
 					output.password = row[1]
 				}
 			}
