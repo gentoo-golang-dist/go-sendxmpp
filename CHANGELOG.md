@@ -4,6 +4,9 @@
 ## Added
 - Added support for joining password protected MUCs.
 
+### Changed
+- Remove invalid code points from input.
+
 ## [v0.2.0]
 ### Added
 - Added listening function.

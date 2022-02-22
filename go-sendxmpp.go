@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/exec"
 	"os/user"
+	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
@@ -416,6 +417,11 @@ func main() {
 			}
 		}
 	}
+
+	// Remove invalid code points.
+	message = strings.ToValidUTF8(message, "")
+	reg := regexp.MustCompile(`[\x{0000}-\x{0008}\x{000B}\x{000C}\x{000E}-\x{001F}]`)
+	message = reg.ReplaceAllString(message, "")
 
 	// Send raw XML to chatroom
 	if *flagChatroom && *flagRaw {
