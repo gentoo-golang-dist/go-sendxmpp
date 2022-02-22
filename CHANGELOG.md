@@ -5,8 +5,9 @@
 - Added support for joining password protected MUCs.
 
 ### Changed
-- Remove invalid code points from input.
-- Fixed a crash when reading a config with wrong syntax.
+- Removed invalid code points from input.
+- Fixed crash when reading a config with wrong syntax.
+- Fixed crash when a non-existing or non-readable config was supplied by `-f`.
 
 ## [v0.2.0]
 ### Added

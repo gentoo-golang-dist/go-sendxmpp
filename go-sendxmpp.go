@@ -94,7 +94,10 @@ func parseConfig(configPath string) (configuration, error) {
 
 	// Only check file permissions if we are not running on windows.
 	if runtime.GOOS != "windows" {
-		info, _ := os.Stat(configPath)
+		info, err := os.Stat(configPath)
+		if err != nil {
+			log.Fatal(err)
+		}
 		// Check for file permissions. Must be 600, 640, 440 or 400.
 		perm := info.Mode().Perm()
 		permissions := strconv.FormatInt(int64(perm), 8)
