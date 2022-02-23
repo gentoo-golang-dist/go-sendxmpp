@@ -38,7 +38,6 @@ func findConfig() (string, error) {
 	for _, r := range configFiles {
 		// Check that the config file is existing.
 		_, err := os.Stat(r)
-		_, err = os.Stat(r)
 		if err == nil {
 			return r, nil
 		}
