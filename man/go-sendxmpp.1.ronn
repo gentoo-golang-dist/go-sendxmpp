@@ -10,8 +10,8 @@ go-sendxmpp(1) -- A little tool to send messages to an XMPP contact or MUC.
 A little tool to send messages to an XMPP contact or MUC inspired by (but not as powerful as) `sendxmpp`.    
 You can either pipe a programs output to `go-sendxmpp`, write in your terminal (put `^D` in a new line to
 finish) or send the input from a file (`-m` or `--message`).
-The account data is expected at `~/.config/go-sendxmpp/config` (preferred), `~/.config/go-sendxmpp/sendxmpprc
-(deprecated)`~/.sendxmpprc` (for compatibility with the original perl sendxmpp) if no other configuration
+The account data is expected at `~/.config/go-sendxmpp/config` (preferred), `~/.config/go-sendxmpp/sendxmpprc`
+(deprecated) `~/.sendxmpprc` (for compatibility with the original perl sendxmpp) if no other configuration
 file location is specified with `-f` or `--file`.
 
 ## OPTIONS
