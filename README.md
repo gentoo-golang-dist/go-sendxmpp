@@ -33,8 +33,16 @@ $ go get -u salsa.debian.org/mdosch/go-sendxmpp
 
 #### Go >= 1.16
 
+Latest release:
+
 ```plain
 $ go install salsa.debian.org/mdosch/go-sendxmpp@latest
+```
+
+Current development version:
+
+```plain
+$ go install salsa.debian.org/mdosch/go-sendxmpp@master
 ```
 
 You will find the binary in `$GOPATH/bin` or, if set, `$GOBIN`.
