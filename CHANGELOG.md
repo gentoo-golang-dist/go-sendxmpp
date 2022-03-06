@@ -3,6 +3,7 @@
 ## Unreleased 
 ### Added
 - Added support for joining password protected MUCs.
+- Added timeout for IQs.
 
 ### Changed
 - Removed invalid code points from input.
