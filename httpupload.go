@@ -15,7 +15,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"strconv"
-	"time"
 
 	"github.com/gabriel-vasile/mimetype" // MIT License
 	"github.com/mattn/go-xmpp"           // BSD-3-Clause"
@@ -150,18 +149,14 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 	if err != nil {
 		log.Fatal(err)
 	}
-	select {
-	case iqContent := <-c:
-		close(c)
-		if iqContent.Type != "result" {
-			log.Fatal("Error while disco#items query.")
-		}
-		err = xml.Unmarshal(iqContent.Query, &iqDiscoItemsXML)
-		if err != nil {
-			log.Fatal(err)
-		}
-	case <-time.After(60 * time.Second):
-		log.Fatal("Timeout while querying disco#items.")
+	iqContent := <-c
+	close(c)
+	if iqContent.Type != "result" {
+		log.Fatal("Error while disco#items query.")
+	}
+	err = xml.Unmarshal(iqContent.Query, &iqDiscoItemsXML)
+	if err != nil {
+		log.Fatal(err)
 	}
 
 	// Check the services reported by disco#items for the http upload service
@@ -174,18 +169,14 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 		if err != nil {
 			log.Fatal(err)
 		}
-		select {
-		case iqDiscoInfo := <-c:
-			close(c)
-			if iqDiscoInfo.Type != "result" {
-				log.Fatal("Error while disco#info query.")
-			}
-			err = xml.Unmarshal(iqDiscoInfo.Query, &iqDiscoInfoXML)
-			if err != nil {
-				log.Fatal(err)
-			}
-		case <-time.After(60 * time.Second):
-			continue
+		iqDiscoInfo := <-c
+		close(c)
+		if iqDiscoInfo.Type != "result" {
+			log.Fatal("Error while disco#info query.")
+		}
+		err = xml.Unmarshal(iqDiscoInfo.Query, &iqDiscoInfoXML)
+		if err != nil {
+			log.Fatal(err)
 		}
 
 		if iqDiscoInfoXML.Identity.Type == "file" && iqDiscoInfoXML.Identity.Category == "store" {
@@ -236,18 +227,14 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 	if err != nil {
 		log.Fatal(err)
 	}
-	select {
-	case uploadSlot := <-c:
-		close(c)
-		if uploadSlot.Type != "result" {
-			log.Fatal("Error while requesting upload slot.")
-		}
-		err = xml.Unmarshal(uploadSlot.Query, &iqHttpUploadSlotXML)
-		if err != nil {
-			log.Fatal(err)
-		}
-	case <-time.After(60 * time.Second):
-		log.Fatal("Timeout while requesting upload slot.")
+	uploadSlot := <-c
+	close(c)
+	if uploadSlot.Type != "result" {
+		log.Fatal("Error while requesting upload slot.")
+	}
+	err = xml.Unmarshal(uploadSlot.Query, &iqHttpUploadSlotXML)
+	if err != nil {
+		log.Fatal(err)
 	}
 
 	// Upload file
