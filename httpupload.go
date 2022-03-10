@@ -172,7 +172,7 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 		iqDiscoInfo := <-c
 		close(c)
 		if iqDiscoInfo.Type != "result" {
-			log.Fatal("Error while disco#info query.")
+			continue
 		}
 		err = xml.Unmarshal(iqDiscoInfo.Query, &iqDiscoInfoXML)
 		if err != nil {
