@@ -9,6 +9,7 @@
 - Fixed crash when reading a config with wrong syntax.
 - Fixed crash when a non-existing or non-readable config was supplied by `-f`.
 - Changed config file location from `~/.config/go-sendxmpp/sendxmpprc` to `~/.config/go-sendxmpp/config`.
+- Fixed blocking of go-sendxmpp if an IQ reply of type "error" is received (via go-xmpp v0.0.0-20220319135856-e773596ea0b0).
 
 ## [v0.2.0] 2022-02-12
 ### Added
