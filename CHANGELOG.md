@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased 
+## Unreleased
+
+## [v0.3.0] 2022-03-21
 ### Added
 - Added support for joining password protected MUCs.
 

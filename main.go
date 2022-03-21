@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	VERSION = "devel"
+	VERSION = "0.4.0-devel"
 )
 
 type configuration struct {
