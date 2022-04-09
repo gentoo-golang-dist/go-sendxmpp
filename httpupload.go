@@ -8,7 +8,6 @@ import (
 	"bytes"
 	"crypto/rand"
 	"encoding/xml"
-	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -20,25 +19,6 @@ import (
 	"github.com/gabriel-vasile/mimetype" // MIT License
 	"github.com/mattn/go-xmpp"           // BSD-3-Clause"
 )
-
-func sendIQ(client *xmpp.Client, target string, iQtype string,
-	content string) (xmpp.IQ, error) {
-	var iq xmpp.IQ
-	id := getID()
-	c := make(chan xmpp.IQ)
-	go getIQ(client, id, c)
-	_, err := client.RawInformation(client.JID(), target, id,
-		iQtype, content)
-	if err != nil {
-		return iq, err
-	}
-	iq = <-c
-	close(c)
-	if iq.Type != "result" {
-		return iq, errors.New("No result for " + content)
-	}
-	return iq, nil
-}
 
 func getID() string {
 	b := make([]byte, 12)
@@ -262,21 +242,4 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 
 	// Return http link
 	return iqHttpUploadSlotXML.Get.URL
-}
-
-func getIQ(client *xmpp.Client, id string, c chan xmpp.IQ) {
-	for {
-		msg, err := client.Recv()
-		if err != nil {
-			log.Fatal(err)
-		}
-
-		switch v := msg.(type) {
-		case xmpp.IQ:
-			if v.ID == id {
-				c <- v
-				return
-			}
-		}
-	}
 }
