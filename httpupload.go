@@ -6,9 +6,7 @@ package main
 
 import (
 	"bytes"
-	"crypto/rand"
 	"encoding/xml"
-	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -19,16 +17,6 @@ import (
 	"github.com/gabriel-vasile/mimetype" // MIT License
 	"github.com/mattn/go-xmpp"           // BSD-3-Clause
 )
-
-func getID() string {
-	b := make([]byte, 12)
-	_, err := rand.Read(b)
-	if err != nil {
-		log.Fatal(err)
-	}
-	id := fmt.Sprintf("%x-%x-%x", b[0:4], b[4:8], b[8:])
-	return id
-}
 
 func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 
