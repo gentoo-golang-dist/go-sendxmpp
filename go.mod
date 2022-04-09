@@ -9,4 +9,4 @@ require (
 	salsa.debian.org/mdosch/xmppsrv v0.1.1
 )
 
-require golang.org/x/net v0.0.0-20220325170049-de3da57026de // indirect
+require golang.org/x/net v0.0.0-20220407224826-aac1ed45d8e3 // indirect
