@@ -17,7 +17,7 @@ import (
 	"strconv"
 
 	"github.com/gabriel-vasile/mimetype" // MIT License
-	"github.com/mattn/go-xmpp"           // BSD-3-Clause"
+	"github.com/mattn/go-xmpp"           // BSD-3-Clause
 )
 
 func getID() string {
