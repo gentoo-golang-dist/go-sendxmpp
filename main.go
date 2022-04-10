@@ -20,10 +20,6 @@ import (
 	"github.com/pborman/getopt/v2" // BSD-3-Clause
 )
 
-const (
-	VERSION = "0.4.0-devel"
-)
-
 type configuration struct {
 	username string
 	jserver  string
