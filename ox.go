@@ -15,15 +15,11 @@ import (
 	"github.com/mattn/go-xmpp"                 // BSD-3-Clause
 )
 
-func oxEncrypt(client *xmpp.Client, recipient string, message string) (string, error) {
-	// TODO: Also request own public key and add it to keyring to be able
-	// to read the sent messages in another client.
+func oxGetPublicKey(client *xmpp.Client, recipient string) (*crypto.Key, error) {
 	var oxPublicKeyListRequest IQPubsubRequest
 	var oxPublicKeyRequest IQPubsubRequest
 	var oxPublicKeyListXML OxPublicKeysList
 	var oxPublicKeyXML OxPublicKey
-	var oxCryptMessage OxCryptElement
-	var oxMessage OxMessageElement
 	oxPublicKeyListRequest.Xmlns = nsPubsub
 	oxPublicKeyListRequest.Items.Node = nsOxPubKeys
 	opkl, err := xml.Marshal(oxPublicKeyListRequest)
@@ -35,23 +31,23 @@ func oxEncrypt(client *xmpp.Client, recipient string, message string) (string, e
 		log.Fatal(err)
 	}
 	if oxPublicKeyList.Type != "result" {
-		return "error", errors.New("Error while requesting public openpgp keys for " +
+		return nil, errors.New("Error while requesting public openpgp keys for " +
 			recipient)
 	}
 	err = xml.Unmarshal(oxPublicKeyList.Query, &oxPublicKeyListXML)
 	if err != nil {
-		return "error", err
+		return nil, err
 	}
 
 	fingerprint := "none"
 	newestKey, err := time.Parse(time.RFC3339, "1900-01-01T06:06:06Z")
 	if err != nil {
-		return "error", err
+		return nil, err
 	}
 	for _, r := range oxPublicKeyListXML.Items.Item.PublicKeysList.PubkeyMetadata {
 		keyDate, err := time.Parse(time.RFC3339, r.Date)
 		if err != nil {
-			return "error", err
+			return nil, err
 		}
 		if keyDate.After(newestKey) {
 			newestKey = keyDate
@@ -59,7 +55,7 @@ func oxEncrypt(client *xmpp.Client, recipient string, message string) (string, e
 		}
 	}
 	if fingerprint == "none" {
-		return "error", errors.New("server didn't provide public key fingerprints for " + recipient)
+		return nil, errors.New("server didn't provide public key fingerprints for " + recipient)
 	}
 
 	oxPublicKeyRequest.Xmlns = nsPubsub
@@ -67,31 +63,47 @@ func oxEncrypt(client *xmpp.Client, recipient string, message string) (string, e
 	oxPublicKeyRequest.Items.MaxItems = "1"
 	opk, err := xml.Marshal(oxPublicKeyRequest)
 	if err != nil {
-		return "error", err
+		return nil, err
 	}
 	oxPublicKey, err := sendIQ(client, recipient, "get", string(opk))
 	if err != nil {
-		return "error", err
+		return nil, err
 	}
 	if oxPublicKey.Type != "result" {
-		return "error", errors.New("Err while requesting public key for " + recipient)
+		return nil, errors.New("Err while requesting public key for " + recipient)
 	}
 	err = xml.Unmarshal(oxPublicKey.Query, &oxPublicKeyXML)
 	if err != nil {
-		return "error", err
+		return nil, err
 	}
 
 	decodedPubKey, err := base64.StdEncoding.DecodeString(oxPublicKeyXML.Items.Item.Pubkey.Data)
 	if err != nil {
-		return "error", err
+		return nil, err
 	}
 	key, err := crypto.NewKey(decodedPubKey)
 	if err != nil {
-		return "error", err
+		return nil, err
 	}
-	keyRing, err := crypto.NewKeyRing(key)
+	return key, nil
+}
+
+func oxEncrypt(client *xmpp.Client, recipient string, message string) (string, error) {
+	// TODO: Also request own public key and add it to keyring to be able
+	// to read the sent messages in another client.
+	var oxCryptMessage OxCryptElement
+	var oxMessage OxMessageElement
+	recipientKey, err := oxGetPublicKey(client, recipient)
 	if err != nil {
 		return "error", err
+	}
+	keyRing, err := crypto.NewKeyRing(recipientKey)
+	if err != nil {
+		return "error", err
+	}
+	ownKey, err := oxGetPublicKey(client, client.JID())
+	if err == nil {
+		_ = keyRing.AddKey(ownKey)
 	}
 	oxCryptMessage.Xmlns = nsOx
 	oxCryptMessage.To.Jid = recipient
