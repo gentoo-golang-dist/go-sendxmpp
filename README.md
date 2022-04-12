@@ -83,7 +83,7 @@ If no configuration file is present or if the values should be overridden it is 
 the account details via command line options:
 
 ```plain
-Usage: go-sendxmpp [-cdilnt] [-f value] [--help] [--http-upload value] [-j value] [-m value] [--muc-password value] [-p value] [--raw] [-r value] [--timeout value] [--tls-version value] [-u value] [--version] [parameters ...]
+Usage: go-sendxmpp [-cdilnt] [-f value] [--help] [--http-upload value] [-j value] [-m value] [--muc-password value] [--ox] [-p value] [--raw] [-r value] [--timeout value] [--tls-version value] [-u value] [--version] [parameters ...]
  -c, --chatroom     Send message to a chatroom.
  -d, --debug        Show debugging info.
  -f, --file=value   Set configuration file. (Default:
@@ -101,6 +101,7 @@ Usage: go-sendxmpp [-cdilnt] [-f value] [--help] [--http-upload value] [-j value
                     Password for password protected MUCs.
  -n, --no-tls-verify
                     Skip verification of TLS certificates (not recommended).
+     --ox           Use "OpenPGP for XMPP" encryption (experimental).
  -p, --password=value
                     Password for XMPP account.
      --raw          Send raw XML.
@@ -111,7 +112,7 @@ Usage: go-sendxmpp [-cdilnt] [-f value] [--help] [--http-upload value] [-j value
                     Connection timeout in seconds. [10]
  -t, --tls          Use direct TLS.
      --tls-version=value
-                    Minimal TLS version. 10 (TSLv1.0), 11 (TLSv1.1), 12
+                    Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12
                     (TLSv1.2) or 13 (TLSv1.3). [12]
  -u, --username=value
                     Username for XMPP account.

@@ -1,6 +1,6 @@
 .\" generated with Ronn-NG/v0.9.1
 .\" http://github.com/apjanke/ronn-ng/tree/0.9.1
-.TH "GO\-SENDXMPP" "1" "March 2022" ""
+.TH "GO\-SENDXMPP" "1" "April 2022" ""
 .SH "NAME"
 \fBgo\-sendxmpp\fR \- A little tool to send messages to an XMPP contact or MUC\.
 .SH "SYNOPSIS"
@@ -31,6 +31,12 @@ You can either pipe a programs output to \fBgo\-sendxmpp\fR, write in your termi
 \fB\-\-muc\-password\fR=[\fIvalue\fR]: Password for password protected MUCs\.
 .P
 \fB\-n\fR, \fB\-\-no\-tls\-verify\fR: Skip verification of TLS certificates (not recommended)\.
+.P
+\fB\-\-ox\fR: Use "OpenPGP for XMPP" encryption (experimental)\.
+.br
+\fBOx\fR in go\-sendxmpp only supports sending encrypted 1\-1 messages\. Sending to groupchats, sending encrypted files or receiveing encrypted messages is not supported\. There is also no support for signing\. The recipients public key is also not cached at the moment but requested via pubsub for every single message\.
+.br
+There is also no check whether the recipients key is trusted as there is no local keyring used\. Go\-sendxmpp just uses the most recent key that is provided via pubsub and checks that it is not expired\.
 .P
 \fB\-\-tls\-version\fR=[\fIvalue\fR]: Minimal TLS version\. 10 (TLSv1\.0), 11 (TLSv1\.1), 12 (TLSv1\.2), 13 (TLSv1\.3) (Default: 12)
 .P
