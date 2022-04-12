@@ -11,6 +11,7 @@ type OxMessageElement struct {
 	XMLName xml.Name `xml:"message"`
 	Text    string   `xml:",chardata"`
 	To      string   `xml:"to,attr"`
+	Id      string   `xml:"id,attr"`
 	Openpgp struct {
 		Text  string `xml:",chardata"`
 		Xmlns string `xml:"xmlns,attr"`
