@@ -9,6 +9,7 @@ import (
 	"encoding/xml"
 	"errors"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/ProtonMail/gopenpgp/v2/crypto" // MIT License
@@ -103,9 +104,12 @@ func oxEncrypt(client *xmpp.Client, recipient string, message string) (string, e
 	if err != nil {
 		return "error", err
 	}
-	ownKey, err := oxGetPublicKey(client, client.JID())
-	if err == nil {
-		_ = keyRing.AddKey(ownKey)
+	ownJid := strings.Split(client.JID(), "/")[0]
+	if recipient != ownJid {
+		ownKey, err := oxGetPublicKey(client, ownJid)
+		if err == nil {
+			_ = keyRing.AddKey(ownKey)
+		}
 	}
 	oxCryptMessage.Xmlns = nsOx
 	oxCryptMessage.To.Jid = recipient
