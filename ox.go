@@ -124,6 +124,7 @@ func oxEncrypt(client *xmpp.Client, recipient string, message string) (string, e
 	}
 	oxMessage.To = recipient
 	oxMessage.Id = getID()
+	oxMessage.From = client.JID()
 	oxMessage.Openpgp.Text = base64.StdEncoding.EncodeToString(pgpMessage.Data)
 	oxMessage.Openpgp.Xmlns = nsOx
 	oxMessage.Body = oxAltBody
