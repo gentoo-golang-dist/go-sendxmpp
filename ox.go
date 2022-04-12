@@ -22,6 +22,7 @@ func oxGetPublicKey(client *xmpp.Client, recipient string) (*crypto.Key, error) 
 	var oxPublicKeyXML OxPublicKey
 	oxPublicKeyListRequest.Xmlns = nsPubsub
 	oxPublicKeyListRequest.Items.Node = nsOxPubKeys
+	oxPublicKeyListRequest.Items.MaxItems = "100"
 	opkl, err := xml.Marshal(oxPublicKeyListRequest)
 	if err != nil {
 		log.Fatal(err)
