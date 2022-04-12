@@ -78,9 +78,7 @@ func oxEncrypt(client *xmpp.Client, recipient string, message string) (string, e
 	if err != nil {
 		return "error", err
 	}
-	// func NewKey(binKeys []byte) (key *Key, err error)
 
-	// armor, err := helper.EncryptMessageArmored(pubkey, "plain text")
 	decodedPubKey, err := base64.StdEncoding.DecodeString(oxPublicKeyXML.Items.Item.Pubkey.Data)
 	if err != nil {
 		return "error", err
