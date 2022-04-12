@@ -8,7 +8,20 @@ import (
 	"crypto/rand"
 	"fmt"
 	"log"
+	mrand "math/rand"
+	"time"
 )
+
+func getRpad() string {
+	var letters = []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,;?!+-_§$%&/()=")
+
+	mrand.Seed(time.Now().UnixNano())
+	s := make([]rune, mrand.Intn(30)+20)
+	for i := range s {
+		s[i] = letters[mrand.Intn(len(letters))]
+	}
+	return string(s)
+}
 
 func getID() string {
 	b := make([]byte, 12)

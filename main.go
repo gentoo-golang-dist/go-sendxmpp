@@ -99,6 +99,7 @@ func main() {
 		"Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2) or 13 (TLSv1.3).")
 	flagVersion := getopt.BoolLong("version", 0, "Show version information.")
 	flagMUCPassword := getopt.StringLong("muc-password", 0, "", "Password for password protected MUCs.")
+	flagOx := getopt.BoolLong("ox", 0, "Use \"OpenPGP for XMPP\" encryption (experimental).")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -114,6 +115,19 @@ func main() {
 		fmt.Println("go-sendxmpp", VERSION)
 		fmt.Println("License: BSD-2-clause")
 		os.Exit(0)
+	}
+
+	// Quit if Ox (OpenPGP for XMPP) is requested for unsupported operations like
+	// groupchat, http-upload or listening.
+	if *flagOx && (*flagHttpUpload != "" || *flagChatroom || *flagListen) {
+		switch {
+		case *flagHttpUpload != "":
+			log.Fatal("No Ox support for http-upload available.")
+		case *flagChatroom:
+			log.Fatal("No Ox support for chat rooms available.")
+		case *flagListen:
+			log.Fatal("No Ox support for receiving messages available.")
+		}
 	}
 
 	// Read recipients from command line and quit if none are specified.
@@ -432,13 +446,25 @@ func main() {
 				scanner.Scan()
 				message = scanner.Text()
 				for _, recipient := range recipients {
-					_, err = client.Send(xmpp.Chat{Remote: recipient,
-						Type: "chat", Text: message})
-					if err != nil {
-						// Try to nicely close connection,
-						// even if there was an error sending.
-						_ = client.Close()
-						log.Fatal(err)
+					if *flagOx {
+						message, err = oxEncrypt(client, recipient, message)
+						if err != nil {
+							fmt.Println("Ox: couldn't encrypt to", recipient)
+							continue
+						}
+						_, err = client.SendOrg(message)
+						if err != nil {
+							log.Fatal(err)
+						}
+					} else {
+						_, err = client.Send(xmpp.Chat{Remote: recipient,
+							Type: "chat", Text: message})
+						if err != nil {
+							// Try to nicely close connection,
+							// even if there was an error sending.
+							_ = client.Close()
+							log.Fatal(err)
+						}
 					}
 				}
 			}
@@ -448,8 +474,20 @@ func main() {
 					_, err = client.Send(xmpp.Chat{Remote: recipient, Type: "chat",
 						Ooburl: message, Text: message})
 				} else {
-					_, err = client.Send(xmpp.Chat{Remote: recipient, Type: "chat",
-						Text: message})
+					if *flagOx {
+						message, err = oxEncrypt(client, recipient, message)
+						if err != nil {
+							fmt.Println("Ox: couldn't encrypt to", recipient)
+							continue
+						}
+						_, err = client.SendOrg(message)
+						if err != nil {
+							log.Fatal(err)
+						}
+					} else {
+						_, err = client.Send(xmpp.Chat{Remote: recipient, Type: "chat",
+							Text: message})
+					}
 				}
 				if err != nil {
 					// Try to nicely close connection,
