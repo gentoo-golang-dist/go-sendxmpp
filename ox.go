@@ -16,6 +16,8 @@ import (
 )
 
 func oxEncrypt(client *xmpp.Client, recipient string, message string) (string, error) {
+	// TODO: Also request own public key and add it to keyring to be able
+	// to read the sent messages in another client.
 	var oxPublicKeyListRequest IQPubsubRequest
 	var oxPublicKeyRequest IQPubsubRequest
 	var oxPublicKeyListXML OxPublicKeysList
