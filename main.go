@@ -447,12 +447,12 @@ func main() {
 				message = scanner.Text()
 				for _, recipient := range recipients {
 					if *flagOx {
-						message, err = oxEncrypt(client, recipient, message)
+						oxMessage, err := oxEncrypt(client, recipient, message)
 						if err != nil {
 							fmt.Println("Ox: couldn't encrypt to", recipient)
 							continue
 						}
-						_, err = client.SendOrg(message)
+						_, err = client.SendOrg(oxMessage)
 						if err != nil {
 							log.Fatal(err)
 						}
@@ -475,12 +475,12 @@ func main() {
 						Ooburl: message, Text: message})
 				} else {
 					if *flagOx {
-						message, err = oxEncrypt(client, recipient, message)
+						oxMessage, err := oxEncrypt(client, recipient, message)
 						if err != nil {
 							fmt.Println("Ox: couldn't encrypt to", recipient)
 							continue
 						}
-						_, err = client.SendOrg(message)
+						_, err = client.SendOrg(oxMessage)
 						if err != nil {
 							log.Fatal(err)
 						}
