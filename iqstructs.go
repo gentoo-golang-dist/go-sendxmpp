@@ -17,6 +17,12 @@ type OxMessageElement struct {
 		Text  string `xml:",chardata"`
 		Xmlns string `xml:"xmlns,attr"`
 	} `xml:"openpgp"`
+	Encryption struct {
+		XMLName   xml.Name `xml:"encryption"`
+		Text      string   `xml:",chardata"`
+		Xmlns     string   `xml:"xmlns,attr"`
+		Namespace string   `xml:"namespace,attr"`
+	}
 	Body string `xml:"body"`
 }
 
