@@ -5,12 +5,14 @@
 package main
 
 const (
-	VERSION        = "0.4.0-devel"
-	nsEme          = "urn:xmpp:eme:0"
-	nsHttpUpload   = "urn:xmpp:http:upload:0"
-	nsJabberClient = "jabber:client"
-	nsOx           = "urn:xmpp:openpgp:0"
-	nsOxPubKeys    = "urn:xmpp:openpgp:0:public-keys"
-	nsPubsub       = "http://jabber.org/protocol/pubsub"
-	oxAltBody      = "This message is encrypted (XEP-0373: OpenPGP for XMPP)."
+	VERSION          = "0.4.0-devel"
+	nsEme            = "urn:xmpp:eme:0"
+	nsHttpUpload     = "urn:xmpp:http:upload:0"
+	nsJabberClient   = "jabber:client"
+	nsJabberData     = "jabber:x:data"
+	nsOx             = "urn:xmpp:openpgp:0"
+	nsOxPubKeys      = "urn:xmpp:openpgp:0:public-keys"
+	nsPubsub         = "http://jabber.org/protocol/pubsub"
+	oxAltBody        = "This message is encrypted (XEP-0373: OpenPGP for XMPP)."
+	pubsubPubOptions = "http://jabber.org/protocol/pubsub#publish-options"
 )
