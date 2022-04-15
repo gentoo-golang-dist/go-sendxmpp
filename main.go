@@ -16,9 +16,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ProtonMail/gopenpgp/v2/crypto" // MIT License
-	"github.com/mattn/go-xmpp"                 // BSD-3-Clause
-	"github.com/pborman/getopt/v2"             // BSD-3-Clause
+	_ "github.com/ProtonMail/gopenpgp/v2/crypto" // MIT License
+	"github.com/mattn/go-xmpp"                   // BSD-3-Clause
+	"github.com/pborman/getopt/v2"               // BSD-3-Clause
 )
 
 type configuration struct {
@@ -258,18 +258,14 @@ func main() {
 	}
 
 	if *flagOxGenPrivKey != "" {
-		var oxPrivKey *crypto.Key
 		validatedOwnJid, err := MarshalJID(*flagOxGenPrivKey)
 		if err != nil {
-			//	log.Fatal("Invalid JID:", *flagOxGenPrivKey)
 			log.Fatal(err)
 		}
-		oxPrivKey, err = oxGenPrivKey(validatedOwnJid, client)
+		err = oxGenPrivKey(validatedOwnJid, client)
 		if err != nil {
 			log.Fatal(err)
 		}
-		// Print oxPrivKey to be able to compile as it is not yet used.
-		println(oxPrivKey)
 		os.Exit(0)
 	}
 
