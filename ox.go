@@ -222,7 +222,8 @@ func oxGenPrivKey(jid string, client *xmpp.Client) error {
 	return nil
 }
 
-func oxRecvPublicKey(client *xmpp.Client, recipient string, fingerprint string) (*crypto.Key, error) {
+func oxRecvPublicKey(client *xmpp.Client, recipient string,
+	fingerprint string) (*crypto.Key, error) {
 	var oxPublicKeyRequest IQPubsubRequest
 	var oxPublicKeyXML OxPublicKey
 	oxPublicKeyRequest.Xmlns = nsPubsub
@@ -308,7 +309,8 @@ func oxGetPublicKey(client *xmpp.Client, recipient string) (*crypto.Key, error) 
 	return key, nil
 }
 
-func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, recipientKey *crypto.Key, message string) (string, error) {
+func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string,
+	recipientKey *crypto.Key, message string) (string, error) {
 	var oxCryptMessage OxCryptElement
 	var oxMessage OxMessageElement
 	keyRing, err := crypto.NewKeyRing(recipientKey)
