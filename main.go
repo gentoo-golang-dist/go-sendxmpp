@@ -102,7 +102,7 @@ func main() {
 	flagVersion := getopt.BoolLong("version", 0, "Show version information.")
 	flagMUCPassword := getopt.StringLong("muc-password", 0, "", "Password for password protected MUCs.")
 	flagOx := getopt.BoolLong("ox", 0, "Use \"OpenPGP for XMPP\" encryption (experimental).")
-	flagOxGenPrivKey := getopt.StringLong("ox-generate-private-key", 0, "",
+	flagOxGenPrivKey := getopt.BoolLong("ox-generate-private-key", 0,
 		"Generate a public Ox key for the given JID and publish the corresponding public key.")
 
 	// Parse command line flags.
@@ -138,7 +138,7 @@ func main() {
 	// For listening or sending raw XML it's not required to specify a recipient except
 	// when sending raw messages to MUCs (go-sendxmpp will join the MUC automatically).
 	recipients := getopt.Args()
-	if (len(recipients) == 0 && !*flagRaw && !*flagListen && *flagOxGenPrivKey == "") ||
+	if (len(recipients) == 0 && !*flagRaw && !*flagListen && !*flagOxGenPrivKey) ||
 		(len(recipients) == 0 && *flagChatroom) {
 		log.Fatal("No recipient specified.")
 	}
@@ -258,8 +258,8 @@ func main() {
 		log.Fatal(err)
 	}
 
-	if *flagOxGenPrivKey != "" {
-		validatedOwnJid, err := MarshalJID(*flagOxGenPrivKey)
+	if *flagOxGenPrivKey {
+		validatedOwnJid, err := MarshalJID(user)
 		if err != nil {
 			log.Fatal(err)
 		}
