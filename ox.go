@@ -120,18 +120,22 @@ func oxGenPrivKey(jid string, client *xmpp.Client) error {
 	}
 	keySerialized, _ := key.Serialize()
 
-	pubKey, err := key.GetPublicKey()
+	decodedPubKey, err := key.GetPublicKey()
 	if err != nil {
 		return err
 	}
-	pubKeyBase64 := base64.StdEncoding.EncodeToString(pubKey)
+	pubKeyBase64 := base64.StdEncoding.EncodeToString(decodedPubKey)
 	err = oxStorePrivKey(jid,
 		base64.StdEncoding.EncodeToString(keySerialized))
 	if err != nil {
 		log.Fatal(err)
 	}
 	keyCreated := time.Now().UTC().Format("2006-01-02T15:04:05Z")
-	fingerprint := strings.ToUpper(key.GetFingerprint())
+	pubKey, err := crypto.NewKey(decodedPubKey)
+	if err != nil {
+		return err
+	}
+	fingerprint := strings.ToUpper(pubKey.GetFingerprint())
 	root := etree.NewDocument()
 	pubsub := root.CreateElement("pubsub")
 	pubsub.CreateAttr("xmlns", nsPubsub)
