@@ -148,15 +148,6 @@ func main() {
 		log.Fatal("No recipient specified.")
 	}
 
-	// Check that all recipient JIDs are valid.
-	for i, recipient := range recipients {
-		validatedJid, err := MarshalJID(recipient.Jid)
-		if err != nil {
-			log.Fatal(err)
-		}
-		recipients[i].Jid = validatedJid
-	}
-
 	// Read configuration file if user or password is not specified.
 	if *flagUser == "" || *flagPassword == "" {
 		// Read configuration from file.
@@ -271,7 +262,15 @@ func main() {
 			fmt.Println("Couldn't receive key for:", r)
 		}
 		recipients = append(recipients, re)
+	}
 
+	// Check that all recipient JIDs are valid.
+	for i, recipient := range recipients {
+		validatedJid, err := MarshalJID(recipient.Jid)
+		if err != nil {
+			log.Fatal(err)
+		}
+		recipients[i].Jid = validatedJid
 	}
 
 	if *flagOxGenPrivKey {
