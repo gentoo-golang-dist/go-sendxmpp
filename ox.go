@@ -164,7 +164,6 @@ func oxGenPrivKey(jid string, client *xmpp.Client) error {
 	if err != nil {
 		return err
 	}
-	println(xmlstring)
 	iqReply, err := sendIQ(client, jid, "set", xmlstring)
 	if err != nil {
 		return err
@@ -217,7 +216,6 @@ func oxGenPrivKey(jid string, client *xmpp.Client) error {
 	if err != nil {
 		return err
 	}
-	println(xmlstring)
 	iqReply, err = sendIQ(client, jid, "set", xmlstring)
 	if err != nil {
 		return err
