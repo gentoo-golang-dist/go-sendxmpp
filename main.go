@@ -16,9 +16,9 @@ import (
 	"strings"
 	"time"
 
-	_ "github.com/ProtonMail/gopenpgp/v2/crypto" // MIT License
-	"github.com/mattn/go-xmpp"                   // BSD-3-Clause
-	"github.com/pborman/getopt/v2"               // BSD-3-Clause
+	"github.com/ProtonMail/gopenpgp/v2/crypto" // MIT License
+	"github.com/mattn/go-xmpp"                 // BSD-3-Clause
+	"github.com/pborman/getopt/v2"             // BSD-3-Clause
 )
 
 type configuration struct {
@@ -74,6 +74,7 @@ func main() {
 	var (
 		err                                       error
 		message, user, server, password, resource string
+		oxPrivKey                                 *crypto.Key
 	)
 
 	// Define command line flags.
@@ -269,6 +270,17 @@ func main() {
 		os.Exit(0)
 	}
 
+	if *flagOx {
+		validatedOwnJid, err := MarshalJID(user)
+		if err != nil {
+			log.Fatal(err)
+		}
+		oxPrivKey, err = oxGetPrivKey(validatedOwnJid)
+		if err != nil {
+			log.Fatal(err)
+		}
+	}
+
 	if *flagHttpUpload != "" {
 		message = httpUpload(client, tlsConfig.ServerName,
 			*flagHttpUpload)
@@ -462,7 +474,8 @@ func main() {
 				message = scanner.Text()
 				for _, recipient := range recipients {
 					if *flagOx {
-						oxMessage, err := oxEncrypt(client, recipient, message)
+						oxMessage, err := oxEncrypt(client, oxPrivKey,
+							recipient, message)
 						if err != nil {
 							fmt.Println("Ox: couldn't encrypt to", recipient)
 							continue
@@ -490,7 +503,8 @@ func main() {
 						Ooburl: message, Text: message})
 				} else {
 					if *flagOx {
-						oxMessage, err := oxEncrypt(client, recipient, message)
+						oxMessage, err := oxEncrypt(client, oxPrivKey,
+							recipient, message)
 						if err != nil {
 							fmt.Println("Ox: couldn't encrypt to", recipient)
 							continue

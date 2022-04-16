@@ -5,6 +5,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/base64"
 	"encoding/xml"
 	"errors"
@@ -18,7 +19,7 @@ import (
 	"github.com/mattn/go-xmpp"                 // BSD-3-Clause
 )
 
-func oxStorePrivKey(jid string, privKey string) error {
+func oxGetPrivKeyLoc(jid string) (string, error) {
 	var err error
 	var homeDir, dataDir string
 	dataDir = os.Getenv("$XDG_DATA_HOME")
@@ -29,10 +30,10 @@ func oxStorePrivKey(jid string, privKey string) error {
 			if homeDir == "" {
 				homeDir, err = os.UserHomeDir()
 				if err != nil {
-					return err
+					return "error", err
 				}
 				if homeDir == "" {
-					return errors.New("No XDG_DATA_HOME")
+					return "error", errors.New("No XDG_DATA_HOME")
 				}
 			}
 		}
@@ -42,10 +43,48 @@ func oxStorePrivKey(jid string, privKey string) error {
 	if _, err = os.Stat(dataDir); os.IsNotExist(err) {
 		err = os.MkdirAll(dataDir, 0700)
 		if err != nil {
-			return err
+			return "error", err
 		}
 	}
 	dataFile := dataDir + base64.StdEncoding.EncodeToString([]byte(jid))
+	return dataFile, nil
+}
+
+func oxGetPrivKey(jid string) (*crypto.Key, error) {
+	dataFile, err := oxGetPrivKeyLoc(jid)
+	if err != nil {
+		log.Fatal(err)
+	}
+	file, err := os.OpenFile(dataFile, os.O_RDWR, 0600)
+	if err != nil {
+		log.Fatal("Error: can't open private key file:", err)
+	}
+	defer file.Close()
+	keyBuffer := new(bytes.Buffer)
+	_, err = keyBuffer.ReadFrom(file)
+	if err != nil {
+		return nil, err
+	}
+	keyString := keyBuffer.String()
+	decodedPrivKey, err := base64.StdEncoding.DecodeString(keyString)
+	if err != nil {
+		return nil, err
+	}
+	key, err := crypto.NewKey(decodedPrivKey)
+	if err != nil {
+		return nil, err
+	}
+	if key.IsExpired() {
+		return nil, errors.New("Key is expired: " + key.GetFingerprint())
+	}
+	return key, nil
+}
+
+func oxStorePrivKey(jid string, privKey string) error {
+	dataFile, err := oxGetPrivKeyLoc(jid)
+	if err != nil {
+		log.Fatal(err)
+	}
 	var file *os.File
 	if _, err := os.Stat(dataFile); os.IsNotExist(err) {
 		file, err = os.Create(dataFile)
@@ -75,6 +114,7 @@ func oxStorePrivKey(jid string, privKey string) error {
 func oxGenPrivKey(jid string, client *xmpp.Client) error {
 	var iqOxPublishKey IQoxPublishKeyType
 	var iqOxPublishKeyList IQoxPublishKeyListType
+	//	var iqPubsubCreate IQpubsubCreateType
 	xmppUri := "xmpp:" + jid
 	key, err := crypto.GenerateKey(xmppUri, xmppUri, "x25519", 0)
 	if err != nil {
@@ -92,24 +132,26 @@ func oxGenPrivKey(jid string, client *xmpp.Client) error {
 	if err != nil {
 		log.Fatal(err)
 	}
-	fingerprint := key.GetFingerprint()
+	fingerprint := strings.ToUpper(key.GetFingerprint())
+	// TODO: Get existing key list and append the new one.
 	iqOxPublishKey.Xmlns = nsPubsub
 	iqOxPublishKey.Publish.Node = nsOxPubKeys + ":" + fingerprint
-	iqOxPublishKey.Publish.Item.ID = time.Now().Format("1900-01-01T06:06:06Z")
-	iqOxPublishKey.Publish.Item.Pubkey.Xmlns = nsJabberData
+	iqOxPublishKey.Publish.Item.ID = time.Now().UTC().Format("2006-01-02T15:04:05Z")
+	iqOxPublishKey.Publish.Item.Pubkey.Xmlns = nsOx
 	iqOxPublishKey.Publish.Item.Pubkey.Data = pubKeyBase64
 	iqOxPublishKey.PublishOptions.X.Xmlns = nsJabberData
 	iqOxPublishKey.PublishOptions.X.Type = "submit"
 	iqOxPublishKey.PublishOptions.X.Field[0].Var = "FORM_TYPE"
 	iqOxPublishKey.PublishOptions.X.Field[0].Type = "hidden"
-	iqOxPublishKey.PublishOptions.X.Field[0].Value = "open"
-	iqOxPublishKey.PublishOptions.X.Field[1].Var = "pubsub#acces_model"
+	iqOxPublishKey.PublishOptions.X.Field[0].Value = pubsubPubOptions
+	iqOxPublishKey.PublishOptions.X.Field[1].Var = "pubsub#access_model"
 	iqOxPublishKey.PublishOptions.X.Field[1].Value = "open"
 
 	opk, err := xml.Marshal(iqOxPublishKey)
 	if err != nil {
 		return err
 	}
+	println(string(opk))
 	iqReply, err := sendIQ(client, jid, "set", string(opk))
 	if err != nil {
 		return err
@@ -139,26 +181,27 @@ func oxGenPrivKey(jid string, client *xmpp.Client) error {
 	iqOxPublishKeyList.Publish.Item.PublicKeysList.Xmlns = nsOx
 	iqOxPublishKeyList.Publish.Item.PublicKeysList.PubkeyMetadata[0].V4Fingerprint = fingerprint
 	iqOxPublishKeyList.Publish.Item.PublicKeysList.PubkeyMetadata[0].Date =
-		time.Now().Format("1900-01-01T06:06:06Z")
+		time.Now().UTC().Format("2006-01-02T15:04:05Z")
 	iqOxPublishKeyList.PublishOptions.X.Xmlns = nsJabberData
+	iqOxPublishKeyList.PublishOptions.X.Type = "submit"
 	iqOxPublishKeyList.PublishOptions.X.Field[0].Var = "FORM_TYPE"
 	iqOxPublishKeyList.PublishOptions.X.Field[0].Type = "hidden"
 	iqOxPublishKeyList.PublishOptions.X.Field[0].Value = pubsubPubOptions
-	iqOxPublishKeyList.PublishOptions.X.Field[1].Var = "pubsub#acces_model"
+	iqOxPublishKeyList.PublishOptions.X.Field[1].Var = "pubsub#access_model"
 	iqOxPublishKeyList.PublishOptions.X.Field[1].Value = "open"
 
 	opkl, err := xml.Marshal(iqOxPublishKeyList)
 	if err != nil {
 		return err
 	}
+	println(string(opkl))
 	iqReply, err = sendIQ(client, jid, "set", string(opkl))
 	if err != nil {
 		return err
 	}
 	if iqReply.Type != "result" {
-		return errors.New("Error while publishing public key list.")
+		return errors.New("Couldn't publish public key list.")
 	}
-
 	return nil
 }
 
@@ -222,7 +265,7 @@ func oxGetPublicKey(client *xmpp.Client, recipient string) (*crypto.Key, error) 
 	}
 
 	fingerprint := "none"
-	newestKey, err := time.Parse(time.RFC3339, "1900-01-01T06:06:06Z")
+	newestKey, err := time.Parse(time.RFC3339, "2006-01-02T15:04:05Z")
 	if err != nil {
 		return nil, err
 	}
@@ -248,7 +291,7 @@ func oxGetPublicKey(client *xmpp.Client, recipient string) (*crypto.Key, error) 
 	return key, nil
 }
 
-func oxEncrypt(client *xmpp.Client, recipient string, message string) (string, error) {
+func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, message string) (string, error) {
 	var oxCryptMessage OxCryptElement
 	var oxMessage OxMessageElement
 	recipientKey, err := oxGetPublicKey(client, recipient)
@@ -259,16 +302,13 @@ func oxEncrypt(client *xmpp.Client, recipient string, message string) (string, e
 	if err != nil {
 		return "error", err
 	}
-	ownJid := strings.Split(client.JID(), "/")[0]
-	if recipient != ownJid {
-		ownKey, err := oxGetPublicKey(client, ownJid)
-		if err == nil {
-			_ = keyRing.AddKey(ownKey)
-		}
+	privKeyRing, err := crypto.NewKeyRing(oxPrivKey)
+	if err != nil {
+		return "error", err
 	}
 	oxCryptMessage.Xmlns = nsOx
 	oxCryptMessage.To.Jid = recipient
-	oxCryptMessage.Time.Stamp = time.Now().Format(time.RFC3339)
+	oxCryptMessage.Time.Stamp = time.Now().UTC().Format("2006-01-02T15:04:05Z")
 	oxCryptMessage.Rpad = getRpad()
 	oxCryptMessage.Payload.Body.Xmlns = nsJabberClient
 	oxCryptMessage.Payload.Body.Text = message
@@ -277,7 +317,7 @@ func oxEncrypt(client *xmpp.Client, recipient string, message string) (string, e
 		return "error", err
 	}
 	plainMessage := crypto.NewPlainMessage([]byte(ocm))
-	pgpMessage, err := keyRing.Encrypt(plainMessage, nil)
+	pgpMessage, err := keyRing.Encrypt(plainMessage, privKeyRing)
 	if err != nil {
 		return "error", err
 	}

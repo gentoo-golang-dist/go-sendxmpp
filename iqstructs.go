@@ -99,7 +99,7 @@ type OxMessageElement struct {
 
 // Created with https://github.com/miku/zek
 type OxCryptElement struct {
-	XMLName xml.Name `xml:"crypt"`
+	XMLName xml.Name `xml:"signcrypt"`
 	Text    string   `xml:",chardata"`
 	Xmlns   string   `xml:"xmlns,attr"`
 	To      struct {
