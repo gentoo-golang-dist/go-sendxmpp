@@ -172,10 +172,6 @@ func oxGenPrivKey(jid string, client *xmpp.Client) error {
 		return errors.New("Error while publishing public key.")
 	}
 
-	// TODO: Split GetPublicKey in GetPublicKeyList and GetPublicKey
-	// and use the GetPublicKey here as we haven't yet published a device list.
-	// The key list will only be published after successfully verifiying the
-	// upload.
 	ownPubKeyFromPubsub, err := oxRecvPublicKey(client, jid, fingerprint)
 	if err != nil {
 		return errors.New("Couldn't successfully verify public key upload.")
@@ -312,13 +308,9 @@ func oxGetPublicKey(client *xmpp.Client, recipient string) (*crypto.Key, error) 
 	return key, nil
 }
 
-func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, message string) (string, error) {
+func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, recipientKey *crypto.Key, message string) (string, error) {
 	var oxCryptMessage OxCryptElement
 	var oxMessage OxMessageElement
-	recipientKey, err := oxGetPublicKey(client, recipient)
-	if err != nil {
-		return "error", err
-	}
 	keyRing, err := crypto.NewKeyRing(recipientKey)
 	if err != nil {
 		return "error", err
