@@ -524,7 +524,7 @@ func main() {
 						oxMessage, err := oxEncrypt(client, oxPrivKey,
 							recipient.Jid, recipient.OxKey, message)
 						if err != nil {
-							fmt.Println("Ox: couldn't encrypt to", recipient)
+							fmt.Println("Ox: couldn't encrypt to", recipient.Jid)
 							continue
 						}
 						_, err = client.SendOrg(oxMessage)
