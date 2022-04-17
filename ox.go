@@ -78,8 +78,15 @@ func oxGetPrivKey(jid string, passphrase string) (*crypto.Key, error) {
 	if passphrase != "" {
 		key, err = key.Unlock([]byte(passphrase))
 		if err != nil {
-			return nil, err
+			log.Fatal("Couldn't unlock private key.")
 		}
+	}
+	isLocked, err := key.IsLocked()
+	if err != nil {
+		return nil, err
+	}
+	if isLocked {
+		log.Fatal("Private key is locked.")
 	}
 	if key.IsExpired() {
 		return nil, errors.New("Key is expired: " + key.GetFingerprint())
