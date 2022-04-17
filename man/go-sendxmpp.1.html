@@ -125,6 +125,24 @@ file location is specified with <code>-f</code> or <code>--file</code>.</p>
 <p><code>-n</code>, <code>--no-tls-verify</code>:
   Skip verification of TLS certificates (not recommended).</p>
 
+<p><code>--ox</code>:
+  Use "OpenPGP for XMPP" encryption (experimental).  <br>
+  <code>Ox</code> in go-sendxmpp only supports sending encrypted 1-1 messages. Sending to groupchats, sending
+  encrypted files or receiveing encrypted messages is not supported.
+  The recipients public key is not cached at the moment but requested via pubsub for every single message.  <br>
+  There is also no check whether the recipients key is trusted as there is no local keyring used.
+  Go-sendxmpp just uses the most recent key that is provided via pubsub and checks that it is not
+  expired.</p>
+
+<p><code>--ox-genprivkey</code>:
+  Generate a public OpenPGP key for the given JID and publish the corresponding public key.
+  Go-sendxmpp will save the key in <code>$XDG_DATA_HOME/go-sendxmpp/oxprivkeys</code> or 
+  <code>$HOME/.local/share/go-sendxmpp/oxprivkeys</code>. To protect the key you might want to set a 
+  passphrase using <code>--ox-passphrase</code> while generating the key.</p>
+
+<p><code>--ox-passphrase=value</code>:
+  Passphrase for locking and unlocking the private OpenPGP key.</p>
+
 <p><code>--tls-version</code>=[<var>value</var>]:
   Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2), 13 (TLSv1.3) (Default: 12)</p>
 
@@ -172,7 +190,7 @@ License: BSD 2-clause License</p>
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>
-    <li class='tc'>March 2022</li>
+    <li class='tc'>April 2022</li>
     <li class='tr'>go-sendxmpp(1)</li>
   </ol>
 

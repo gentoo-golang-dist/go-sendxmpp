@@ -16,8 +16,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mattn/go-xmpp"     // BSD-3-Clause
-	"github.com/pborman/getopt/v2" // BSD-3-Clause
+	"github.com/ProtonMail/gopenpgp/v2/crypto" // MIT License
+	"github.com/mattn/go-xmpp"                 // BSD-3-Clause
+	"github.com/pborman/getopt/v2"             // BSD-3-Clause
 )
 
 type configuration struct {
@@ -69,10 +70,16 @@ func readMessage(messageFilePath string) (string, error) {
 }
 
 func main() {
+	type recipientsType struct {
+		Jid   string
+		OxKey *crypto.Key
+	}
 
 	var (
 		err                                       error
 		message, user, server, password, resource string
+		oxPrivKey                                 *crypto.Key
+		recipients                                []recipientsType
 	)
 
 	// Define command line flags.
@@ -99,6 +106,11 @@ func main() {
 		"Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2) or 13 (TLSv1.3).")
 	flagVersion := getopt.BoolLong("version", 0, "Show version information.")
 	flagMUCPassword := getopt.StringLong("muc-password", 0, "", "Password for password protected MUCs.")
+	flagOx := getopt.BoolLong("ox", 0, "Use \"OpenPGP for XMPP\" encryption (experimental).")
+	flagOxGenPrivKey := getopt.BoolLong("ox-genprivkey", 0,
+		"Generate a public OpenPGP key for the given JID and publish the corresponding public key.")
+	flagOxPassphrase := getopt.StringLong("ox-passphrase", 0, "",
+		"Passphrase for locking and unlocking the private OpenPGP key.")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -116,22 +128,26 @@ func main() {
 		os.Exit(0)
 	}
 
+	// Quit if Ox (OpenPGP for XMPP) is requested for unsupported operations like
+	// groupchat, http-upload or listening.
+	if *flagOx && (*flagHttpUpload != "" || *flagChatroom || *flagListen) {
+		switch {
+		case *flagHttpUpload != "":
+			log.Fatal("No Ox support for http-upload available.")
+		case *flagChatroom:
+			log.Fatal("No Ox support for chat rooms available.")
+		case *flagListen:
+			log.Fatal("No Ox support for receiving messages available.")
+		}
+	}
+
 	// Read recipients from command line and quit if none are specified.
 	// For listening or sending raw XML it's not required to specify a recipient except
 	// when sending raw messages to MUCs (go-sendxmpp will join the MUC automatically).
-	recipients := getopt.Args()
-	if (len(recipients) == 0 && !*flagRaw && !*flagListen) ||
-		(len(recipients) == 0 && *flagChatroom) {
+	recipientsList := getopt.Args()
+	if (len(recipientsList) == 0 && !*flagRaw && !*flagListen && !*flagOxGenPrivKey) ||
+		(len(recipientsList) == 0 && *flagChatroom) {
 		log.Fatal("No recipient specified.")
-	}
-
-	// Check that all recipient JIDs are valid.
-	for i, recipient := range recipients {
-		validatedJid, err := MarshalJID(recipient)
-		if err != nil {
-			log.Fatal(err)
-		}
-		recipients[i] = validatedJid
 	}
 
 	// Read configuration file if user or password is not specified.
@@ -240,6 +256,48 @@ func main() {
 		log.Fatal(err)
 	}
 
+	for _, r := range getopt.Args() {
+		var re recipientsType
+		re.Jid = r
+		re.OxKey, err = oxGetPublicKey(client, r)
+		if err != nil {
+			fmt.Println("Couldn't receive key for:", r)
+		}
+		recipients = append(recipients, re)
+	}
+
+	// Check that all recipient JIDs are valid.
+	for i, recipient := range recipients {
+		validatedJid, err := MarshalJID(recipient.Jid)
+		if err != nil {
+			log.Fatal(err)
+		}
+		recipients[i].Jid = validatedJid
+	}
+
+	if *flagOxGenPrivKey {
+		validatedOwnJid, err := MarshalJID(user)
+		if err != nil {
+			log.Fatal(err)
+		}
+		err = oxGenPrivKey(validatedOwnJid, client, *flagOxPassphrase)
+		if err != nil {
+			log.Fatal(err)
+		}
+		os.Exit(0)
+	}
+
+	if *flagOx {
+		validatedOwnJid, err := MarshalJID(user)
+		if err != nil {
+			log.Fatal(err)
+		}
+		oxPrivKey, err = oxGetPrivKey(validatedOwnJid, *flagOxPassphrase)
+		if err != nil {
+			log.Fatal(err)
+		}
+	}
+
 	if *flagHttpUpload != "" {
 		message = httpUpload(client, tlsConfig.ServerName,
 			*flagHttpUpload)
@@ -282,10 +340,10 @@ func main() {
 		for _, recipient := range recipients {
 			if *flagMUCPassword != "" {
 				dummyTime := time.Now()
-				_, err = client.JoinProtectedMUC(recipient, *flagResource,
+				_, err = client.JoinProtectedMUC(recipient.Jid, *flagResource,
 					*flagMUCPassword, xmpp.NoHistory, 0, &dummyTime)
 			} else {
-				_, err = client.JoinMUCNoHistory(recipient, *flagResource)
+				_, err = client.JoinMUCNoHistory(recipient.Jid, *flagResource)
 			}
 			if err != nil {
 				// Try to nicely close connection,
@@ -304,7 +362,7 @@ func main() {
 		}
 		// After sending the message, leave the MUCs
 		for _, recipient := range recipients {
-			_, err = client.LeaveMUC(recipient)
+			_, err = client.LeaveMUC(recipient.Jid)
 			if err != nil {
 				log.Println(err)
 			}
@@ -334,7 +392,7 @@ func main() {
 					fmt.Println(t.Format(time.RFC3339), bareFrom+":", v.Text)
 				} else {
 					for _, recipient := range recipients {
-						if bareFrom == strings.ToLower(recipient) {
+						if bareFrom == strings.ToLower(recipient.Jid) {
 							fmt.Println(t.Format(time.RFC3339), bareFrom+":", v.Text)
 						}
 					}
@@ -353,10 +411,10 @@ func main() {
 			// Join the MUC.
 			if *flagMUCPassword != "" {
 				dummyTime := time.Now()
-				_, err = client.JoinProtectedMUC(recipient, *flagResource,
+				_, err = client.JoinProtectedMUC(recipient.Jid, *flagResource,
 					*flagMUCPassword, xmpp.NoHistory, 0, &dummyTime)
 			} else {
-				_, err = client.JoinMUCNoHistory(recipient, *flagResource)
+				_, err = client.JoinMUCNoHistory(recipient.Jid, *flagResource)
 			}
 			if err != nil {
 				// Try to nicely close connection,
@@ -373,7 +431,7 @@ func main() {
 				scanner.Scan()
 				message = scanner.Text()
 				for _, recipient := range recipients {
-					_, err = client.Send(xmpp.Chat{Remote: recipient,
+					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
 						Type: "groupchat", Text: message})
 					if err != nil {
 						// Try to nicely close connection,
@@ -387,10 +445,10 @@ func main() {
 			// Send the message.
 			for _, recipient := range recipients {
 				if *flagHttpUpload != "" {
-					_, err = client.Send(xmpp.Chat{Remote: recipient,
+					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
 						Type: "groupchat", Ooburl: message, Text: message})
 				} else {
-					_, err = client.Send(xmpp.Chat{Remote: recipient,
+					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
 						Type: "groupchat", Text: message})
 				}
 				if err != nil {
@@ -404,7 +462,7 @@ func main() {
 
 		for _, recipient := range recipients {
 			// After sending the message, leave the Muc
-			_, err = client.LeaveMUC(recipient)
+			_, err = client.LeaveMUC(recipient.Jid)
 			if err != nil {
 				log.Println(err)
 			}
@@ -432,24 +490,51 @@ func main() {
 				scanner.Scan()
 				message = scanner.Text()
 				for _, recipient := range recipients {
-					_, err = client.Send(xmpp.Chat{Remote: recipient,
-						Type: "chat", Text: message})
-					if err != nil {
-						// Try to nicely close connection,
-						// even if there was an error sending.
-						_ = client.Close()
-						log.Fatal(err)
+					if *flagOx {
+						oxMessage, err := oxEncrypt(client, oxPrivKey,
+							recipient.Jid, recipient.OxKey, message)
+						if err != nil {
+							fmt.Println("Ox: couldn't encrypt to",
+								recipient.Jid)
+							continue
+						}
+						_, err = client.SendOrg(oxMessage)
+						if err != nil {
+							log.Fatal(err)
+						}
+					} else {
+						_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
+							Type: "chat", Text: message})
+						if err != nil {
+							// Try to nicely close connection,
+							// even if there was an error sending.
+							_ = client.Close()
+							log.Fatal(err)
+						}
 					}
 				}
 			}
 		} else {
 			for _, recipient := range recipients {
 				if *flagHttpUpload != "" {
-					_, err = client.Send(xmpp.Chat{Remote: recipient, Type: "chat",
-						Ooburl: message, Text: message})
+					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
+						Type: "chat", Ooburl: message, Text: message})
 				} else {
-					_, err = client.Send(xmpp.Chat{Remote: recipient, Type: "chat",
-						Text: message})
+					if *flagOx {
+						oxMessage, err := oxEncrypt(client, oxPrivKey,
+							recipient.Jid, recipient.OxKey, message)
+						if err != nil {
+							fmt.Println("Ox: couldn't encrypt to", recipient.Jid)
+							continue
+						}
+						_, err = client.SendOrg(oxMessage)
+						if err != nil {
+							log.Fatal(err)
+						}
+					} else {
+						_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
+							Type: "chat", Text: message})
+					}
 				}
 				if err != nil {
 					// Try to nicely close connection,

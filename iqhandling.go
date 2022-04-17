@@ -5,7 +5,6 @@
 package main
 
 import (
-	"errors"
 	"log"
 
 	"github.com/mattn/go-xmpp" // BSD-3-Clause
@@ -24,9 +23,6 @@ func sendIQ(client *xmpp.Client, target string, iQtype string,
 	}
 	iq = <-c
 	close(c)
-	if iq.Type != "result" {
-		return iq, errors.New("No result for " + content)
-	}
 	return iq, nil
 }
 

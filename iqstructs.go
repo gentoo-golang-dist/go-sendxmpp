@@ -7,6 +7,105 @@ package main
 import "encoding/xml"
 
 // Created with https://github.com/miku/zek
+type OxMessageElement struct {
+	XMLName xml.Name `xml:"message"`
+	Text    string   `xml:",chardata"`
+	To      string   `xml:"to,attr"`
+	Id      string   `xml:"id,attr"`
+	From    string   `xml:"from,attr"`
+	Openpgp struct {
+		Text  string `xml:",chardata"`
+		Xmlns string `xml:"xmlns,attr"`
+	} `xml:"openpgp"`
+	Encryption struct {
+		XMLName   xml.Name `xml:"encryption"`
+		Text      string   `xml:",chardata"`
+		Xmlns     string   `xml:"xmlns,attr"`
+		Namespace string   `xml:"namespace,attr"`
+	}
+	Body string `xml:"body"`
+}
+
+// Created with https://github.com/miku/zek
+type OxCryptElement struct {
+	XMLName xml.Name `xml:"signcrypt"`
+	Text    string   `xml:",chardata"`
+	Xmlns   string   `xml:"xmlns,attr"`
+	To      struct {
+		Text string `xml:",chardata"`
+		Jid  string `xml:"jid,attr"`
+	} `xml:"to"`
+	Time struct {
+		Text  string `xml:",chardata"`
+		Stamp string `xml:"stamp,attr"`
+	} `xml:"time"`
+	Rpad    string `xml:"rpad"`
+	Payload struct {
+		Text string `xml:",chardata"`
+		Body struct {
+			Text  string `xml:",chardata"`
+			Xmlns string `xml:"xmlns,attr"`
+		} `xml:"body"`
+	} `xml:"payload"`
+}
+
+// Created with https://github.com/miku/zek
+type OxPublicKey struct {
+	XMLName xml.Name `xml:"pubsub"`
+	Text    string   `xml:",chardata"`
+	Xmlns   string   `xml:"xmlns,attr"`
+	Items   struct {
+		Text string `xml:",chardata"`
+		Node string `xml:"node,attr"`
+		Item struct {
+			Text   string `xml:",chardata"`
+			ID     string `xml:"id,attr"`
+			Pubkey struct {
+				Text  string `xml:",chardata"`
+				Xmlns string `xml:"xmlns,attr"`
+				Data  string `xml:"data"`
+			} `xml:"pubkey"`
+		} `xml:"item"`
+	} `xml:"items"`
+}
+
+// Created with https://github.com/miku/zek
+type OxPublicKeysList struct {
+	XMLName xml.Name `xml:"pubsub"`
+	Text    string   `xml:",chardata"`
+	Xmlns   string   `xml:"xmlns,attr"`
+	Items   struct {
+		Text string `xml:",chardata"`
+		Node string `xml:"node,attr"`
+		Item struct {
+			Text           string `xml:",chardata"`
+			ID             string `xml:"id,attr"`
+			PublicKeysList struct {
+				Text           string `xml:",chardata"`
+				Xmlns          string `xml:"xmlns,attr"`
+				PubkeyMetadata []struct {
+					Text          string `xml:",chardata"`
+					Date          string `xml:"date,attr"`
+					V4Fingerprint string `xml:"v4-fingerprint,attr"`
+				} `xml:"pubkey-metadata"`
+			} `xml:"public-keys-list"`
+		} `xml:"item"`
+	} `xml:"items"`
+}
+
+// Created with https://github.com/miku/zek
+type IQPubsubRequest struct {
+	XMLName xml.Name `xml:"pubsub"`
+	Text    string   `xml:",chardata"`
+	Xmlns   string   `xml:"xmlns,attr"`
+	Items   struct {
+		Text     string `xml:",chardata"`
+		Node     string `xml:"node,attr"`
+		MaxItems string `xml:"max_items,attr"`
+	} `xml:"items"`
+}
+
+// Created with https://github.com/miku/zek
 type IQDiscoItemsType struct {
 	XMLName xml.Name `xml:"query"`
 	Text    string   `xml:",chardata"`
