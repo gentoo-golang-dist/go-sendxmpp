@@ -261,7 +261,8 @@ func oxRecvPublicKey(client *xmpp.Client, recipient string,
 		return nil, err
 	}
 	if oxPublicKey.Type != "result" {
-		return nil, errors.New("Err while requesting public key for " + recipient)
+		return nil, errors.New("Error while requesting public key for " +
+			recipient)
 	}
 	err = xml.Unmarshal(oxPublicKey.Query, &oxPublicKeyXML)
 	if err != nil {

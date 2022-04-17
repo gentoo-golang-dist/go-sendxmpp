@@ -490,7 +490,7 @@ func main() {
 				scanner.Scan()
 				message = scanner.Text()
 				for _, recipient := range recipients {
-					if *flagOx {
+					if *flagOx && recipient.OxKey != nil {
 						oxMessage, err := oxEncrypt(client, oxPrivKey,
 							recipient.Jid, recipient.OxKey, message)
 						if err != nil {
@@ -520,7 +520,7 @@ func main() {
 					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
 						Type: "chat", Ooburl: message, Text: message})
 				} else {
-					if *flagOx {
+					if *flagOx && recipient.OxKey != nil {
 						oxMessage, err := oxEncrypt(client, oxPrivKey,
 							recipient.Jid, recipient.OxKey, message)
 						if err != nil {
