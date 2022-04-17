@@ -53,12 +53,20 @@ file location is specified with `-f` or `--file`.
   `--ox`:
   Use "OpenPGP for XMPP" encryption (experimental).    
   `Ox` in go-sendxmpp only supports sending encrypted 1-1 messages. Sending to groupchats, sending
-  encrypted files or receiveing encrypted messages is not supported. There is also no support for
-  signing. The recipients public key is also not cached at the moment but requested via pubsub for
-  every single message.    
+  encrypted files or receiveing encrypted messages is not supported.
+  The recipients public key is not cached at the moment but requested via pubsub for every single message.    
   There is also no check whether the recipients key is trusted as there is no local keyring used.
   Go-sendxmpp just uses the most recent key that is provided via pubsub and checks that it is not
   expired.
+
+  `--ox-genprivkey`:
+  Generate a public OpenPGP key for the given JID and publish the corresponding public key.
+  Go-sendxmpp will save the key in `$XDG_DATA_HOME/go-sendxmpp/oxprivkeys` or 
+  `$HOME/.local/share/go-sendxmpp/oxprivkeys`. To protect the key you might want to set a 
+  passphrase using `--ox-passphrase` while generating the key.
+
+  `--ox-passphrase=value`:
+  Passphrase for locking and unlocking the private OpenPGP key.
 
   `--tls-version`=[<value>]:
   Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2), 13 (TLSv1.3) (Default: 12)
