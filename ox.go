@@ -51,7 +51,7 @@ func oxGetPrivKeyLoc(jid string) (string, error) {
 	return dataFile, nil
 }
 
-func oxGetPrivKey(jid string) (*crypto.Key, error) {
+func oxGetPrivKey(jid string, passphrase string) (*crypto.Key, error) {
 	dataFile, err := oxGetPrivKeyLoc(jid)
 	if err != nil {
 		log.Fatal(err)
@@ -74,6 +74,12 @@ func oxGetPrivKey(jid string) (*crypto.Key, error) {
 	key, err := crypto.NewKey(decodedPrivKey)
 	if err != nil {
 		return nil, err
+	}
+	if passphrase != "" {
+		key, err = key.Unlock([]byte(passphrase))
+		if err != nil {
+			return nil, err
+		}
 	}
 	if key.IsExpired() {
 		return nil, errors.New("Key is expired: " + key.GetFingerprint())
@@ -112,19 +118,27 @@ func oxStorePrivKey(jid string, privKey string) error {
 	return nil
 }
 
-func oxGenPrivKey(jid string, client *xmpp.Client) error {
+func oxGenPrivKey(jid string, client *xmpp.Client, passphrase string) error {
 	xmppUri := "xmpp:" + jid
 	key, err := crypto.GenerateKey(xmppUri, xmppUri, "x25519", 0)
 	if err != nil {
 		return err
 	}
-	keySerialized, _ := key.Serialize()
-
 	decodedPubKey, err := key.GetPublicKey()
 	if err != nil {
 		return err
 	}
 	pubKeyBase64 := base64.StdEncoding.EncodeToString(decodedPubKey)
+	if passphrase != "" {
+		key, err = key.Lock([]byte(passphrase))
+		if err != nil {
+			return err
+		}
+	}
+	keySerialized, err := key.Serialize()
+	if err != nil {
+		return err
+	}
 	err = oxStorePrivKey(jid,
 		base64.StdEncoding.EncodeToString(keySerialized))
 	if err != nil {

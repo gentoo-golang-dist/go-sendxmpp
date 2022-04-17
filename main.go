@@ -109,6 +109,8 @@ func main() {
 	flagOx := getopt.BoolLong("ox", 0, "Use \"OpenPGP for XMPP\" encryption (experimental).")
 	flagOxGenPrivKey := getopt.BoolLong("ox-generate-private-key", 0,
 		"Generate a public Ox key for the given JID and publish the corresponding public key.")
+	flagOxPassphrase := getopt.StringLong("ox-passphrase", 0, "",
+		"Passphrase for locking and unlocking the private OpenPGP key.")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -278,7 +280,7 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		err = oxGenPrivKey(validatedOwnJid, client)
+		err = oxGenPrivKey(validatedOwnJid, client, *flagOxPassphrase)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -290,7 +292,7 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		oxPrivKey, err = oxGetPrivKey(validatedOwnJid)
+		oxPrivKey, err = oxGetPrivKey(validatedOwnJid, *flagOxPassphrase)
 		if err != nil {
 			log.Fatal(err)
 		}
