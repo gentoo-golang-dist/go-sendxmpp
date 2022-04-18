@@ -143,7 +143,7 @@ func oxStorePrivKey(location string, privKey string) error {
 			return err
 		}
 	} else {
-		file, err = os.OpenFile(location, os.O_RDWR, 0600)
+		file, err = os.OpenFile(location, os.O_RDWR, os.FileMode(0600))
 		if err != nil {
 			return err
 		}
