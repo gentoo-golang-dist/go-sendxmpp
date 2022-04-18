@@ -111,6 +111,8 @@ func main() {
 		"Generate a public OpenPGP key for the given JID and publish the corresponding public key.")
 	flagOxPassphrase := getopt.StringLong("ox-passphrase", 0, "",
 		"Passphrase for locking and unlocking the private OpenPGP key.")
+	flagOxImportPrivKey := getopt.StringLong("ox-import-privkey", 0, "",
+		"Import an existing private OpenPGP key.")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -145,8 +147,8 @@ func main() {
 	// For listening or sending raw XML it's not required to specify a recipient except
 	// when sending raw messages to MUCs (go-sendxmpp will join the MUC automatically).
 	recipientsList := getopt.Args()
-	if (len(recipientsList) == 0 && !*flagRaw && !*flagListen && !*flagOxGenPrivKey) ||
-		(len(recipientsList) == 0 && *flagChatroom) {
+	if (len(recipientsList) == 0 && !*flagRaw && !*flagListen && !*flagOxGenPrivKey &&
+		*flagOxImportPrivKey == "") || (len(recipientsList) == 0 && *flagChatroom) {
 		log.Fatal("No recipient specified.")
 	}
 
@@ -281,6 +283,19 @@ func main() {
 			log.Fatal(err)
 		}
 		err = oxGenPrivKey(validatedOwnJid, client, *flagOxPassphrase)
+		if err != nil {
+			log.Fatal(err)
+		}
+		os.Exit(0)
+	}
+
+	if *flagOxImportPrivKey != "" {
+		validatedOwnJid, err := MarshalJID(user)
+		if err != nil {
+			log.Fatal(err)
+		}
+		err = oxImportPrivKey(validatedOwnJid, *flagOxImportPrivKey,
+			client)
 		if err != nil {
 			log.Fatal(err)
 		}

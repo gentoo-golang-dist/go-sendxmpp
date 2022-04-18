@@ -19,6 +19,52 @@ import (
 	"github.com/mattn/go-xmpp"                 // BSD-3-Clause
 )
 
+func oxImportPrivKey(jid string, privKeyLocation string, client *xmpp.Client) error {
+	xmppUri := "xmpp:" + jid
+	buffer, err := readFile(privKeyLocation)
+	if err != nil {
+		return err
+	}
+	key, err := crypto.NewKey(buffer.Bytes())
+	if err != nil {
+		key, err = crypto.NewKeyFromArmored(buffer.String())
+		if err != nil {
+			return err
+		}
+	}
+	entity := key.GetEntity()
+	if entity.Identities[xmppUri] == nil {
+		return errors.New("Key identity is not " + xmppUri)
+	}
+	pk, err := key.GetPublicKey()
+	if err != nil {
+		return err
+	}
+	pubKey, err := crypto.NewKey(pk)
+	if err != nil {
+		return err
+	}
+	fingerprint := strings.ToUpper(pubKey.GetFingerprint())
+	_, err = oxRecvPublicKey(client, jid, fingerprint)
+	if err != nil {
+		return errors.New("Key not found in pubsub: " + fingerprint)
+	}
+	location, err := oxGetPrivKeyLoc(jid)
+	if err != nil {
+		return err
+	}
+	keySerialized, err := key.Serialize()
+	if err != nil {
+		return err
+	}
+	err = oxStorePrivKey(location,
+		base64.StdEncoding.EncodeToString(keySerialized))
+	if err != nil {
+		log.Fatal(err)
+	}
+	return nil
+}
+
 func oxGetPrivKeyLoc(jid string) (string, error) {
 	var err error
 	var homeDir, dataDir string
@@ -89,19 +135,15 @@ func oxGetPrivKey(jid string, passphrase string) (*crypto.Key, error) {
 	return key, nil
 }
 
-func oxStorePrivKey(jid string, privKey string) error {
-	dataFile, err := oxGetPrivKeyLoc(jid)
-	if err != nil {
-		log.Fatal(err)
-	}
+func oxStorePrivKey(location string, privKey string) error {
 	var file *os.File
-	if _, err := os.Stat(dataFile); os.IsNotExist(err) {
-		file, err = os.Create(dataFile)
+	if _, err := os.Stat(location); os.IsNotExist(err) {
+		file, err = os.Create(location)
 		if err != nil {
 			return err
 		}
 	} else {
-		file, err = os.OpenFile(dataFile, os.O_RDWR, 0600)
+		file, err = os.OpenFile(location, os.O_RDWR, 0600)
 		if err != nil {
 			return err
 		}
@@ -112,7 +154,7 @@ func oxStorePrivKey(jid string, privKey string) error {
 	} else {
 		_ = file.Chmod(os.FileMode(0200))
 	}
-	_, err = file.Write([]byte(privKey))
+	_, err := file.Write([]byte(privKey))
 	if err != nil {
 		return err
 	}
@@ -141,7 +183,11 @@ func oxGenPrivKey(jid string, client *xmpp.Client, passphrase string) error {
 	if err != nil {
 		return err
 	}
-	err = oxStorePrivKey(jid,
+	location, err := oxGetPrivKeyLoc(jid)
+	if err != nil {
+		return err
+	}
+	err = oxStorePrivKey(location,
 		base64.StdEncoding.EncodeToString(keySerialized))
 	if err != nil {
 		log.Fatal(err)

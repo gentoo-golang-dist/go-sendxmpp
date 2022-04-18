@@ -137,8 +137,13 @@ file location is specified with <code>-f</code> or <code>--file</code>.</p>
 <p><code>--ox-genprivkey</code>:
   Generate a public OpenPGP key for the given JID and publish the corresponding public key.
   Go-sendxmpp will save the key in <code>$XDG_DATA_HOME/go-sendxmpp/oxprivkeys</code> or 
-  <code>$HOME/.local/share/go-sendxmpp/oxprivkeys</code>. To protect the key you might want to set a 
-  passphrase using <code>--ox-passphrase</code> while generating the key.</p>
+  <code>$HOME/.local/share/go-sendxmpp/oxprivkeys</code>. To protect the key a passphrase might be set
+  using <code>--ox-passphrase</code> while generating the key.   <br>
+  If there is an existing private key for "OpenPGP for XMPP" created by another client (e.g. profanity)
+  it might be imported using <code>--ox-import-privkey</code>.</p>
+
+<p><code>--ox-import-privkey</code>=[<var>value</var>]:
+  Import an existing private OpenPGP key.</p>
 
 <p><code>--ox-passphrase</code>=[<var>value</var>]:
   Passphrase for locking and unlocking the private OpenPGP key.</p>
