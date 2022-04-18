@@ -65,7 +65,7 @@ file location is specified with `-f` or `--file`.
   `$HOME/.local/share/go-sendxmpp/oxprivkeys`. To protect the key you might want to set a 
   passphrase using `--ox-passphrase` while generating the key.
 
-  `--ox-passphrase=value`:
+  `--ox-passphrase`=[<value>]:
   Passphrase for locking and unlocking the private OpenPGP key.
 
   `--tls-version`=[<value>]:
