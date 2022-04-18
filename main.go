@@ -261,9 +261,11 @@ func main() {
 	for _, r := range getopt.Args() {
 		var re recipientsType
 		re.Jid = r
-		re.OxKey, err = oxGetPublicKey(client, r)
-		if err != nil {
-			fmt.Println("Couldn't receive key for:", r)
+		if *flagOx {
+			re.OxKey, err = oxGetPublicKey(client, r)
+			if err != nil {
+				fmt.Println("Couldn't receive key for:", r)
+			}
 		}
 		recipients = append(recipients, re)
 	}
