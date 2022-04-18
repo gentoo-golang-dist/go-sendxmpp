@@ -5,7 +5,6 @@
 package main
 
 import (
-	"bytes"
 	"encoding/base64"
 	"encoding/xml"
 	"errors"
@@ -58,15 +57,9 @@ func oxGetPrivKey(jid string, passphrase string) (*crypto.Key, error) {
 	if err != nil {
 		log.Fatal(err)
 	}
-	file, err := os.OpenFile(dataFile, os.O_RDWR, 0600)
+	keyBuffer, err := readFile(dataFile)
 	if err != nil {
-		log.Fatal("Error: can't open private key file:", err)
-	}
-	defer file.Close()
-	keyBuffer := new(bytes.Buffer)
-	_, err = keyBuffer.ReadFrom(file)
-	if err != nil {
-		return nil, err
+		log.Fatal(err)
 	}
 	keyString := keyBuffer.String()
 	decodedPrivKey, err := base64.StdEncoding.DecodeString(keyString)
