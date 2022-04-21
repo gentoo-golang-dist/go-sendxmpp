@@ -71,8 +71,8 @@ func readMessage(messageFilePath string) (string, error) {
 
 func main() {
 	type recipientsType struct {
-		Jid   string
-		OxKey *crypto.Key
+		Jid       string
+		OxKeyRing *crypto.KeyRing
 	}
 
 	var (
@@ -262,7 +262,7 @@ func main() {
 		var re recipientsType
 		re.Jid = r
 		if *flagOx {
-			re.OxKey, err = oxGetPublicKey(client, r)
+			re.OxKeyRing, err = oxGetPublicKeyRing(client, r)
 			if err != nil {
 				fmt.Println("Couldn't receive key for:", r)
 			}
@@ -507,9 +507,9 @@ func main() {
 				scanner.Scan()
 				message = scanner.Text()
 				for _, recipient := range recipients {
-					if *flagOx && recipient.OxKey != nil {
+					if *flagOx && recipient.OxKeyRing != nil {
 						oxMessage, err := oxEncrypt(client, oxPrivKey,
-							recipient.Jid, recipient.OxKey, message)
+							recipient.Jid, recipient.OxKeyRing, message)
 						if err != nil {
 							fmt.Println("Ox: couldn't encrypt to",
 								recipient.Jid)
@@ -537,9 +537,9 @@ func main() {
 					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
 						Type: "chat", Ooburl: message, Text: message})
 				} else {
-					if *flagOx && recipient.OxKey != nil {
+					if *flagOx && recipient.OxKeyRing != nil {
 						oxMessage, err := oxEncrypt(client, oxPrivKey,
-							recipient.Jid, recipient.OxKey, message)
+							recipient.Jid, recipient.OxKeyRing, message)
 						if err != nil {
 							fmt.Println("Ox: couldn't encrypt to", recipient.Jid)
 							continue

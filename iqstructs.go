@@ -60,7 +60,7 @@ type OxPublicKey struct {
 		Item struct {
 			Text   string `xml:",chardata"`
 			ID     string `xml:"id,attr"`
-			Pubkey struct {
+			Pubkey []struct {
 				Text  string `xml:",chardata"`
 				Xmlns string `xml:"xmlns,attr"`
 				Data  string `xml:"data"`
