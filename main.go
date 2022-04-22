@@ -122,24 +122,19 @@ func main() {
 		// If requested, show help and quit.
 		getopt.Usage()
 		os.Exit(0)
-
 	case *flagVersion:
 		// If requested, show version and quit.
 		fmt.Println("go-sendxmpp", VERSION)
 		fmt.Println("License: BSD-2-clause")
 		os.Exit(0)
-
-	case *flagOx:
 		// Quit if Ox (OpenPGP for XMPP) is requested for unsupported operations like
 		// groupchat, http-upload or listening.
-		switch {
-		case *flagHttpUpload != "":
-			log.Fatal("No Ox support for http-upload available.")
-		case *flagChatroom:
-			log.Fatal("No Ox support for chat rooms available.")
-		case *flagListen:
-			log.Fatal("No Ox support for receiving messages available.")
-		}
+	case *flagOx && *flagHttpUpload != "":
+		log.Fatal("No Ox support for http-upload available.")
+	case *flagOx && *flagChatroom:
+		log.Fatal("No Ox support for chat rooms available.")
+	case *flagOx && *flagListen:
+		log.Fatal("No Ox support for receiving messages available.")
 	}
 
 	// Read recipients from command line and quit if none are specified.
@@ -290,7 +285,6 @@ func main() {
 			log.Fatal(err)
 		}
 		os.Exit(0)
-
 	case *flagOxImportPrivKey != "":
 		validatedOwnJid, err := MarshalJID(user)
 		if err != nil {
@@ -302,9 +296,7 @@ func main() {
 			log.Fatal(err)
 		}
 		os.Exit(0)
-	}
-
-	if *flagOx {
+	case *flagOx:
 		validatedOwnJid, err := MarshalJID(user)
 		if err != nil {
 			log.Fatal(err)
