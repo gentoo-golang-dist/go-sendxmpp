@@ -45,14 +45,6 @@ type IQDiscoInfoType struct {
 	} `xml:"x"`
 }
 
-type IQHttpUploadSlotRequest struct {
-	XMLName  xml.Name `xml:"request"`
-	Xmlns    string   `xml:"xmlns,attr"`
-	FileName string   `xml:"filename,attr"`
-	FileType string   `xml:"mime-type,attr"`
-	FileSize int64    `xml:"size,attr"`
-}
-
 // Created with https://github.com/miku/zek
 type IQHttpUploadSlot struct {
 	XMLName xml.Name `xml:"slot"`
