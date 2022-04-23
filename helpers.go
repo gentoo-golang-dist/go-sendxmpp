@@ -49,3 +49,13 @@ func getID() string {
 	id := fmt.Sprintf("%x-%x-%x", b[0:4], b[4:8], b[8:])
 	return id
 }
+
+func getShortID() string {
+	b := make([]byte, 4)
+	_, err := rand.Read(b)
+	if err != nil {
+		log.Fatal(err)
+	}
+	id := fmt.Sprintf("%x", b[0:4])
+	return id
+}

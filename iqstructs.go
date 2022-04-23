@@ -30,28 +30,6 @@ type OxMessageElement struct {
 }
 
 // Created with https://github.com/miku/zek
-type OxCryptElement struct {
-	XMLName xml.Name `xml:"signcrypt"`
-	Text    string   `xml:",chardata"`
-	Xmlns   string   `xml:"xmlns,attr"`
-	To      struct {
-		Text string `xml:",chardata"`
-		Jid  string `xml:"jid,attr"`
-	} `xml:"to"`
-	Time struct {
-		Text  string `xml:",chardata"`
-		Stamp string `xml:"stamp,attr"`
-	} `xml:"time"`
-	Rpad    string `xml:"rpad"`
-	Payload struct {
-		Text string `xml:",chardata"`
-		Body struct {
-			Text  string `xml:",chardata"`
-			Xmlns string `xml:"xmlns,attr"`
-		} `xml:"body"`
-	} `xml:"payload"`
-}
-
 // Created with https://github.com/miku/zek
 type OxPublicKeysList struct {
 	XMLName xml.Name `xml:"pubsub"`
@@ -73,18 +51,6 @@ type OxPublicKeysList struct {
 				} `xml:"pubkey-metadata"`
 			} `xml:"public-keys-list"`
 		} `xml:"item"`
-	} `xml:"items"`
-}
-
-// Created with https://github.com/miku/zek
-type IQPubsubRequest struct {
-	XMLName xml.Name `xml:"pubsub"`
-	Text    string   `xml:",chardata"`
-	Xmlns   string   `xml:"xmlns,attr"`
-	Items   struct {
-		Text     string `xml:",chardata"`
-		Node     string `xml:"node,attr"`
-		MaxItems string `xml:"max_items,attr"`
 	} `xml:"items"`
 }
 
