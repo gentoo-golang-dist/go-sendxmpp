@@ -117,7 +117,6 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 	requestReq.CreateAttr("size", fmt.Sprint(fileSize))
 	requestReq.CreateAttr("content-type", mimeType)
 	r, err := request.WriteToString()
-	println(r)
 	if err != nil {
 		log.Fatal(err)
 	}
