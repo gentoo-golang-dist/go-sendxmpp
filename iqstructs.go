@@ -7,28 +7,6 @@ package main
 import "encoding/xml"
 
 // Created with https://github.com/miku/zek
-type OxMessageElement struct {
-	XMLName xml.Name `xml:"message"`
-	Text    string   `xml:",chardata"`
-	To      string   `xml:"to,attr"`
-	Id      string   `xml:"id,attr"`
-	Store   struct {
-		Text  string `xml:",chardata"`
-		Xmlns string `xml:"xmlns,attr"`
-	} `xml:"store"`
-	Openpgp struct {
-		Text  string `xml:",chardata"`
-		Xmlns string `xml:"xmlns,attr"`
-	} `xml:"openpgp"`
-	Encryption struct {
-		XMLName   xml.Name `xml:"encryption"`
-		Text      string   `xml:",chardata"`
-		Xmlns     string   `xml:"xmlns,attr"`
-		Namespace string   `xml:"namespace,attr"`
-	}
-	Body string `xml:"body"`
-}
-
 // Created with https://github.com/miku/zek
 // Created with https://github.com/miku/zek
 type OxPublicKeysList struct {
