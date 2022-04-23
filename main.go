@@ -189,7 +189,7 @@ func main() {
 		resource = *flagResource
 	} else if resource == "" {
 		// Use "go-sendxmpp" plus a random string if no other resource is specified
-		resource = "go-sendxmpp." + getID()
+		resource = "go-sendxmpp." + getShortID()
 	}
 
 	if (*flagHttpUpload != "") && (*flagInteractive || (*flagMessageFile != "")) {

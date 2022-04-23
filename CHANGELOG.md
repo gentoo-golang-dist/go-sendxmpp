@@ -4,6 +4,9 @@
 ### Added
 - Experimental support for Ox (OpenPGP for XMPP) encryption.
 
+### Changed
+- Use shorter random ID for resource.
+
 ## [v0.3.0] 2022-03-21
 ### Added
 - Added support for joining password protected MUCs.
