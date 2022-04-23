@@ -7,32 +7,6 @@ package main
 import "encoding/xml"
 
 // Created with https://github.com/miku/zek
-// Created with https://github.com/miku/zek
-// Created with https://github.com/miku/zek
-type OxPublicKeysList struct {
-	XMLName xml.Name `xml:"pubsub"`
-	Text    string   `xml:",chardata"`
-	Xmlns   string   `xml:"xmlns,attr"`
-	Items   struct {
-		Text string `xml:",chardata"`
-		Node string `xml:"node,attr"`
-		Item struct {
-			Text           string `xml:",chardata"`
-			ID             string `xml:"id,attr"`
-			PublicKeysList struct {
-				Text           string `xml:",chardata"`
-				Xmlns          string `xml:"xmlns,attr"`
-				PubkeyMetadata []struct {
-					Text          string `xml:",chardata"`
-					Date          string `xml:"date,attr"`
-					V4Fingerprint string `xml:"v4-fingerprint,attr"`
-				} `xml:"pubkey-metadata"`
-			} `xml:"public-keys-list"`
-		} `xml:"item"`
-	} `xml:"items"`
-}
-
-// Created with https://github.com/miku/zek
 type IQDiscoItemsType struct {
 	XMLName xml.Name `xml:"query"`
 	Text    string   `xml:",chardata"`

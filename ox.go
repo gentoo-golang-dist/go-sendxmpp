@@ -6,7 +6,6 @@ package main
 
 import (
 	"encoding/base64"
-	"encoding/xml"
 	"errors"
 	"log"
 	"os"
@@ -373,7 +372,6 @@ func oxRecvPublicKeys(client *xmpp.Client, recipient string,
 }
 
 func oxGetPublicKeyRing(client *xmpp.Client, recipient string) (*crypto.KeyRing, error) {
-	var oxPublicKeyListXML OxPublicKeysList
 	publicKeyRing, err := crypto.NewKeyRing(nil)
 	if err != nil {
 		return nil, err
@@ -397,7 +395,8 @@ func oxGetPublicKeyRing(client *xmpp.Client, recipient string) (*crypto.KeyRing,
 		return nil, errors.New("Error while requesting public openpgp keys for " +
 			recipient)
 	}
-	err = xml.Unmarshal(oxPublicKeyList.Query, &oxPublicKeyListXML)
+	oxPubKeyListXML := etree.NewDocument()
+	err = oxPubKeyListXML.ReadFromBytes(oxPublicKeyList.Query)
 	if err != nil {
 		return nil, err
 	}
@@ -407,14 +406,23 @@ func oxGetPublicKeyRing(client *xmpp.Client, recipient string) (*crypto.KeyRing,
 	if err != nil {
 		return nil, err
 	}
-	for _, r := range oxPublicKeyListXML.Items.Item.PublicKeysList.PubkeyMetadata {
-		keyDate, err := time.Parse(time.RFC3339, r.Date)
+
+	oxPubKeyListXMLPubsub := oxPubKeyListXML.SelectElement("pubsub")
+	oxPubKeyListXMLPubsubItems := oxPubKeyListXMLPubsub.SelectElement("items")
+	oxPubKeyListXMLPubsubItemsItem := oxPubKeyListXMLPubsubItems.SelectElement("item")
+	oxPubKeyListXMLPubsubItemsItemPkl := oxPubKeyListXMLPubsubItemsItem.SelectElement("public-keys-list")
+	oxPubKeyListXMLPubsubItemsItemPklPm :=
+		oxPubKeyListXMLPubsubItemsItemPkl.SelectElements("pubkey-metadata")
+	for _, r := range oxPubKeyListXMLPubsubItemsItemPklPm {
+		date := r.SelectAttr("date")
+		fingerprint := r.SelectAttr("v4-fingerprint")
+		keyDate, err := time.Parse(time.RFC3339, date.Value)
 		if err != nil {
 			return nil, err
 		}
 		if keyDate.After(newestKey) {
 			newestKey = keyDate
-			pubKeyRingId = r.V4Fingerprint
+			pubKeyRingId = fingerprint.Value
 		}
 	}
 	if pubKeyRingId == "none" {
