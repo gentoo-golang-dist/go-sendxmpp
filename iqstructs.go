@@ -53,26 +53,6 @@ type OxCryptElement struct {
 }
 
 // Created with https://github.com/miku/zek
-type OxPublicKey struct {
-	XMLName xml.Name `xml:"pubsub"`
-	Text    string   `xml:",chardata"`
-	Xmlns   string   `xml:"xmlns,attr"`
-	Items   struct {
-		Text string `xml:",chardata"`
-		Node string `xml:"node,attr"`
-		Item struct {
-			Text   string `xml:",chardata"`
-			ID     string `xml:"id,attr"`
-			Pubkey []struct {
-				Text  string `xml:",chardata"`
-				Xmlns string `xml:"xmlns,attr"`
-				Data  string `xml:"data"`
-			} `xml:"pubkey"`
-		} `xml:"item"`
-	} `xml:"items"`
-}
-
-// Created with https://github.com/miku/zek
 type OxPublicKeysList struct {
 	XMLName xml.Name `xml:"pubsub"`
 	Text    string   `xml:",chardata"`
