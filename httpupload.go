@@ -21,9 +21,6 @@ import (
 )
 
 func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
-	var iqDiscoItemsXML IQDiscoItemsType
-	var iqDiscoInfoXML IQDiscoInfoType
-	var iqHttpUploadSlotXML IQHttpUploadSlot
 	var uploadComponent string
 	var maxFileSize int64
 
@@ -61,14 +58,18 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 	if err != nil {
 		log.Fatal(err)
 	}
-	err = xml.Unmarshal(iqContent.Query, &iqDiscoItemsXML)
+	iqDiscoItemsXML := etree.NewDocument()
+	err = iqDiscoItemsXML.ReadFromBytes(iqContent.Query)
 	if err != nil {
 		log.Fatal(err)
 	}
+	iqDiscoItemsXMLQuery := iqDiscoItemsXML.SelectElement("query")
+	iqDiscoItemsXMLItems := iqDiscoItemsXMLQuery.SelectElements("item")
 
 	// Check the services reported by disco#items for the http upload service
-	for _, r := range iqDiscoItemsXML.Item {
-		iqDiscoInfo, err := sendIQ(client, r.Jid, "get",
+	for _, r := range iqDiscoItemsXMLItems {
+		jid := r.SelectAttr("jid")
+		iqDiscoInfo, err := sendIQ(client, jid.Value, "get",
 			"<query xmlns='http://jabber.org/protocol/disco#info'/>")
 		if err != nil {
 			log.Fatal(err)
@@ -76,23 +77,34 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 		if iqDiscoInfo.Type != "result" {
 			continue
 		}
-		err = xml.Unmarshal(iqDiscoInfo.Query, &iqDiscoInfoXML)
+		iqDiscoInfoXML := etree.NewDocument()
+		err = iqDiscoInfoXML.ReadFromBytes(iqDiscoInfo.Query)
 		if err != nil {
 			log.Fatal(err)
 		}
+		iqDiscoInfoXMLQuery := iqDiscoInfoXML.SelectElement("query")
+		iqDiscoInfoXMLIdentity := iqDiscoInfoXMLQuery.SelectElement("identity")
+		iqDiscoInfoXMLType := iqDiscoInfoXMLIdentity.SelectAttr("type")
+		iqDiscoInfoXMLCategory := iqDiscoInfoXMLIdentity.SelectAttr("category")
 
-		if iqDiscoInfoXML.Identity.Type == "file" && iqDiscoInfoXML.Identity.Category == "store" {
-			uploadComponent = r.Jid
+		if iqDiscoInfoXMLType.Value == "file" &&
+			iqDiscoInfoXMLCategory.Value == "store" {
+			uploadComponent = jid.Value
 		}
 
 	}
 	if uploadComponent == "" {
 		log.Fatal("No http upload component found.")
 	}
-	for _, r := range iqDiscoInfoXML.X {
-		for i, t := range r.Field {
-			if t.Var == "max-file-size" && r.Field[i-1].Value == nsHttpUpload {
-				maxFileSize, err = strconv.ParseInt(t.Value, 10, 64)
+	iqDiscoInfoXMLX := iqDiscoItemsXMLQuery.SelectElements("x")
+	for _, r := range iqDiscoInfoXMLX {
+		field := r.SelectElements("field")
+		for i, t := range field {
+			varAttr := t.SelectAttr("var")
+			prevFieldVal := field[i-1].SelectElement("value")
+			curFieldVal := t.SelectElement("value")
+			if varAttr.Value == "max-file-size" && prevFieldVal.Text() == nsHttpUpload {
+				maxFileSize, err = strconv.ParseInt(curFieldVal.Text(), 10, 64)
 				if err != nil {
 					log.Fatal("Error while checking server maximum http upload file size.")
 				}
@@ -129,22 +141,29 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 	if uploadSlot.Type != "result" {
 		log.Fatal("Error while requesting upload slot.")
 	}
-	err = xml.Unmarshal(uploadSlot.Query, &iqHttpUploadSlotXML)
+	iqHttpUploadSlotXML := etree.NewDocument()
+	err = iqHttpUploadSlotXML.ReadFromBytes(uploadSlot.Query)
 	if err != nil {
 		log.Fatal(err)
 	}
+	iqHttpUploadSlotXMLSlot := iqHttpUploadSlotXML.SelectElement("slot")
+	iqHttpUploadSlotXMLPut := iqHttpUploadSlotXMLSlot.SelectElement("put")
+	iqHttpUploadSlotXMLPutURL := iqHttpUploadSlotXMLPut.SelectAttr("url")
 
 	// Upload file
 	httpClient := &http.Client{}
-	req, err := http.NewRequest(http.MethodPut, iqHttpUploadSlotXML.Put.URL, buffer)
+	req, err := http.NewRequest(http.MethodPut, iqHttpUploadSlotXMLPutURL.Value,
+		buffer)
 	if err != nil {
 		log.Fatal(err)
 	}
 	req.Header.Set("Content-Type", mimeTypeEscaped.String())
-	for _, h := range iqHttpUploadSlotXML.Put.Headers {
-		switch h.Name {
+	iqHttpUploadSlotXMLPutHeaders := iqHttpUploadSlotXMLPut.SelectElements("header")
+	for _, h := range iqHttpUploadSlotXMLPutHeaders {
+		name := h.SelectAttr("name")
+		switch name.Value {
 		case "Authorization", "Cookie", "Expires":
-			req.Header.Set(h.Name, h.Value)
+			req.Header.Set(name.Value, h.Text())
 		}
 	}
 	resp, err := httpClient.Do(req)
@@ -157,5 +176,7 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 	}
 
 	// Return http link
-	return iqHttpUploadSlotXML.Get.URL
+	iqHttpUploadSlotXMLGet := iqHttpUploadSlotXMLSlot.SelectElement("get")
+	iqHttpUploadSlotXMLGetURL := iqHttpUploadSlotXMLGet.SelectAttr("url")
+	return iqHttpUploadSlotXMLGetURL.Value
 }
