@@ -117,30 +117,30 @@ func main() {
 	// Parse command line flags.
 	getopt.Parse()
 
-	// If requested, show help and quit.
-	if *flagHelp {
+	switch {
+	case *flagHelp:
+		// If requested, show help and quit.
 		getopt.Usage()
 		os.Exit(0)
-	}
-
-	// If requested, show version and quit.
-	if *flagVersion {
+	case *flagVersion:
+		// If requested, show version and quit.
 		fmt.Println("go-sendxmpp", VERSION)
 		fmt.Println("License: BSD-2-clause")
 		os.Exit(0)
-	}
-
-	// Quit if Ox (OpenPGP for XMPP) is requested for unsupported operations like
-	// groupchat, http-upload or listening.
-	if *flagOx && (*flagHttpUpload != "" || *flagChatroom || *flagListen) {
-		switch {
-		case *flagHttpUpload != "":
-			log.Fatal("No Ox support for http-upload available.")
-		case *flagChatroom:
-			log.Fatal("No Ox support for chat rooms available.")
-		case *flagListen:
-			log.Fatal("No Ox support for receiving messages available.")
-		}
+		// Quit if Ox (OpenPGP for XMPP) is requested for unsupported operations like
+		// groupchat, http-upload or listening.
+	case *flagOx && *flagHttpUpload != "":
+		log.Fatal("No Ox support for http-upload available.")
+	case *flagOx && *flagChatroom:
+		log.Fatal("No Ox support for chat rooms available.")
+	case *flagOx && *flagListen:
+		log.Fatal("No Ox support for receiving messages available.")
+	case *flagHttpUpload != "" && *flagInteractive:
+		log.Fatal("Interactive mode and http upload can't" +
+			" be used at the same time.")
+	case *flagHttpUpload != "" && *flagMessageFile != "":
+		log.Fatal("You can't send a message while using" +
+			" http upload.")
 	}
 
 	// Read recipients from command line and quit if none are specified.
@@ -190,17 +190,6 @@ func main() {
 	} else if resource == "" {
 		// Use "go-sendxmpp" plus a random string if no other resource is specified
 		resource = "go-sendxmpp." + getShortID()
-	}
-
-	if (*flagHttpUpload != "") && (*flagInteractive || (*flagMessageFile != "")) {
-		if *flagInteractive {
-			log.Fatal("Interactive mode and http upload can't" +
-				" be used at the same time.")
-		}
-		if *flagMessageFile != "" {
-			log.Fatal("You can't send a message while using" +
-				" http upload.")
-		}
 	}
 
 	// Timeout
@@ -280,7 +269,8 @@ func main() {
 		recipients[i].Jid = validatedJid
 	}
 
-	if *flagOxGenPrivKey {
+	switch {
+	case *flagOxGenPrivKey:
 		validatedOwnJid, err := MarshalJID(user)
 		if err != nil {
 			log.Fatal(err)
@@ -290,9 +280,7 @@ func main() {
 			log.Fatal(err)
 		}
 		os.Exit(0)
-	}
-
-	if *flagOxImportPrivKey != "" {
+	case *flagOxImportPrivKey != "":
 		validatedOwnJid, err := MarshalJID(user)
 		if err != nil {
 			log.Fatal(err)
@@ -303,9 +291,7 @@ func main() {
 			log.Fatal(err)
 		}
 		os.Exit(0)
-	}
-
-	if *flagOx {
+	case *flagOx:
 		validatedOwnJid, err := MarshalJID(user)
 		if err != nil {
 			log.Fatal(err)
@@ -351,9 +337,10 @@ func main() {
 	reg := regexp.MustCompile(`[\x{0000}-\x{0008}\x{000B}\x{000C}\x{000E}-\x{001F}]`)
 	message = reg.ReplaceAllString(message, "")
 
-	// Send raw XML to chatroom
-	if *flagChatroom && *flagRaw {
-		var err error
+	var msgType string
+	msgType = "chat"
+	if *flagChatroom {
+		msgType = "groupchat"
 		// Join the MUCs.
 		for _, recipient := range recipients {
 			if *flagMUCPassword != "" {
@@ -364,34 +351,50 @@ func main() {
 				_, err = client.JoinMUCNoHistory(recipient.Jid, *flagResource)
 			}
 			if err != nil {
-				// Try to nicely close connection,
-				// even if there was an error joining.
-				_ = client.Close()
 				log.Fatal(err)
 			}
 		}
-		// Send raw XMP
+	}
+	switch {
+	case *flagRaw:
+		// Send raw XML
 		_, err = client.SendOrg(message)
 		if err != nil {
-			// Try to nicely close connection,
-			// even if there was an error sending.
-			_ = client.Close()
 			log.Fatal(err)
 		}
-		// After sending the message, leave the MUCs
-		for _, recipient := range recipients {
-			_, err = client.LeaveMUC(recipient.Jid)
-			if err != nil {
-				log.Println(err)
+	case *flagInteractive:
+		// Send in endless loop (for usage with e.g. "tail -f").
+		for {
+			scanner := bufio.NewScanner(os.Stdin)
+			scanner.Scan()
+			message = scanner.Text()
+			for _, recipient := range recipients {
+				switch {
+				case *flagOx:
+					if recipient.OxKeyRing == nil {
+						continue
+					}
+					oxMessage, err := oxEncrypt(client, oxPrivKey,
+						recipient.Jid, recipient.OxKeyRing, message)
+					if err != nil {
+						fmt.Println("Ox: couldn't encrypt to",
+							recipient.Jid)
+						continue
+					}
+					_, err = client.SendOrg(oxMessage)
+					if err != nil {
+						log.Fatal(err)
+					}
+				default:
+					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
+						Type: msgType, Text: message})
+					if err != nil {
+						log.Fatal(err)
+					}
+				}
 			}
 		}
-		// Wait for a short time as some messages are not delievered by the server
-		// if the connection is closed immediately after sending a message.
-		time.Sleep(100 * time.Millisecond)
-		return
-	}
-
-	if *flagListen {
+	case *flagListen:
 		for {
 			received, err := client.Recv()
 			if err != nil {
@@ -419,151 +422,34 @@ func main() {
 				continue
 			}
 		}
-	}
-
-	// Send message to chatroom(s) if the flag is set.
-	if *flagChatroom {
-
+	default:
 		for _, recipient := range recipients {
-
-			// Join the MUC.
-			if *flagMUCPassword != "" {
-				dummyTime := time.Now()
-				_, err = client.JoinProtectedMUC(recipient.Jid, *flagResource,
-					*flagMUCPassword, xmpp.NoHistory, 0, &dummyTime)
-			} else {
-				_, err = client.JoinMUCNoHistory(recipient.Jid, *flagResource)
-			}
-			if err != nil {
-				// Try to nicely close connection,
-				// even if there was an error joining.
-				_ = client.Close()
-				log.Fatal(err)
-			}
-		}
-
-		// Send in endless loop (for usage with e.g. "tail -f").
-		if *flagInteractive {
-			for {
-				scanner := bufio.NewScanner(os.Stdin)
-				scanner.Scan()
-				message = scanner.Text()
-				for _, recipient := range recipients {
-					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
-						Type: "groupchat", Text: message})
-					if err != nil {
-						// Try to nicely close connection,
-						// even if there was an error sending.
-						_ = client.Close()
-						log.Fatal(err)
-					}
-				}
-			}
-		} else {
-			// Send the message.
-			for _, recipient := range recipients {
-				if *flagHttpUpload != "" {
-					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
-						Type: "groupchat", Ooburl: message, Text: message})
-				} else {
-					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
-						Type: "groupchat", Text: message})
-				}
+			switch {
+			case *flagHttpUpload != "":
+				_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
+					Type: msgType, Ooburl: message, Text: message})
 				if err != nil {
-					// Try to nicely close connection,
-					// even if there was an error sending.
-					_ = client.Close()
+					fmt.Println("Couldn't send message to",
+						recipient.Jid)
+				}
+			case *flagOx:
+				if recipient.OxKeyRing == nil {
+					continue
+				}
+				oxMessage, err := oxEncrypt(client, oxPrivKey,
+					recipient.Jid, recipient.OxKeyRing, message)
+				if err != nil {
+					fmt.Println("Ox: couldn't encrypt to", recipient.Jid)
+					continue
+				}
+				_, err = client.SendOrg(oxMessage)
+				if err != nil {
 					log.Fatal(err)
 				}
-			}
-		}
-
-		for _, recipient := range recipients {
-			// After sending the message, leave the Muc
-			_, err = client.LeaveMUC(recipient.Jid)
-			if err != nil {
-				log.Println(err)
-			}
-		}
-	} else {
-		// Send raw XML
-		if *flagRaw {
-			_, err = client.SendOrg(message)
-			if err != nil {
-				// Try to nicely close connection,
-				// even if there was an error sending.
-				_ = client.Close()
-				log.Fatal(err)
-			}
-			// Wait for a short time as some messages are not delievered by the server
-			// if the connection is closed immediately after sending a message.
-			time.Sleep(100 * time.Millisecond)
-			return
-		}
-
-		// Send in endless loop (for usage with e.g. "tail -f").
-		if *flagInteractive {
-			for {
-				scanner := bufio.NewScanner(os.Stdin)
-				scanner.Scan()
-				message = scanner.Text()
-				for _, recipient := range recipients {
-					if *flagOx {
-						if recipient.OxKeyRing == nil {
-							continue
-						}
-						oxMessage, err := oxEncrypt(client, oxPrivKey,
-							recipient.Jid, recipient.OxKeyRing, message)
-						if err != nil {
-							fmt.Println("Ox: couldn't encrypt to",
-								recipient.Jid)
-							continue
-						}
-						_, err = client.SendOrg(oxMessage)
-						if err != nil {
-							log.Fatal(err)
-						}
-					} else {
-						_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
-							Type: "chat", Text: message})
-						if err != nil {
-							// Try to nicely close connection,
-							// even if there was an error sending.
-							_ = client.Close()
-							log.Fatal(err)
-						}
-					}
-				}
-			}
-		} else {
-			for _, recipient := range recipients {
-				if *flagHttpUpload != "" {
-					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
-						Type: "chat", Ooburl: message, Text: message})
-				} else {
-					if *flagOx {
-						if recipient.OxKeyRing == nil {
-							continue
-						}
-						oxMessage, err := oxEncrypt(client, oxPrivKey,
-							recipient.Jid, recipient.OxKeyRing, message)
-						if err != nil {
-							fmt.Println("Ox: couldn't encrypt to", recipient.Jid)
-							continue
-						}
-						_, err = client.SendOrg(oxMessage)
-						if err != nil {
-							log.Fatal(err)
-						}
-					} else {
-						_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
-							Type: "chat", Text: message})
-					}
-				}
+			default:
+				_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
+					Type: msgType, Text: message})
 				if err != nil {
-					// Try to nicely close connection,
-					// even if there was an error sending.
-					_ = client.Close()
 					log.Fatal(err)
 				}
 			}
