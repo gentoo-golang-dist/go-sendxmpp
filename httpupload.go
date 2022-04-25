@@ -103,7 +103,7 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 			varAttr := t.SelectAttr("var")
 			prevFieldVal := field[i-1].SelectElement("value")
 			curFieldVal := t.SelectElement("value")
-			if varAttr.Value == "max-file-size" && prevFieldVal.Text() == nsHttpUpload {
+			if varAttr.Value == "max-file-size" && prevFieldVal.Text() == nsHTTPUpload {
 				maxFileSize, err = strconv.ParseInt(curFieldVal.Text(), 10, 64)
 				if err != nil {
 					log.Fatal("Error while checking server maximum http upload file size.")
@@ -124,7 +124,7 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 
 	request := etree.NewDocument()
 	requestReq := request.CreateElement("request")
-	requestReq.CreateAttr("xmlns", nsHttpUpload)
+	requestReq.CreateAttr("xmlns", nsHTTPUpload)
 	requestReq.CreateAttr("filename", fileNameEscaped)
 	requestReq.CreateAttr("size", fmt.Sprint(fileSize))
 	requestReq.CreateAttr("content-type", mimeType)
@@ -141,25 +141,25 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 	if uploadSlot.Type != "result" {
 		log.Fatal("Error while requesting upload slot.")
 	}
-	iqHttpUploadSlotXML := etree.NewDocument()
-	err = iqHttpUploadSlotXML.ReadFromBytes(uploadSlot.Query)
+	iqHTTPUploadSlotXML := etree.NewDocument()
+	err = iqHTTPUploadSlotXML.ReadFromBytes(uploadSlot.Query)
 	if err != nil {
 		log.Fatal(err)
 	}
-	iqHttpUploadSlotXMLSlot := iqHttpUploadSlotXML.SelectElement("slot")
-	iqHttpUploadSlotXMLPut := iqHttpUploadSlotXMLSlot.SelectElement("put")
-	iqHttpUploadSlotXMLPutURL := iqHttpUploadSlotXMLPut.SelectAttr("url")
+	iqHTTPUploadSlotXMLSlot := iqHTTPUploadSlotXML.SelectElement("slot")
+	iqHTTPUploadSlotXMLPut := iqHTTPUploadSlotXMLSlot.SelectElement("put")
+	iqHTTPUploadSlotXMLPutURL := iqHTTPUploadSlotXMLPut.SelectAttr("url")
 
 	// Upload file
 	httpClient := &http.Client{}
-	req, err := http.NewRequest(http.MethodPut, iqHttpUploadSlotXMLPutURL.Value,
+	req, err := http.NewRequest(http.MethodPut, iqHTTPUploadSlotXMLPutURL.Value,
 		buffer)
 	if err != nil {
 		log.Fatal(err)
 	}
 	req.Header.Set("Content-Type", mimeTypeEscaped.String())
-	iqHttpUploadSlotXMLPutHeaders := iqHttpUploadSlotXMLPut.SelectElements("header")
-	for _, h := range iqHttpUploadSlotXMLPutHeaders {
+	iqHTTPUploadSlotXMLPutHeaders := iqHTTPUploadSlotXMLPut.SelectElements("header")
+	for _, h := range iqHTTPUploadSlotXMLPutHeaders {
 		name := h.SelectAttr("name")
 		switch name.Value {
 		case "Authorization", "Cookie", "Expires":
@@ -176,7 +176,7 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 	}
 
 	// Return http link
-	iqHttpUploadSlotXMLGet := iqHttpUploadSlotXMLSlot.SelectElement("get")
-	iqHttpUploadSlotXMLGetURL := iqHttpUploadSlotXMLGet.SelectAttr("url")
-	return iqHttpUploadSlotXMLGetURL.Value
+	iqHTTPUploadSlotXMLGet := iqHTTPUploadSlotXMLSlot.SelectElement("get")
+	iqHTTPUploadSlotXMLGetURL := iqHTTPUploadSlotXMLGet.SelectAttr("url")
+	return iqHTTPUploadSlotXMLGetURL.Value
 }

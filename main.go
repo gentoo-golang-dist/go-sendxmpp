@@ -84,7 +84,7 @@ func main() {
 
 	// Define command line flags.
 	flagHelp := getopt.BoolLong("help", 0, "Show help.")
-	flagHttpUpload := getopt.StringLong("http-upload", 0, "", "Send a file via http-upload.")
+	flagHTTPUpload := getopt.StringLong("http-upload", 0, "", "Send a file via http-upload.")
 	flagDebug := getopt.BoolLong("debug", 'd', "Show debugging info.")
 	flagServer := getopt.StringLong("jserver", 'j', "", "XMPP server address.")
 	flagUser := getopt.StringLong("username", 'u', "", "Username for XMPP account.")
@@ -124,21 +124,21 @@ func main() {
 		os.Exit(0)
 	case *flagVersion:
 		// If requested, show version and quit.
-		fmt.Println("go-sendxmpp", VERSION)
+		fmt.Println("go-sendxmpp", version)
 		fmt.Println("License: BSD-2-clause")
 		os.Exit(0)
 		// Quit if Ox (OpenPGP for XMPP) is requested for unsupported operations like
 		// groupchat, http-upload or listening.
-	case *flagOx && *flagHttpUpload != "":
+	case *flagOx && *flagHTTPUpload != "":
 		log.Fatal("No Ox support for http-upload available.")
 	case *flagOx && *flagChatroom:
 		log.Fatal("No Ox support for chat rooms available.")
 	case *flagOx && *flagListen:
 		log.Fatal("No Ox support for receiving messages available.")
-	case *flagHttpUpload != "" && *flagInteractive:
+	case *flagHTTPUpload != "" && *flagInteractive:
 		log.Fatal("Interactive mode and http upload can't" +
 			" be used at the same time.")
-	case *flagHttpUpload != "" && *flagMessageFile != "":
+	case *flagHTTPUpload != "" && *flagMessageFile != "":
 		log.Fatal("You can't send a message while using" +
 			" http upload.")
 	}
@@ -302,9 +302,9 @@ func main() {
 		}
 	}
 
-	if *flagHttpUpload != "" {
+	if *flagHTTPUpload != "" {
 		message = httpUpload(client, tlsConfig.ServerName,
-			*flagHttpUpload)
+			*flagHTTPUpload)
 	}
 
 	// Skip reading message if '-i' or '--interactive' is set to work with e.g. 'tail -f'.
@@ -425,7 +425,7 @@ func main() {
 	default:
 		for _, recipient := range recipients {
 			switch {
-			case *flagHttpUpload != "":
+			case *flagHTTPUpload != "":
 				_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
 					Type: msgType, Ooburl: message, Text: message})
 				if err != nil {

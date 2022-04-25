@@ -42,7 +42,7 @@ func findConfig() (string, error) {
 			return r, nil
 		}
 	}
-	return "", errors.New("no configuration file found.")
+	return "", errors.New("no configuration file found")
 }
 
 // Opens the config file and returns the specified values
