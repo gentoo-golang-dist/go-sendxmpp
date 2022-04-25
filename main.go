@@ -135,6 +135,12 @@ func main() {
 		log.Fatal("No Ox support for chat rooms available.")
 	case *flagOx && *flagListen:
 		log.Fatal("No Ox support for receiving messages available.")
+	case *flagHttpUpload != "" && *flagInteractive:
+		log.Fatal("Interactive mode and http upload can't" +
+			" be used at the same time.")
+	case *flagHttpUpload != "" && *flagMessageFile != "":
+		log.Fatal("You can't send a message while using" +
+			" http upload.")
 	}
 
 	// Read recipients from command line and quit if none are specified.
@@ -184,17 +190,6 @@ func main() {
 	} else if resource == "" {
 		// Use "go-sendxmpp" plus a random string if no other resource is specified
 		resource = "go-sendxmpp." + getShortID()
-	}
-
-	if (*flagHttpUpload != "") && (*flagInteractive || (*flagMessageFile != "")) {
-		if *flagInteractive {
-			log.Fatal("Interactive mode and http upload can't" +
-				" be used at the same time.")
-		}
-		if *flagMessageFile != "" {
-			log.Fatal("You can't send a message while using" +
-				" http upload.")
-		}
 	}
 
 	// Timeout
