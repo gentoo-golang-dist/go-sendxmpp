@@ -338,9 +338,7 @@ func main() {
 	message = reg.ReplaceAllString(message, "")
 
 	switch {
-	// Send raw XML to chatroom
-	case *flagChatroom && *flagRaw:
-		var err error
+	case *flagChatroom:
 		// Join the MUCs.
 		for _, recipient := range recipients {
 			if *flagMUCPassword != "" {
@@ -351,140 +349,16 @@ func main() {
 				_, err = client.JoinMUCNoHistory(recipient.Jid, *flagResource)
 			}
 			if err != nil {
-				// Try to nicely close connection,
-				// even if there was an error joining.
-				_ = client.Close()
 				log.Fatal(err)
 			}
 		}
-		// Send raw XMP
-		_, err = client.SendOrg(message)
-		if err != nil {
-			// Try to nicely close connection,
-			// even if there was an error sending.
-			_ = client.Close()
-			log.Fatal(err)
-		}
-		// After sending the message, leave the MUCs
-		for _, recipient := range recipients {
-			_, err = client.LeaveMUC(recipient.Jid)
-			if err != nil {
-				log.Println(err)
-			}
-		}
-		// Wait for a short time as some messages are not delievered by the server
-		// if the connection is closed immediately after sending a message.
-		time.Sleep(100 * time.Millisecond)
-		return
-
-	case *flagListen:
-		for {
-			received, err := client.Recv()
-			if err != nil {
-				log.Println(err)
-			}
-
-			switch v := received.(type) {
-			case xmpp.Chat:
-				if v.Text == "" {
-					continue
-				}
-				t := time.Now()
-				bareFrom := strings.Split(v.Remote, "/")[0]
-				// Print any messages if no recipients are specified
-				if len(recipients) == 0 {
-					fmt.Println(t.Format(time.RFC3339), bareFrom+":", v.Text)
-				} else {
-					for _, recipient := range recipients {
-						if bareFrom == strings.ToLower(recipient.Jid) {
-							fmt.Println(t.Format(time.RFC3339), bareFrom+":", v.Text)
-						}
-					}
-				}
-			default:
-				continue
-			}
-		}
-
-	case *flagChatroom:
-		// Send message to chatroom(s) if the flag is set.
-
-		for _, recipient := range recipients {
-
-			// Join the MUC.
-			if *flagMUCPassword != "" {
-				dummyTime := time.Now()
-				_, err = client.JoinProtectedMUC(recipient.Jid, *flagResource,
-					*flagMUCPassword, xmpp.NoHistory, 0, &dummyTime)
-			} else {
-				_, err = client.JoinMUCNoHistory(recipient.Jid, *flagResource)
-			}
-			if err != nil {
-				// Try to nicely close connection,
-				// even if there was an error joining.
-				_ = client.Close()
-				log.Fatal(err)
-			}
-		}
-
-		switch {
-		case *flagInteractive:
-			// Send in endless loop (for usage with e.g. "tail -f").
-			for {
-				scanner := bufio.NewScanner(os.Stdin)
-				scanner.Scan()
-				message = scanner.Text()
-				for _, recipient := range recipients {
-					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
-						Type: "groupchat", Text: message})
-					if err != nil {
-						// Try to nicely close connection,
-						// even if there was an error sending.
-						_ = client.Close()
-						log.Fatal(err)
-					}
-				}
-			}
-		default:
-			// Send the message.
-			for _, recipient := range recipients {
-				if *flagHttpUpload != "" {
-					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
-						Type: "groupchat", Ooburl: message, Text: message})
-				} else {
-					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
-						Type: "groupchat", Text: message})
-				}
-				if err != nil {
-					// Try to nicely close connection,
-					// even if there was an error sending.
-					_ = client.Close()
-					log.Fatal(err)
-				}
-			}
-
-			for _, recipient := range recipients {
-				// After sending the message, leave the Muc
-				_, err = client.LeaveMUC(recipient.Jid)
-				if err != nil {
-					log.Println(err)
-				}
-			}
-		}
+		fallthrough
 	case *flagRaw:
 		// Send raw XML
 		_, err = client.SendOrg(message)
 		if err != nil {
-			// Try to nicely close connection,
-			// even if there was an error sending.
-			_ = client.Close()
 			log.Fatal(err)
 		}
-		// Wait for a short time as some messages are not delievered by the server
-		// if the connection is closed immediately after sending a message.
-		time.Sleep(100 * time.Millisecond)
-		return
-
 	case *flagInteractive:
 		// Send in endless loop (for usage with e.g. "tail -f").
 		for {
@@ -512,12 +386,37 @@ func main() {
 					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
 						Type: "chat", Text: message})
 					if err != nil {
-						// Try to nicely close connection,
-						// even if there was an error sending.
-						_ = client.Close()
 						log.Fatal(err)
 					}
 				}
+			}
+		}
+	case *flagListen:
+		for {
+			received, err := client.Recv()
+			if err != nil {
+				log.Println(err)
+			}
+
+			switch v := received.(type) {
+			case xmpp.Chat:
+				if v.Text == "" {
+					continue
+				}
+				t := time.Now()
+				bareFrom := strings.Split(v.Remote, "/")[0]
+				// Print any messages if no recipients are specified
+				if len(recipients) == 0 {
+					fmt.Println(t.Format(time.RFC3339), bareFrom+":", v.Text)
+				} else {
+					for _, recipient := range recipients {
+						if bareFrom == strings.ToLower(recipient.Jid) {
+							fmt.Println(t.Format(time.RFC3339), bareFrom+":", v.Text)
+						}
+					}
+				}
+			default:
+				continue
 			}
 		}
 	default:
@@ -548,9 +447,6 @@ func main() {
 				_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
 					Type: "chat", Text: message})
 				if err != nil {
-					// Try to nicely close connection,
-					// even if there was an error sending.
-					_ = client.Close()
 					log.Fatal(err)
 				}
 			}
