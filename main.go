@@ -107,8 +107,12 @@ func main() {
 	flagVersion := getopt.BoolLong("version", 0, "Show version information.")
 	flagMUCPassword := getopt.StringLong("muc-password", 0, "", "Password for password protected MUCs.")
 	flagOx := getopt.BoolLong("ox", 0, "Use \"OpenPGP for XMPP\" encryption (experimental).")
-	flagOxGenPrivKey := getopt.BoolLong("ox-genprivkey", 0,
-		"Generate a public OpenPGP key for the given JID and publish the corresponding public key.")
+	flagOxGenPrivKeyRSA := getopt.BoolLong("ox-genprivkey-rsa", 0,
+		"Generate a public OpenPGP key (RSA 4096 bit) for the given JID and publish the "+
+			"corresponding public key.")
+	flagOxGenPrivKeyX25519 := getopt.BoolLong("ox-genprivkey-x25519", 0,
+		"Generate a public OpenPGP key (x25519) for the given JID and publish the "+
+			"corresponding public key.")
 	flagOxPassphrase := getopt.StringLong("ox-passphrase", 0, "",
 		"Passphrase for locking and unlocking the private OpenPGP key.")
 	flagOxImportPrivKey := getopt.StringLong("ox-import-privkey", 0, "",
@@ -147,8 +151,9 @@ func main() {
 	// For listening or sending raw XML it's not required to specify a recipient except
 	// when sending raw messages to MUCs (go-sendxmpp will join the MUC automatically).
 	recipientsList := getopt.Args()
-	if (len(recipientsList) == 0 && !*flagRaw && !*flagListen && !*flagOxGenPrivKey &&
-		*flagOxImportPrivKey == "") || (len(recipientsList) == 0 && *flagChatroom) {
+	if (len(recipientsList) == 0 && !*flagRaw && !*flagListen && !*flagOxGenPrivKeyX25519 &&
+		!*flagOxGenPrivKeyRSA && *flagOxImportPrivKey == "") ||
+		(len(recipientsList) == 0 && *flagChatroom) {
 		log.Fatal("No recipient specified.")
 	}
 
@@ -270,12 +275,22 @@ func main() {
 	}
 
 	switch {
-	case *flagOxGenPrivKey:
+	case *flagOxGenPrivKeyX25519:
 		validatedOwnJid, err := MarshalJID(user)
 		if err != nil {
 			log.Fatal(err)
 		}
-		err = oxGenPrivKey(validatedOwnJid, client, *flagOxPassphrase)
+		err = oxGenPrivKey(validatedOwnJid, client, *flagOxPassphrase, "x25519")
+		if err != nil {
+			log.Fatal(err)
+		}
+		os.Exit(0)
+	case *flagOxGenPrivKeyRSA:
+		validatedOwnJid, err := MarshalJID(user)
+		if err != nil {
+			log.Fatal(err)
+		}
+		err = oxGenPrivKey(validatedOwnJid, client, *flagOxPassphrase, "rsa")
 		if err != nil {
 			log.Fatal(err)
 		}

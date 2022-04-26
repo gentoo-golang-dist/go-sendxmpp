@@ -134,8 +134,18 @@ file location is specified with <code>-f</code> or <code>--file</code>.</p>
   Go-sendxmpp just uses the most recent key that is provided via pubsub and checks that it is not
   expired.</p>
 
-<p><code>--ox-genprivkey</code>:
-  Generate a public OpenPGP key for the given JID and publish the corresponding public key.
+<p><code>--ox-genprivkey-rsa</code>:
+  Generate a private OpenPGP key (RSA 4096 bit) for the configured account (via config file or <code>-u</code> and <code>-p</code>)
+  and publish the corresponding public key.
+  Go-sendxmpp will save the key in <code>$XDG_DATA_HOME/go-sendxmpp/oxprivkeys</code> or
+  <code>$HOME/.local/share/go-sendxmpp/oxprivkeys</code>. To protect the key a passphrase might be set
+  using <code>--ox-passphrase</code> while generating the key.   <br>
+  If there is an existing private key for "OpenPGP for XMPP" created by another client (e.g. profanity)
+  it might be imported using <code>--ox-import-privkey</code>.</p>
+
+<p><code>--ox-genprivkey-x25519</code>:
+  Generate a private OpenPGP key (X25519) for the configured account (via config file or <code>-u</code> and <code>-p</code>)
+  and publish the corresponding public key.
   Go-sendxmpp will save the key in <code>$XDG_DATA_HOME/go-sendxmpp/oxprivkeys</code> or 
   <code>$HOME/.local/share/go-sendxmpp/oxprivkeys</code>. To protect the key a passphrase might be set
   using <code>--ox-passphrase</code> while generating the key.   <br>

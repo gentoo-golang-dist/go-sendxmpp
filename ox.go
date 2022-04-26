@@ -186,9 +186,10 @@ func oxStoreKey(location string, key string) error {
 	return nil
 }
 
-func oxGenPrivKey(jid string, client *xmpp.Client, passphrase string) error {
+func oxGenPrivKey(jid string, client *xmpp.Client, passphrase string,
+	keyType string) error {
 	xmppURI := "xmpp:" + jid
-	key, err := crypto.GenerateKey(xmppURI, "", "x25519", 0)
+	key, err := crypto.GenerateKey(xmppURI, "", keyType, 4096)
 	if err != nil {
 		return err
 	}

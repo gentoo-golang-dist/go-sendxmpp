@@ -83,7 +83,7 @@ If no configuration file is present or if the values should be overridden it is 
 the account details via command line options:
 
 ```plain
-Usage: go-sendxmpp [-cdilnt] [-f value] [--help] [--http-upload value] [-j value] [-m value] [--muc-password value] [--ox] [--ox-genprivkey] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [-r value] [--timeout value] [--tls-version value] [-u value] [--version] [parameters ...]
+Usage: go-sendxmpp [-cdilnt] [-f value] [--help] [--http-upload value] [-j value] [-m value] [--muc-password value] [--ox] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [-r value] [--timeout value] [--tls-version value] [-u value] [--version] [parameters ...]
  -c, --chatroom     Send message to a chatroom.
  -d, --debug        Show debugging info.
  -f, --file=value   Set configuration file. (Default:
@@ -102,9 +102,12 @@ Usage: go-sendxmpp [-cdilnt] [-f value] [--help] [--http-upload value] [-j value
  -n, --no-tls-verify
                     Skip verification of TLS certificates (not recommended).
      --ox           Use "OpenPGP for XMPP" encryption (experimental).
-     --ox-genprivkey
-                    Generate a public OpenPGP key for the given JID and publish
-                    the corresponding public key.
+     --ox-genprivkey-rsa
+                    Generate a public OpenPGP key (RSA 4096 bit) for the given
+                    JID and publish the corresponding public key.
+     --ox-genprivkey-x25519
+                    Generate a public OpenPGP key (x25519) for the given JID and
+                    publish the corresponding public key.
      --ox-import-privkey=value
                     Import an existing private OpenPGP key.
      --ox-passphrase=value
