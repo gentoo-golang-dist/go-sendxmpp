@@ -37,7 +37,6 @@ func getRpad() string {
 		pos, _ := rand.Int(rand.Reader, big.NewInt(lettersLength))
 		s[i] = letters[pos.Int64()]
 	}
-	println("rpad:",string(s))
 	return string(s)
 }
 
