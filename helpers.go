@@ -28,11 +28,11 @@ func readFile(path string) (*bytes.Buffer, error) {
 	return buffer, nil
 }
 
-func getRpad() string {
+func getRpad(messageLength int) string {
 	var letters = []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,;?!+-_§$%&/()=")
 	lettersLength := int64(len(letters))
-	length, _ := rand.Int(rand.Reader, big.NewInt(30))
-	s := make([]rune, length.Int64())
+	length := 100 - messageLength%100
+	s := make([]rune, length)
 	for i := range s {
 		pos, _ := rand.Int(rand.Reader, big.NewInt(lettersLength))
 		s[i] = letters[pos.Int64()]

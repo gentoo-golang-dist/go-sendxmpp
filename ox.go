@@ -533,7 +533,7 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string,
 	oxCryptMessageScTime := oxCryptMessageSc.CreateElement("time")
 	oxCryptMessageScTime.CreateAttr("stamp", time.Now().UTC().Format("2006-01-02T15:04:05Z"))
 	oxCryptMessageScRpad := oxCryptMessageSc.CreateElement("rpad")
-	oxCryptMessageScRpad.CreateText(getRpad())
+	oxCryptMessageScRpad.CreateText(getRpad(len(message)))
 	oxCryptMessageScPayload := oxCryptMessageSc.CreateElement("payload")
 	oxCryptMessageScPayloadBody := oxCryptMessageScPayload.CreateElement("body")
 	oxCryptMessageScPayloadBody.CreateAttr("xmlns", nsJabberClient)
