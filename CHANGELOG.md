@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [v0.4.0] 2022-04-30
 ### Added
 - Experimental support for Ox (OpenPGP for XMPP) encryption.
 
