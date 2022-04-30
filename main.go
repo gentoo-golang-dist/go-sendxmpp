@@ -137,8 +137,6 @@ func main() {
 		log.Fatal("No Ox support for http-upload available.")
 	case *flagOx && *flagChatroom:
 		log.Fatal("No Ox support for chat rooms available.")
-	case *flagOx && *flagListen:
-		log.Fatal("No Ox support for receiving messages available.")
 	case *flagHTTPUpload != "" && *flagInteractive:
 		log.Fatal("Interactive mode and http upload can't" +
 			" be used at the same time.")
@@ -410,6 +408,7 @@ func main() {
 			}
 		}
 	case *flagListen:
+		tz := time.Now().Location()
 		for {
 			received, err := client.Recv()
 			if err != nil {
@@ -418,24 +417,49 @@ func main() {
 
 			switch v := received.(type) {
 			case xmpp.Chat:
-				var t time.Time
-				if v.Text == "" {
-					continue
-				}
-				if v.Stamp.IsZero() {
-					t = time.Now()
-				} else {
-					t = v.Stamp
-				}
-				bareFrom := strings.Split(v.Remote, "/")[0]
-				// Print any messages if no recipients are specified
-				if len(recipients) == 0 {
-					fmt.Println(t.Format(time.RFC3339), bareFrom+":", v.Text)
-				} else {
-					for _, recipient := range recipients {
-						if bareFrom == strings.ToLower(recipient.Jid) {
-							fmt.Println(t.Format(time.RFC3339),
-								bareFrom+":", v.Text)
+				switch {
+				case isOxMsg(v) && *flagOx:
+					msg, t, err := oxDecrypt(v, client, user, oxPrivKey)
+					if err != nil {
+						log.Println(err)
+						continue
+					}
+					if msg == "" {
+						continue
+					}
+					bareFrom := strings.Split(v.Remote, "/")[0]
+					// Print any messages if no recipients are specified
+					if len(recipients) == 0 {
+						fmt.Println(t.In(tz).Format(time.RFC3339), "[OX]",
+							bareFrom+":", msg)
+					} else {
+						for _, recipient := range recipients {
+							if bareFrom == strings.ToLower(recipient.Jid) {
+								fmt.Println(t.In(tz).Format(time.RFC3339),
+									"[OX]", bareFrom+":", msg)
+							}
+						}
+					}
+				default:
+					var t time.Time
+					if v.Text == "" {
+						continue
+					}
+					if v.Stamp.IsZero() {
+						t = time.Now()
+					} else {
+						t = v.Stamp
+					}
+					bareFrom := strings.Split(v.Remote, "/")[0]
+					// Print any messages if no recipients are specified
+					if len(recipients) == 0 {
+						fmt.Println(t.In(tz).Format(time.RFC3339), bareFrom+":", v.Text)
+					} else {
+						for _, recipient := range recipients {
+							if bareFrom == strings.ToLower(recipient.Jid) {
+								fmt.Println(t.In(tz).Format(time.RFC3339),
+									bareFrom+":", v.Text)
+							}
 						}
 					}
 				}

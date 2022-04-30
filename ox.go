@@ -18,6 +18,86 @@ import (
 	"github.com/mattn/go-xmpp"                 // BSD-3-Clause
 )
 
+func oxDecrypt(m xmpp.Chat, client *xmpp.Client, user string,
+	oxPrivKey *crypto.Key) (string, time.Time, error) {
+	var cryptMsgByte []byte
+	var err error
+	sender := strings.Split(m.Remote, "/")[0]
+	for _, r := range m.OtherElem {
+		if r.XMLName.Space == nsOx {
+			cryptMsgByte, err =
+				base64.StdEncoding.DecodeString(r.InnerXML)
+			if err != nil {
+				return "error", time.Now(), err
+			}
+			break
+		}
+	}
+	oxMsg := crypto.NewPGPMessage(cryptMsgByte)
+	keyRing, err := crypto.NewKeyRing(oxPrivKey)
+	if err != nil {
+		return "error", time.Now(), err
+	}
+	senderKeyRing, err := oxGetPublicKeyRing(client, sender)
+	if err != nil {
+		return "error", time.Now(), err
+	}
+	decryptMsg, err := keyRing.Decrypt(oxMsg, senderKeyRing, crypto.GetUnixTime())
+	if err != nil {
+		return "error", time.Now(), err
+	}
+	doc := etree.NewDocument()
+	err = doc.ReadFromBytes(decryptMsg.Data)
+	if err != nil {
+		return "error", time.Now(), err
+	}
+	signcrypt := doc.SelectElement("signcrypt")
+	if signcrypt == nil {
+		return "error", time.Now(), errors.New("Ox: no signcrypt element")
+	}
+	to := signcrypt.SelectElement("to")
+	if to == nil {
+		return "error", time.Now(), errors.New("Ox: no to element")
+	}
+	jid := to.SelectAttr("jid")
+	if jid == nil {
+		return "error", time.Now(), errors.New("Ox: no jid attribute")
+	}
+	if strings.Split(jid.Value, "/")[0] != user {
+		return "error", time.Now(), errors.New("Ox: encrypted for wrong user")
+	}
+	timestamp := signcrypt.SelectElement("time")
+	if timestamp == nil {
+		return "error", time.Now(), errors.New("Ox: no time element")
+	}
+	stamp := timestamp.SelectAttr("stamp")
+	if stamp == nil {
+		return "error", time.Now(), errors.New("Ox: no stamp attribute")
+	}
+	msgStamp, err := time.Parse("2006-01-02T15:04:05Z", stamp.Value)
+	if err != nil {
+		return "error", time.Now(), err
+	}
+	payload := signcrypt.SelectElement("payload")
+	if payload == nil {
+		return "error", time.Now(), errors.New("Ox: no payload element")
+	}
+	body := payload.SelectElement("body")
+	if body == nil {
+		return "", time.Now(), nil
+	}
+	return body.Text(), msgStamp, nil
+}
+
+func isOxMsg(m xmpp.Chat) bool {
+	for _, r := range m.OtherElem {
+		if r.XMLName.Space == nsOx {
+			return true
+		}
+	}
+	return false
+}
+
 func oxImportPrivKey(jid string, privKeyLocation string, client *xmpp.Client) error {
 	xmppURI := "xmpp:" + jid
 	buffer, err := readFile(privKeyLocation)
