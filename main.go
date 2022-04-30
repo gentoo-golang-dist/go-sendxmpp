@@ -418,10 +418,15 @@ func main() {
 
 			switch v := received.(type) {
 			case xmpp.Chat:
+				var t time.Time
 				if v.Text == "" {
 					continue
 				}
-				t := time.Now()
+				if v.Stamp.IsZero() {
+					t = time.Now()
+				} else {
+					t = v.Stamp
+				}
 				bareFrom := strings.Split(v.Remote, "/")[0]
 				// Print any messages if no recipients are specified
 				if len(recipients) == 0 {

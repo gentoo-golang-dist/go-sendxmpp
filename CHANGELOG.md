@@ -7,6 +7,7 @@
 ### Changed
 - Use shorter random ID for resource.
 - Use the more flexible "github.com/beevik/etree" instead of encoding/xml for creating and interpreting stanzas.
+- If provided, use stamp for printing the time stamp of received messages.
 
 ## [v0.3.0] 2022-03-21
 ### Added
