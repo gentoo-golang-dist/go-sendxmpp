@@ -434,7 +434,8 @@ func main() {
 				} else {
 					for _, recipient := range recipients {
 						if bareFrom == strings.ToLower(recipient.Jid) {
-							fmt.Println(t.Format(time.RFC3339), bareFrom+":", v.Text)
+							fmt.Println(t.Format(time.RFC3339),
+								bareFrom+":", v.Text)
 						}
 					}
 				}
