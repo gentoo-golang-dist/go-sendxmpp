@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Ox: Improve rpad generation.
 
 ## [v0.4.0] 2022-04-30
 ### Added
