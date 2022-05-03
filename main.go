@@ -29,6 +29,23 @@ type configuration struct {
 	resource string
 }
 
+func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
+	for {
+		received, err := client.Recv()
+		if err != nil {
+			log.Println(err)
+		}
+		switch v := received.(type) {
+		case xmpp.Chat:
+			msgc <- v
+		case xmpp.IQ:
+			iqc <- v
+		case xmpp.Presence:
+		default:
+		}
+	}
+}
+
 func readMessage(messageFilePath string) (string, error) {
 	var (
 		output string
@@ -250,11 +267,15 @@ func main() {
 		log.Fatal(err)
 	}
 
+	iqc := make(chan xmpp.IQ, 100)
+	msgc := make(chan xmpp.Chat, 100)
+	go rcvStanzas(client, iqc, msgc)
+
 	for _, r := range getopt.Args() {
 		var re recipientsType
 		re.Jid = r
 		if *flagOx {
-			re.OxKeyRing, err = oxGetPublicKeyRing(client, r)
+			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, r)
 			if err != nil {
 				re.OxKeyRing = nil
 				fmt.Println("Couldn't receive key for:", r)
@@ -278,7 +299,7 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		err = oxGenPrivKey(validatedOwnJid, client, *flagOxPassphrase, "x25519")
+		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, "x25519")
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -288,7 +309,7 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		err = oxGenPrivKey(validatedOwnJid, client, *flagOxPassphrase, "rsa")
+		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, "rsa")
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -299,7 +320,7 @@ func main() {
 			log.Fatal(err)
 		}
 		err = oxImportPrivKey(validatedOwnJid, *flagOxImportPrivKey,
-			client)
+			client, iqc)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -316,7 +337,7 @@ func main() {
 	}
 
 	if *flagHTTPUpload != "" {
-		message = httpUpload(client, tlsConfig.ServerName,
+		message = httpUpload(client, iqc, tlsConfig.ServerName,
 			*flagHTTPUpload)
 	}
 
@@ -337,8 +358,6 @@ func main() {
 
 			if err := scanner.Err(); err != nil {
 				if err != io.EOF {
-					// Close connection and quit.
-					_ = client.Close()
 					log.Fatal(err)
 				}
 			}
@@ -387,7 +406,7 @@ func main() {
 					if recipient.OxKeyRing == nil {
 						continue
 					}
-					oxMessage, err := oxEncrypt(client, oxPrivKey,
+					oxMessage, err := oxEncrypt(client, iqc, oxPrivKey,
 						recipient.Jid, recipient.OxKeyRing, message)
 					if err != nil {
 						fmt.Println("Ox: couldn't encrypt to",
@@ -410,61 +429,52 @@ func main() {
 	case *flagListen:
 		tz := time.Now().Location()
 		for {
-			received, err := client.Recv()
-			if err != nil {
-				log.Println(err)
-			}
-
-			switch v := received.(type) {
-			case xmpp.Chat:
-				switch {
-				case isOxMsg(v) && *flagOx:
-					msg, t, err := oxDecrypt(v, client, user, oxPrivKey)
-					if err != nil {
-						log.Println(err)
-						continue
-					}
-					if msg == "" {
-						continue
-					}
-					bareFrom := strings.Split(v.Remote, "/")[0]
-					// Print any messages if no recipients are specified
-					if len(recipients) == 0 {
-						fmt.Println(t.In(tz).Format(time.RFC3339), "[OX]",
-							bareFrom+":", msg)
-					} else {
-						for _, recipient := range recipients {
-							if bareFrom == strings.ToLower(recipient.Jid) {
-								fmt.Println(t.In(tz).Format(time.RFC3339),
-									"[OX]", bareFrom+":", msg)
-							}
-						}
-					}
-				default:
-					var t time.Time
-					if v.Text == "" {
-						continue
-					}
-					if v.Stamp.IsZero() {
-						t = time.Now()
-					} else {
-						t = v.Stamp
-					}
-					bareFrom := strings.Split(v.Remote, "/")[0]
-					// Print any messages if no recipients are specified
-					if len(recipients) == 0 {
-						fmt.Println(t.In(tz).Format(time.RFC3339), bareFrom+":", v.Text)
-					} else {
-						for _, recipient := range recipients {
-							if bareFrom == strings.ToLower(recipient.Jid) {
-								fmt.Println(t.In(tz).Format(time.RFC3339),
-									bareFrom+":", v.Text)
-							}
+			v := <-msgc
+			switch {
+			case isOxMsg(v) && *flagOx:
+				msg, t, err := oxDecrypt(v, client, iqc, user, oxPrivKey)
+				if err != nil {
+					log.Println(err)
+					continue
+				}
+				if msg == "" {
+					continue
+				}
+				bareFrom := strings.Split(v.Remote, "/")[0]
+				// Print any messages if no recipients are specified
+				if len(recipients) == 0 {
+					fmt.Println(t.In(tz).Format(time.RFC3339), "[OX]",
+						bareFrom+":", msg)
+				} else {
+					for _, recipient := range recipients {
+						if bareFrom == strings.ToLower(recipient.Jid) {
+							fmt.Println(t.In(tz).Format(time.RFC3339),
+								"[OX]", bareFrom+":", msg)
 						}
 					}
 				}
 			default:
-				continue
+				var t time.Time
+				if v.Text == "" {
+					continue
+				}
+				if v.Stamp.IsZero() {
+					t = time.Now()
+				} else {
+					t = v.Stamp
+				}
+				bareFrom := strings.Split(v.Remote, "/")[0]
+				// Print any messages if no recipients are specified
+				if len(recipients) == 0 {
+					fmt.Println(t.In(tz).Format(time.RFC3339), bareFrom+":", v.Text)
+				} else {
+					for _, recipient := range recipients {
+						if bareFrom == strings.ToLower(recipient.Jid) {
+							fmt.Println(t.In(tz).Format(time.RFC3339),
+								bareFrom+":", v.Text)
+						}
+					}
+				}
 			}
 		}
 	default:
@@ -481,7 +491,7 @@ func main() {
 				if recipient.OxKeyRing == nil {
 					continue
 				}
-				oxMessage, err := oxEncrypt(client, oxPrivKey,
+				oxMessage, err := oxEncrypt(client, iqc, oxPrivKey,
 					recipient.Jid, recipient.OxKeyRing, message)
 				if err != nil {
 					fmt.Println("Ox: couldn't encrypt to", recipient.Jid)
@@ -504,10 +514,4 @@ func main() {
 	// Wait for a short time as some messages are not delievered by the server
 	// if the connection is closed immediately after sending a message.
 	time.Sleep(100 * time.Millisecond)
-
-	// Close XMPP connection
-	err = client.Close()
-	if err != nil {
-		log.Fatal(err)
-	}
 }

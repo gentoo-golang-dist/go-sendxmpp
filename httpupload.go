@@ -20,7 +20,8 @@ import (
 	"github.com/mattn/go-xmpp"           // BSD-3-Clause
 )
 
-func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
+func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
+	jserver string, filePath string) string {
 	var uploadComponent string
 	var maxFileSize int64
 
@@ -53,7 +54,7 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 	fileNameEscaped := reg.ReplaceAllString(fileName, "_")
 
 	// Query server for disco#items
-	iqContent, err := sendIQ(client, jserver, "get",
+	iqContent, err := sendIQ(client, iqc, jserver, "get",
 		"<query xmlns='http://jabber.org/protocol/disco#items'/>")
 	if err != nil {
 		log.Fatal(err)
@@ -76,7 +77,7 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 		if err != nil {
 			log.Fatal(err)
 		}
-		iqDiscoInfo, err := sendIQ(client, jid.Value, "get", iqdi)
+		iqDiscoInfo, err := sendIQ(client, iqc, jid.Value, "get", iqdi)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -140,7 +141,7 @@ func httpUpload(client *xmpp.Client, jserver string, filePath string) string {
 	}
 
 	// Request http upload slot
-	uploadSlot, err := sendIQ(client, uploadComponent, "get", r)
+	uploadSlot, err := sendIQ(client, iqc, uploadComponent, "get", r)
 	if err != nil {
 		log.Fatal(err)
 	}

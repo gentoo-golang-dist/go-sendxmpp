@@ -3,6 +3,7 @@
 ## Unreleased
 ### Changed
 - Ox: Improve rpad generation.
+- Reworked receiving of stanzas.
 
 ## [v0.4.0] 2022-04-30
 ### Added

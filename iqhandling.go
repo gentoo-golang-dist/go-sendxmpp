@@ -5,40 +5,31 @@
 package main
 
 import (
-	"log"
-
 	"github.com/mattn/go-xmpp" // BSD-3-Clause
 )
 
-func sendIQ(client *xmpp.Client, target string, iQtype string,
-	content string) (xmpp.IQ, error) {
+func sendIQ(client *xmpp.Client, iqc chan xmpp.IQ, target string,
+	iQtype string, content string) (xmpp.IQ, error) {
 	var iq xmpp.IQ
 	id := getID()
 	c := make(chan xmpp.IQ)
-	go getIQ(client, id, c)
+	go getIQ(client, id, c, iqc)
 	_, err := client.RawInformation(client.JID(), target, id,
 		iQtype, content)
 	if err != nil {
 		return iq, err
 	}
 	iq = <-c
-	close(c)
 	return iq, nil
 }
 
-func getIQ(client *xmpp.Client, id string, c chan xmpp.IQ) {
+func getIQ(client *xmpp.Client, id string, c chan xmpp.IQ,
+	iqc chan xmpp.IQ) {
 	for {
-		msg, err := client.Recv()
-		if err != nil {
-			log.Fatal(err)
-		}
-
-		switch v := msg.(type) {
-		case xmpp.IQ:
-			if v.ID == id {
-				c <- v
-				return
-			}
+		iq := <-iqc
+		if iq.ID == id {
+			c <- iq
+			return
 		}
 	}
 }
