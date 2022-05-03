@@ -27,7 +27,7 @@ func readFile(path string) (*bytes.Buffer, error) {
 }
 
 func getRpad(messageLength int) string {
-	length := 100 - messageLength%100
+	length := 200 - messageLength%200
 	rpad := make([]byte, length)
 	_, err := rand.Read(rpad)
 	if err != nil {
