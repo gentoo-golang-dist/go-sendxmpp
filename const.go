@@ -7,6 +7,7 @@ package main
 const (
 	version          = "0.5.0-devel"
 	nsDiscoInfo      = "http://jabber.org/protocol/disco#info"
+	nsDiscoItems     = "http://jabber.org/protocol/disco#items"
 	nsEme            = "urn:xmpp:eme:0"
 	nsHints          = "urn:xmpp:hints"
 	nsHTTPUpload     = "urn:xmpp:http:upload:0"
@@ -15,6 +16,7 @@ const (
 	nsOx             = "urn:xmpp:openpgp:0"
 	nsOxPubKeys      = "urn:xmpp:openpgp:0:public-keys"
 	nsPubsub         = "http://jabber.org/protocol/pubsub"
+	nsPubsubOwner    = "http://jabber.org/protocol/pubsub#owner"
 	oxAltBody        = "This message is encrypted (XEP-0373: OpenPGP for XMPP)."
 	pubsubPubOptions = "http://jabber.org/protocol/pubsub#publish-options"
 )

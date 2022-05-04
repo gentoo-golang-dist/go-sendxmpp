@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Add possibility to delete existing OpenPGP for XMPP nodes.
+
 ### Changed
 - Ox: Improve rpad generation.
 - Reworked receiving of stanzas.

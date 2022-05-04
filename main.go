@@ -134,6 +134,7 @@ func main() {
 		"Passphrase for locking and unlocking the private OpenPGP key.")
 	flagOxImportPrivKey := getopt.StringLong("ox-import-privkey", 0, "",
 		"Import an existing private OpenPGP key.")
+	flagOxDeleteNodes := getopt.BoolLong("ox-delete-nodes", 0, "Delete existing OpenPGP nodes on the server.")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -167,7 +168,7 @@ func main() {
 	// when sending raw messages to MUCs (go-sendxmpp will join the MUC automatically).
 	recipientsList := getopt.Args()
 	if (len(recipientsList) == 0 && !*flagRaw && !*flagListen && !*flagOxGenPrivKeyX25519 &&
-		!*flagOxGenPrivKeyRSA && *flagOxImportPrivKey == "") ||
+		!*flagOxGenPrivKeyRSA && *flagOxImportPrivKey == "") && !*flagOxDeleteNodes ||
 		(len(recipientsList) == 0 && *flagChatroom) {
 		log.Fatal("No recipient specified.")
 	}
@@ -321,6 +322,16 @@ func main() {
 		}
 		err = oxImportPrivKey(validatedOwnJid, *flagOxImportPrivKey,
 			client, iqc)
+		if err != nil {
+			log.Fatal(err)
+		}
+		os.Exit(0)
+	case *flagOxDeleteNodes:
+		validatedOwnJid, err := MarshalJID(user)
+		if err != nil {
+			log.Fatal(err)
+		}
+		err = oxDeleteNodes(validatedOwnJid, client, iqc)
 		if err != nil {
 			log.Fatal(err)
 		}

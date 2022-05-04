@@ -19,6 +19,48 @@ import (
 	"github.com/mattn/go-xmpp"                 // BSD-3-Clause
 )
 
+func oxDeleteNodes(jid string, client *xmpp.Client,
+	iqc chan xmpp.IQ) error {
+	nodeListRequest := etree.NewDocument()
+	query := nodeListRequest.CreateElement("query")
+	query.CreateAttr("xmlns", nsDiscoItems)
+	nlr, err := nodeListRequest.WriteToString()
+	if err != nil {
+		return err
+	}
+	iqReply, err := sendIQ(client, iqc, jid, "get", nlr)
+	if err != nil {
+		return err
+	}
+	nodeListReply := etree.NewDocument()
+	err = nodeListReply.ReadFromBytes(iqReply.Query)
+	if err != nil {
+		return err
+	}
+	query = nodeListReply.SelectElement("query")
+	items := query.SelectElements("item")
+	for _, item := range items {
+		node := item.SelectAttr("node")
+		if !strings.Contains(node.Value, nsOx) {
+			continue
+		}
+		deleteNodeRequest := etree.NewDocument()
+		pubsub := deleteNodeRequest.CreateElement("pubsub")
+		pubsub.CreateAttr("xmlns", nsPubsubOwner)
+		delete := pubsub.CreateElement("delete")
+		delete.CreateAttr("node", node.Value)
+		dnr, err := deleteNodeRequest.WriteToString()
+		if err != nil {
+			continue
+		}
+		_, err = sendIQ(client, iqc, jid, "set", dnr)
+		if err != nil {
+			continue
+		}
+	}
+	return nil
+}
+
 func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ,
 	user string, oxPrivKey *crypto.Key) (string, time.Time, error) {
 	var cryptMsgByte []byte

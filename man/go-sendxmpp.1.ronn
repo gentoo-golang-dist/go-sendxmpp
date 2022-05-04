@@ -58,6 +58,9 @@ file location is specified with `-f` or `--file`.
   Go-sendxmpp just uses the most recent key that is provided via pubsub and checks that it is not
   expired.
 
+  `--ox-delete-nodes`:
+  Delete existing OpenPGP nodes on the server.
+
   `--ox-genprivkey-rsa`:
   Generate a private OpenPGP key (RSA 4096 bit) for the configured account (via config file or `-u` and `-p`)
   and publish the corresponding public key.
