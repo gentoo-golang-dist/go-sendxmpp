@@ -7,6 +7,7 @@
 ### Changed
 - Ox: Improve rpad generation.
 - Reworked receiving of stanzas.
+- Ox: Improved private key import.
 
 ## [v0.4.0] 2022-04-30
 ### Added
