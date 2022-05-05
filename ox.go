@@ -585,45 +585,53 @@ func oxGetPublicKeyRingChatroom(client *xmpp.Client, iqc chan xmpp.IQ,
 	if !nonAnon {
 		return nil, errors.New("muc is not nonanonymous")
 	}
-	memberlistRequest := etree.NewDocument()
-	query = memberlistRequest.CreateElement("query")
-	query.CreateAttr("xmlns", nsMUCAdmin)
-	item := query.CreateElement("item")
-	item.CreateAttr("affiliation", "member")
-	mlr, err := memberlistRequest.WriteToString()
-	if err != nil {
-		return nil, err
-	}
-	iqReply, err = sendIQ(client, iqc, chatroom, "get", mlr)
-	if err != nil {
-		return nil, err
-	}
-	memberlist := etree.NewDocument()
-	err = memberlist.ReadFromBytes(iqReply.Query)
-	if err != nil {
-		return nil, err
-	}
-	query = memberlist.SelectElement("query")
-	if query == nil {
-		return nil, errors.New("error during disco info query")
-	}
-	items := query.SelectElements("item")
-	if items == nil {
-		return nil, errors.New("muc didn't return members list")
-	}
-	for _, item := range items {
-		jid := item.SelectAttr("jid")
-		if jid == nil {
-			continue
-		}
-		memberKeyRing, err := oxGetPublicKeyRing(client, iqc, jid.Value)
+	affiliations := [3]string{"admin", "owner", "member"}
+	for _, affiliation := range affiliations {
+		memberlistRequest := etree.NewDocument()
+		query = memberlistRequest.CreateElement("query")
+		query.CreateAttr("xmlns", nsMUCAdmin)
+		item := query.CreateElement("item")
+		item.CreateAttr("affiliation", affiliation)
+		mlr, err := memberlistRequest.WriteToString()
 		if err != nil {
-			continue
+			return nil, err
 		}
-		for _, key := range memberKeyRing.GetKeys() {
-			err = keyRing.AddKey(key)
-			if err != nil {
+		iqReply, err = sendIQ(client, iqc, chatroom, "get", mlr)
+		if err != nil {
+			return nil, err
+		}
+		memberlist := etree.NewDocument()
+		err = memberlist.ReadFromBytes(iqReply.Query)
+		if err != nil {
+			return nil, err
+		}
+		query = memberlist.SelectElement("query")
+		if query == nil {
+			return nil, errors.New("error during disco info query")
+		}
+		items := query.SelectElements("item")
+		if items == nil {
+			return nil, errors.New("muc didn't return members list")
+		}
+		for _, item := range items {
+			jid := item.SelectAttr("jid")
+			if jid == nil {
 				continue
+			}
+			println("Jid: ", jid.Value)
+			memberKeyRing, err := oxGetPublicKeyRing(client, iqc, jid.Value)
+			if err != nil {
+				println("error getting key")
+				continue
+			}
+			for _, key := range memberKeyRing.GetKeys() {
+				err = keyRing.AddKey(key)
+				if err != nil {
+					println("error adding key")
+					continue
+				} else {
+					println("key received", jid.Value)
+				}
 			}
 		}
 	}
@@ -765,7 +773,7 @@ func oxEncrypt(client *xmpp.Client, iqc chan xmpp.IQ, oxPrivKey *crypto.Key,
 		return "error", err
 	}
 	ownJid := strings.Split(client.JID(), "/")[0]
-	if recipient != ownJid {
+	if recipient != ownJid && !groupchat {
 		opk, err := oxPrivKey.GetPublicKey()
 		if err == nil {
 			ownKey, _ := crypto.NewKey(opk)
