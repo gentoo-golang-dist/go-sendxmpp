@@ -71,8 +71,9 @@ func oxDeleteNodes(jid string, client *xmpp.Client,
 }
 
 func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ,
-	user string, oxPrivKey *crypto.Key) (string, time.Time, error) {
+	user string, oxPrivKey *crypto.Key, groupchat bool) (string, time.Time, error) {
 	var cryptMsgByte []byte
+	var senderKeyRing *crypto.KeyRing
 	var err error
 	sender := strings.Split(m.Remote, "/")[0]
 	for _, r := range m.OtherElem {
@@ -90,9 +91,16 @@ func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ,
 	if err != nil {
 		return "error", time.Now(), err
 	}
-	senderKeyRing, err := oxGetPublicKeyRing(client, iqc, sender)
-	if err != nil {
-		return "error", time.Now(), err
+	if groupchat {
+		senderKeyRing, err = oxGetPublicKeyRingChatroom(client, iqc, sender)
+		if err != nil {
+			return "error", time.Now(), err
+		}
+	} else {
+		senderKeyRing, err = oxGetPublicKeyRing(client, iqc, sender)
+		if err != nil {
+			return "error", time.Now(), err
+		}
 	}
 	decryptMsg, err := keyRing.Decrypt(oxMsg, senderKeyRing, crypto.GetUnixTime())
 	if err != nil {
@@ -536,18 +544,8 @@ func oxRecvPublicKeys(client *xmpp.Client, iqc chan xmpp.IQ, recipient string,
 }
 
 func oxGetPublicKeyRingChatroom(client *xmpp.Client, iqc chan xmpp.IQ,
-	chatroom string, mucPassword string, resource string) (*crypto.KeyRing, error) {
+	chatroom string) (*crypto.KeyRing, error) {
 	keyRing, err := crypto.NewKeyRing(nil)
-	if err != nil {
-		return nil, err
-	}
-	if mucPassword != "" {
-		dummyTime := time.Now()
-		_, err = client.JoinProtectedMUC(chatroom, resource,
-			mucPassword, xmpp.NoHistory, 0, &dummyTime)
-	} else {
-		_, err = client.JoinMUCNoHistory(chatroom, resource)
-	}
 	if err != nil {
 		return nil, err
 	}

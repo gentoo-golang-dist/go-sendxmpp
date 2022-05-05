@@ -271,6 +271,26 @@ func main() {
 	msgc := make(chan xmpp.Chat, 100)
 	go rcvStanzas(client, iqc, msgc)
 
+	var msgType string
+	msgType = "chat"
+	if *flagChatroom {
+		msgType = "groupchat"
+		// Join the MUCs.
+		println("Joining MUCs")
+		for _, recipient := range recipients {
+			if *flagMUCPassword != "" {
+				dummyTime := time.Now()
+				_, err = client.JoinProtectedMUC(recipient.Jid, *flagResource,
+					*flagMUCPassword, xmpp.NoHistory, 0, &dummyTime)
+			} else {
+				_, err = client.JoinMUCNoHistory(recipient.Jid, *flagResource)
+			}
+			if err != nil {
+				log.Fatal(err)
+			}
+		}
+	}
+
 	for _, r := range getopt.Args() {
 		var re recipientsType
 		re.Jid = r
@@ -283,8 +303,7 @@ func main() {
 			}
 		case *flagOx && *flagChatroom:
 			groupchat = true
-			re.OxKeyRing, err = oxGetPublicKeyRingChatroom(client, iqc,
-				r, *flagMUCPassword, resource)
+			re.OxKeyRing, err = oxGetPublicKeyRingChatroom(client, iqc, r)
 			if err != nil {
 				re.OxKeyRing = nil
 				fmt.Println("Couldn't receive keys for:", r)
@@ -388,24 +407,6 @@ func main() {
 	reg := regexp.MustCompile(`[\x{0000}-\x{0008}\x{000B}\x{000C}\x{000E}-\x{001F}]`)
 	message = reg.ReplaceAllString(message, "")
 
-	var msgType string
-	msgType = "chat"
-	if *flagChatroom && !*flagOx {
-		msgType = "groupchat"
-		// Join the MUCs.
-		for _, recipient := range recipients {
-			if *flagMUCPassword != "" {
-				dummyTime := time.Now()
-				_, err = client.JoinProtectedMUC(recipient.Jid, *flagResource,
-					*flagMUCPassword, xmpp.NoHistory, 0, &dummyTime)
-			} else {
-				_, err = client.JoinMUCNoHistory(recipient.Jid, *flagResource)
-			}
-			if err != nil {
-				log.Fatal(err)
-			}
-		}
-	}
 	switch {
 	case *flagRaw:
 		// Send raw XML
@@ -446,12 +447,16 @@ func main() {
 			}
 		}
 	case *flagListen:
+		println("listening")
 		tz := time.Now().Location()
 		for {
 			v := <-msgc
+			println("received a msg")
 			switch {
 			case isOxMsg(v) && *flagOx:
-				msg, t, err := oxDecrypt(v, client, iqc, user, oxPrivKey)
+				println("is Ox")
+				msg, t, err := oxDecrypt(v, client, iqc, user,
+					oxPrivKey, groupchat)
 				if err != nil {
 					log.Println(err)
 					continue
