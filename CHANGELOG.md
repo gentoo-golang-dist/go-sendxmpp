@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## [v0.5.0] 2022-05-05
 ### Added
 - Add possibility to delete existing OpenPGP for XMPP nodes.
