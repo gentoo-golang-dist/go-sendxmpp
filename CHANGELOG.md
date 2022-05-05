@@ -3,6 +3,7 @@
 ## Unreleased
 ### Changed
 - Improved listening mode for groupchats.
+- Fix nickname in MUCs if not manually set.
 
 ## [v0.5.0] 2022-05-05
 ### Added

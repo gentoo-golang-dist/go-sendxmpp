@@ -388,10 +388,10 @@ func main() {
 		for _, recipient := range recipients {
 			if *flagMUCPassword != "" {
 				dummyTime := time.Now()
-				_, err = client.JoinProtectedMUC(recipient.Jid, *flagResource,
+				_, err = client.JoinProtectedMUC(recipient.Jid, resource,
 					*flagMUCPassword, xmpp.NoHistory, 0, &dummyTime)
 			} else {
-				_, err = client.JoinMUCNoHistory(recipient.Jid, *flagResource)
+				_, err = client.JoinMUCNoHistory(recipient.Jid, resource)
 			}
 			if err != nil {
 				log.Fatal(err)
