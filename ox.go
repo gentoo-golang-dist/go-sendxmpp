@@ -535,6 +535,53 @@ func oxRecvPublicKeys(client *xmpp.Client, iqc chan xmpp.IQ, recipient string,
 	return keyring, nil
 }
 
+func oxGetPublicKeyRingChatroom(client *xmpp.Client, iqc chan xmpp.IQ,
+	chatroom string, mucPassword string, resource string) (*crypto.KeyRing, error) {
+		 if mucPassword != "" {    
+                                dummyTime := time.Now()    
+                                _, err = client.JoinProtectedMUC(chatroom, resource,    
+                                        mucPassword, xmpp.NoHistory, 0, &dummyTime)    
+                        } else {    
+                                _, err = client.JoinMUCNoHistory(chatroom, resource)    
+                        }    
+                        if err != nil {    
+				return nil, err
+                        }
+			discoInfo := etree.NewDocument()
+			query := etree.CreateElement("query")
+			query.CreateAttr("xmlns", nsDiscoInfo)
+			di, err := discoInfo.WriteToString()
+			if err != nil {
+				return nil, err
+			}
+			iqReply, err := sendIQ(client, iqc, chatroom, "get", di)
+			if err != nil {
+				return nil, err
+			}
+			discoInfoReply := etree.NewDocument
+			err = discoInfoReply.ReadFromBytes(iqReply.Query)
+			if err != nil {
+				return nil, err
+			}
+			query = discoInfoReply.SelectElement("query")
+			features := query.SelectElements("feature")
+			if features == nil {
+				return nil, errors.New("muc didn't advertise features")
+			}
+			nonAnon := false
+			for _, feature := range features {
+				var := feature.SelectAttr("var")
+				if var.Value == "muc_nonanonymous" {
+					nonAnon = true
+				}
+			}
+			if !nonAnon {
+				return nil, errors.New("muc is not nonanonymous")
+			}
+			return keyRing, nil
+}
+	
+
 func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ,
 	recipient string) (*crypto.KeyRing, error) {
 	publicKeyRing, err := crypto.NewKeyRing(nil)

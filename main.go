@@ -275,13 +275,21 @@ func main() {
 	for _, r := range getopt.Args() {
 		var re recipientsType
 		re.Jid = r
-		if *flagOx {
+		switch {
+		case *flagOx && !*flagChatroom:
 			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, r)
 			if err != nil {
 				re.OxKeyRing = nil
 				fmt.Println("Couldn't receive key for:", r)
 			}
-		}
+		case *flagOx && *flagChatroom:
+			re.OxKeyRing, err = oxGetPublicKeyRingChatroom(client, iqc,
+			r, *flagMUCPassword, resource)
+			if err != nil {
+				re.OxKeyRing = nil
+				fmt.Println("Couldn't receive key for:", r)
+			}
+	}
 		recipients = append(recipients, re)
 	}
 
@@ -382,7 +390,7 @@ func main() {
 
 	var msgType string
 	msgType = "chat"
-	if *flagChatroom {
+	if *flagChatroom && !*flagOx {
 		msgType = "groupchat"
 		// Join the MUCs.
 		for _, recipient := range recipients {
