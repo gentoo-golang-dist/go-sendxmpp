@@ -127,8 +127,10 @@ func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ,
 	if jid == nil {
 		return "error", time.Now(), errors.New("ox: no jid attribute")
 	}
-	if strings.Split(jid.Value, "/")[0] != user {
-		return "error", time.Now(), errors.New("ox: encrypted for wrong user")
+	if !groupchat {
+		if strings.Split(jid.Value, "/")[0] != user {
+			return "error", time.Now(), errors.New("ox: encrypted for wrong user")
+		}
 	}
 	timestamp := signcrypt.SelectElement("time")
 	if timestamp == nil {
@@ -616,19 +618,14 @@ func oxGetPublicKeyRingChatroom(client *xmpp.Client, iqc chan xmpp.IQ,
 			if jid == nil {
 				continue
 			}
-			println("Jid: ", jid.Value)
 			memberKeyRing, err := oxGetPublicKeyRing(client, iqc, jid.Value)
 			if err != nil {
-				println("error getting key")
 				continue
 			}
 			for _, key := range memberKeyRing.GetKeys() {
 				err = keyRing.AddKey(key)
 				if err != nil {
-					println("error adding key")
 					continue
-				} else {
-					println("key received", jid.Value)
 				}
 			}
 		}

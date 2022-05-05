@@ -276,22 +276,24 @@ func main() {
 	if *flagChatroom {
 		msgType = "groupchat"
 		// Join the MUCs.
-		println("Joining MUCs")
-		for _, recipient := range recipients {
+		for _, recipient := range recipientsList {
 			if *flagMUCPassword != "" {
 				dummyTime := time.Now()
-				_, err = client.JoinProtectedMUC(recipient.Jid, *flagResource,
+				_, err = client.JoinProtectedMUC(recipient, resource,
 					*flagMUCPassword, xmpp.NoHistory, 0, &dummyTime)
+				if err != nil {
+					fmt.Println("Couldn't join", recipient)
+				}
 			} else {
-				_, err = client.JoinMUCNoHistory(recipient.Jid, *flagResource)
-			}
-			if err != nil {
-				log.Fatal(err)
+				_, err = client.JoinMUCNoHistory(recipient, resource)
+				if err != nil {
+					fmt.Println("Couldn't join", recipient)
+				}
 			}
 		}
 	}
 
-	for _, r := range getopt.Args() {
+	for _, r := range recipientsList {
 		var re recipientsType
 		re.Jid = r
 		switch {
@@ -447,14 +449,11 @@ func main() {
 			}
 		}
 	case *flagListen:
-		println("listening")
 		tz := time.Now().Location()
 		for {
 			v := <-msgc
-			println("received a msg")
 			switch {
 			case isOxMsg(v) && *flagOx:
-				println("is Ox")
 				msg, t, err := oxDecrypt(v, client, iqc, user,
 					oxPrivKey, groupchat)
 				if err != nil {
@@ -464,14 +463,23 @@ func main() {
 				if msg == "" {
 					continue
 				}
-				bareFrom := strings.Split(v.Remote, "/")[0]
+				var bareFrom string
+				switch v.Type {
+				case "chat":
+					bareFrom = strings.Split(v.Remote, "/")[0]
+				case "groupchat":
+					bareFrom = v.Remote
+				default:
+					bareFrom = strings.Split(v.Remote, "/")[0]
+				}
 				// Print any messages if no recipients are specified
 				if len(recipients) == 0 {
 					fmt.Println(t.In(tz).Format(time.RFC3339), "[OX]",
 						bareFrom+":", msg)
 				} else {
 					for _, recipient := range recipients {
-						if bareFrom == strings.ToLower(recipient.Jid) {
+						if strings.Split(v.Remote, "/")[0] ==
+							strings.ToLower(recipient.Jid) {
 							fmt.Println(t.In(tz).Format(time.RFC3339),
 								"[OX]", bareFrom+":", msg)
 						}
@@ -487,13 +495,22 @@ func main() {
 				} else {
 					t = v.Stamp
 				}
-				bareFrom := strings.Split(v.Remote, "/")[0]
+				var bareFrom string
+				switch v.Type {
+				case "chat":
+					bareFrom = strings.Split(v.Remote, "/")[0]
+				case "groupchat":
+					bareFrom = v.Remote
+				default:
+					bareFrom = strings.Split(v.Remote, "/")[0]
+				}
 				// Print any messages if no recipients are specified
 				if len(recipients) == 0 {
 					fmt.Println(t.In(tz).Format(time.RFC3339), bareFrom+":", v.Text)
 				} else {
 					for _, recipient := range recipients {
-						if bareFrom == strings.ToLower(recipient.Jid) {
+						if strings.Split(v.Remote, "/")[0] ==
+							strings.ToLower(recipient.Jid) {
 							fmt.Println(t.In(tz).Format(time.RFC3339),
 								bareFrom+":", v.Text)
 						}
