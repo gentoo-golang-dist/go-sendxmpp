@@ -13,6 +13,7 @@ const (
 	nsHTTPUpload     = "urn:xmpp:http:upload:0"
 	nsJabberClient   = "jabber:client"
 	nsJabberData     = "jabber:x:data"
+	nsMUCAdmin       = "http://jabber.org/protocol/muc#admin"
 	nsOx             = "urn:xmpp:openpgp:0"
 	nsOxPubKeys      = "urn:xmpp:openpgp:0:public-keys"
 	nsPubsub         = "http://jabber.org/protocol/pubsub"

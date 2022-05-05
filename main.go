@@ -97,6 +97,7 @@ func main() {
 		message, user, server, password, resource string
 		oxPrivKey                                 *crypto.Key
 		recipients                                []recipientsType
+		groupchat                                 bool
 	)
 
 	// Define command line flags.
@@ -153,8 +154,6 @@ func main() {
 		// groupchat, http-upload or listening.
 	case *flagOx && *flagHTTPUpload != "":
 		log.Fatal("No Ox support for http-upload available.")
-	case *flagOx && *flagChatroom:
-		log.Fatal("No Ox support for chat rooms available.")
 	case *flagHTTPUpload != "" && *flagInteractive:
 		log.Fatal("Interactive mode and http upload can't" +
 			" be used at the same time.")
@@ -283,13 +282,14 @@ func main() {
 				fmt.Println("Couldn't receive key for:", r)
 			}
 		case *flagOx && *flagChatroom:
+			groupchat = true
 			re.OxKeyRing, err = oxGetPublicKeyRingChatroom(client, iqc,
-			r, *flagMUCPassword, resource)
+				r, *flagMUCPassword, resource)
 			if err != nil {
 				re.OxKeyRing = nil
-				fmt.Println("Couldn't receive key for:", r)
+				fmt.Println("Couldn't receive keys for:", r)
 			}
-	}
+		}
 		recipients = append(recipients, re)
 	}
 
@@ -426,7 +426,7 @@ func main() {
 						continue
 					}
 					oxMessage, err := oxEncrypt(client, iqc, oxPrivKey,
-						recipient.Jid, recipient.OxKeyRing, message)
+						recipient.Jid, recipient.OxKeyRing, message, groupchat)
 					if err != nil {
 						fmt.Println("Ox: couldn't encrypt to",
 							recipient.Jid)
@@ -511,7 +511,7 @@ func main() {
 					continue
 				}
 				oxMessage, err := oxEncrypt(client, iqc, oxPrivKey,
-					recipient.Jid, recipient.OxKeyRing, message)
+					recipient.Jid, recipient.OxKeyRing, message, groupchat)
 				if err != nil {
 					fmt.Println("Ox: couldn't encrypt to", recipient.Jid)
 					continue
