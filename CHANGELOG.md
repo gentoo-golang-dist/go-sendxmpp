@@ -3,14 +3,14 @@
 ## Unreleased
 ### Changed
 - Improved listening mode for groupchats.
-- Fix nickname in MUCs if not manually set.
+- Fixed nickname in MUCs if not manually set.
 
 ## [v0.5.0] 2022-05-05
 ### Added
-- Add possibility to delete existing OpenPGP for XMPP nodes.
+- Added possibility to delete existing OpenPGP for XMPP nodes.
 
 ### Changed
-- Ox: Improve rpad generation.
+- Ox: Improved rpad generation.
 - Reworked receiving of stanzas.
 - Ox: Improved private key import.
 
@@ -19,9 +19,9 @@
 - Experimental support for Ox (OpenPGP for XMPP) encryption.
 
 ### Changed
-- Use shorter random ID for resource.
-- Use the more flexible "github.com/beevik/etree" instead of encoding/xml for creating and interpreting stanzas.
-- If provided, use stamp for printing the time stamp of received messages.
+- Shorter random ID for resource.
+- Changed to the more flexible "github.com/beevik/etree" instead of encoding/xml for creating and interpreting stanzas.
+- Changed to use message stamp, if provided, for printing the time stamp of received messages.
 
 ## [v0.3.0] 2022-03-21
 ### Added
