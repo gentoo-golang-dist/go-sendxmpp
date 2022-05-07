@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Added Ox support for MUCs (not yet standardized).
 
 ## [v0.5.0] 2022-05-05
 ### Added
