@@ -408,25 +408,6 @@ func main() {
 	message = strings.ToValidUTF8(message, "")
 	reg := regexp.MustCompile(`[\x{0000}-\x{0008}\x{000B}\x{000C}\x{000E}-\x{001F}]`)
 	message = reg.ReplaceAllString(message, "")
-
-	var msgType string
-	msgType = "chat"
-	if *flagChatroom {
-		msgType = "groupchat"
-		// Join the MUCs.
-		for _, recipient := range recipients {
-			if *flagMUCPassword != "" {
-				dummyTime := time.Now()
-				_, err = client.JoinProtectedMUC(recipient.Jid, resource,
-					*flagMUCPassword, xmpp.NoHistory, 0, &dummyTime)
-			} else {
-				_, err = client.JoinMUCNoHistory(recipient.Jid, resource)
-			}
-			if err != nil {
-				log.Fatal(err)
-			}
-		}
-	}
 	switch {
 	case *flagRaw:
 		// Send raw XML
