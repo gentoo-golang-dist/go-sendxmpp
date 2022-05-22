@@ -6,16 +6,16 @@ require (
 	github.com/ProtonMail/gopenpgp/v2 v2.4.7
 	github.com/beevik/etree v1.1.0
 	github.com/gabriel-vasile/mimetype v1.4.0
-	github.com/mattn/go-xmpp v0.0.0-20220410054612-99ddfc1aa46a
+	github.com/mattn/go-xmpp v0.0.0-20220513082406-1411b9cc8b9a
 	github.com/pborman/getopt/v2 v2.1.0
 	salsa.debian.org/mdosch/xmppsrv v0.1.1
 )
 
 require (
-	github.com/ProtonMail/go-crypto v0.0.0-20220407094043-a94812496cf5 // indirect
+	github.com/ProtonMail/go-crypto v0.0.0-20220517143526-88bb52951d5b // indirect
 	github.com/ProtonMail/go-mime v0.0.0-20220429130430-2192574d760f // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	golang.org/x/crypto v0.0.0-20220427172511-eb4f295cb31f // indirect
-	golang.org/x/net v0.0.0-20220425223048-2871e0cb64e4 // indirect
+	golang.org/x/crypto v0.0.0-20220518034528-6f7dac969898 // indirect
+	golang.org/x/net v0.0.0-20220520000938-2e3eb7b945c2 // indirect
 	golang.org/x/text v0.3.7 // indirect
 )
