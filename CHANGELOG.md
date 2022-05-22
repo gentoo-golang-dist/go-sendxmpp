@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## [v0.5.1] 2022-05-22
 ### Changed
 - Improved listening mode for groupchats.
