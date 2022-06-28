@@ -279,7 +279,7 @@ func main() {
 			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, r)
 			if err != nil {
 				re.OxKeyRing = nil
-				fmt.Println("Couldn't receive key for:", r)
+				fmt.Println("ox: error fetching key for", r+":", err)
 			}
 		}
 		recipients = append(recipients, re)
