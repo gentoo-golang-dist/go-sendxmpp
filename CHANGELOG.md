@@ -3,7 +3,7 @@
 ## Unreleased
 ### Changed
 - Ox: Improved error messages for failed key requests.
-- Ox: Don't encrypt empty messages.
+- Ox: Added a check to not encrypt empty messages.
 - Added checks for empty messages.
 
 ## [v0.5.1] 2022-05-22
