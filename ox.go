@@ -763,6 +763,9 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ,
 
 func oxEncrypt(client *xmpp.Client, iqc chan xmpp.IQ, oxPrivKey *crypto.Key,
 	recipient string, keyRing *crypto.KeyRing, message string, groupchat bool) (string, error) {
+	if message == "" {
+		return "", nil
+	}
 	privKeyRing, err := crypto.NewKeyRing(oxPrivKey)
 	if err != nil {
 		return "error", err

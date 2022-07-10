@@ -3,6 +3,11 @@
 ## Unreleased
 ### Added
 - Added Ox support for MUCs (not yet standardized).
+=======
+### Changed
+- Ox: Improved error messages for failed key requests.
+- Ox: Added a check to not encrypt empty messages.
+- Added checks for empty messages.
 
 ## [v0.5.1] 2022-05-22
 ### Changed

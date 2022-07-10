@@ -301,7 +301,7 @@ func main() {
 			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, r)
 			if err != nil {
 				re.OxKeyRing = nil
-				fmt.Println("Couldn't receive key for:", r)
+				fmt.Println("ox: error fetching key for", r+":", err)
 			}
 		case *flagOx && *flagChatroom:
 			groupchat = true
@@ -410,6 +410,9 @@ func main() {
 	message = reg.ReplaceAllString(message, "")
 	switch {
 	case *flagRaw:
+		if message == "" {
+			break
+		}
 		// Send raw XML
 		_, err = client.SendOrg(message)
 		if err != nil {
@@ -421,6 +424,9 @@ func main() {
 			scanner := bufio.NewScanner(os.Stdin)
 			scanner.Scan()
 			message = scanner.Text()
+			if message == "" {
+				continue
+			}
 			for _, recipient := range recipients {
 				switch {
 				case *flagOx:
@@ -519,6 +525,9 @@ func main() {
 		}
 	default:
 		for _, recipient := range recipients {
+			if message == "" {
+				break
+			}
 			switch {
 			case *flagHTTPUpload != "":
 				_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
