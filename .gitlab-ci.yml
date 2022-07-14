@@ -34,8 +34,8 @@ format:
 
 compile:
   stage: build
-    #  only:
-    #    - tags
+  only:
+    - tags
   script:
     - echo "${CI_JOB_ID}" > CI_JOB_ID.txt
     - env GOOS=linux GOARCH=amd64 go build -buildmode=pie -ldflags "-extldflags '-static'" -o $CI_PROJECT_DIR/linux-amd64/go-sendxmpp
