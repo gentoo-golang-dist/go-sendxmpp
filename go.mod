@@ -2,6 +2,7 @@ module salsa.debian.org/mdosch/go-sendxmpp
 
 go 1.17
 
+replace github.com/mattn/go-xmpp => /home/martin/build/go-xmpp
 require (
 	github.com/ProtonMail/gopenpgp/v2 v2.4.8
 	github.com/beevik/etree v1.1.0

@@ -127,11 +127,14 @@ file location is specified with <code>-f</code> or <code>--file</code>.</p>
 
 <p><code>--ox</code>:
   Use "OpenPGP for XMPP" encryption (experimental).  <br>
-  <code>Ox</code> in go-sendxmpp only supports sending encrypted 1-1 messages. Sending to groupchats and
+  Ox in go-sendxmpp only supports sending encrypted 1-1 messages. Sending to groupchats and
   sending encrypted files is not supported.
   There is no check whether the recipients key is trusted as there is no local keyring used.
   Go-sendxmpp just uses the most recent key that is provided via pubsub and checks that it is not
-  expired.</p>
+  expired. As a user facing client a notification would be shown that a new key is available and
+  ask the user whether to use the new key or stick to the old one. As go-sendxmpp is usually
+  used in scripts it just accepts the new key to prevent the user from missing a new notification
+  due to changed keys.</p>
 
 <p><code>--ox-delete-nodes</code>:
   Delete existing OpenPGP nodes on the server.</p>
@@ -168,7 +171,7 @@ file location is specified with <code>-f</code> or <code>--file</code>.</p>
 
 <p><code>--raw</code>:
   Send raw XML. To send raw XML to a contact as normal chat message no contact must be specified.
-  To send raw XML to a MUC you have to specify the MUC via <code>-c</code> and <code>go-sendxmpp</code> will join the MUC.</p>
+  To send raw XML to a MUC you have to specify the MUC via <code>-c</code> and go-sendxmpp will join the MUC.</p>
 
 <p><code>-r</code>, <code>--resource</code>=[<var>value</var>]:
   Set resource. When sending to a chatroom this is used as 'alias'.</p>
@@ -207,7 +210,7 @@ License: BSD 2-clause License</p>
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>
-    <li class='tc'>May 2022</li>
+    <li class='tc'>July 2022</li>
     <li class='tr'>go-sendxmpp(1)</li>
   </ol>
 
