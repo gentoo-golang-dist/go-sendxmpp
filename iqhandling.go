@@ -15,7 +15,7 @@ func sendIQ(client *xmpp.Client, iqc chan xmpp.IQ, target string,
 	c := make(chan xmpp.IQ)
 	go getIQ(client, id, c, iqc)
 	_, err := client.RawInformation(client.JID(), target, id,
-		iQtype, content)
+		iQtype, content + "\n")
 	if err != nil {
 		return iq, err
 	}

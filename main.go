@@ -414,7 +414,7 @@ func main() {
 			break
 		}
 		// Send raw XML
-		_, err = client.SendOrg(message)
+		_, err = client.SendOrg(message + "\n")
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -440,7 +440,7 @@ func main() {
 							recipient.Jid)
 						continue
 					}
-					_, err = client.SendOrg(oxMessage)
+					_, err = client.SendOrg(oxMessage + "\n")
 					if err != nil {
 						log.Fatal(err)
 					}
@@ -546,7 +546,7 @@ func main() {
 					fmt.Println("Ox: couldn't encrypt to", recipient.Jid)
 					continue
 				}
-				_, err = client.SendOrg(oxMessage)
+				_, err = client.SendOrg(oxMessage + "\n")
 				if err != nil {
 					log.Fatal(err)
 				}
