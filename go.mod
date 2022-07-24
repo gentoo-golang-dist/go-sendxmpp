@@ -8,7 +8,7 @@ require (
 	github.com/gabriel-vasile/mimetype v1.4.1
 	github.com/mattn/go-xmpp v0.0.0-20220712221724-2eb234970ce7
 	github.com/pborman/getopt/v2 v2.1.0
-	salsa.debian.org/mdosch/xmppsrv v0.2.1
+	salsa.debian.org/mdosch/xmppsrv v0.2.2
 )
 
 require (
