@@ -29,23 +29,6 @@ type configuration struct {
 	resource string
 }
 
-func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
-	for {
-		received, err := client.Recv()
-		if err != nil {
-			log.Println(err)
-		}
-		switch v := received.(type) {
-		case xmpp.Chat:
-			msgc <- v
-		case xmpp.IQ:
-			iqc <- v
-		case xmpp.Presence:
-		default:
-		}
-	}
-}
-
 func readMessage(messageFilePath string) (string, error) {
 	var (
 		output string

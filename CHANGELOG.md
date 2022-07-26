@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Reply to `disco#info` queries.
+- Send `service-unavailable` errors for all other IQs of type `get` and `set`.
+
 ### Changed
 - Ox: Improve error messages for failed key requests.
 - Ox: Do not encrypt empty messages.
