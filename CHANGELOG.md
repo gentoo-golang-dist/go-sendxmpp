@@ -9,6 +9,7 @@
 - Ox: Improve error messages for failed key requests.
 - Ox: Do not encrypt empty messages.
 - Check for empty messages.
+- Always look up CNAME before doing SRV lookups (via xmppsrv v0.2.3).
 
 ## [v0.5.1] 2022-05-22
 ### Changed
