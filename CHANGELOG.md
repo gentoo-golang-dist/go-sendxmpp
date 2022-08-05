@@ -10,6 +10,7 @@
 - Ox: Do not encrypt empty messages.
 - Check for empty messages.
 - Always look up CNAME before doing SRV lookups (via xmppsrv v0.2.3).
+- Detect CNAME loops (max. 5 CNAMEs) (via xmppsrv >= v0.2.4).
 
 ## [v0.5.1] 2022-05-22
 ### Changed
