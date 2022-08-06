@@ -27,6 +27,7 @@ type configuration struct {
 	port     string
 	password string
 	resource string
+	alias    string
 }
 
 func readMessage(messageFilePath string) (string, error) {
@@ -76,10 +77,10 @@ func main() {
 	}
 
 	var (
-		err                                       error
-		message, user, server, password, resource string
-		oxPrivKey                                 *crypto.Key
-		recipients                                []recipientsType
+		err                                              error
+		message, user, server, password, resource, alias string
+		oxPrivKey                                        *crypto.Key
+		recipients                                       []recipientsType
 	)
 
 	// Define command line flags.
@@ -92,7 +93,9 @@ func main() {
 	flagChatroom := getopt.BoolLong("chatroom", 'c', "Send message to a chatroom.")
 	flagDirectTLS := getopt.BoolLong("tls", 't', "Use direct TLS.")
 	flagResource := getopt.StringLong("resource", 'r', "", "Set resource. "+
-		"When sending to a chatroom this is used as 'alias'.")
+		"When sending to a chatroom this is used as 'alias'. DEPRECATED: Use --alias instead.")
+	flagAlias := getopt.StringLong("alias", 'a', "", "Set alias/nickname"+
+		"for chatrooms.")
 	flagFile := getopt.StringLong("file", 'f', "", "Set configuration file. (Default: "+
 		"~/.config/go-sendxmpp/sendxmpprc)")
 	flagMessageFile := getopt.StringLong("message", 'm', "", "Set file including the message.")
@@ -168,6 +171,7 @@ func main() {
 		server = config.jserver
 		password = config.password
 		resource = config.resource
+		alias = config.alias
 		if config.port != "" {
 			server = net.JoinHostPort(server, fmt.Sprint(config.port))
 		}
@@ -188,11 +192,21 @@ func main() {
 		password = *flagPassword
 	}
 
-	// Overwrite resource if specified via command line flag
+	switch {
+	// Use "go-sendxmpp" if no nick is specified via config or command line flag.
+	case alias == "" && *flagAlias == "":
+		alias = "go-sendxmpp"
+		// Overwrite configured alias if a nick is specified via command line flag.
+	case *flagAlias != "":
+		alias = *flagAlias
+	}
+
+	// Overwrite resource if specified via command line flag.
 	if *flagResource != "" {
+		fmt.Println("Deprecated flag: --resource.")
 		resource = *flagResource
 	} else if resource == "" {
-		// Use "go-sendxmpp" plus a random string if no other resource is specified
+		// Use "go-sendxmpp" plus a random string if no other resource is specified.
 		resource = "go-sendxmpp." + getShortID()
 	}
 
@@ -371,10 +385,10 @@ func main() {
 		for _, recipient := range recipients {
 			if *flagMUCPassword != "" {
 				dummyTime := time.Now()
-				_, err = client.JoinProtectedMUC(recipient.Jid, resource,
+				_, err = client.JoinProtectedMUC(recipient.Jid, alias,
 					*flagMUCPassword, xmpp.NoHistory, 0, &dummyTime)
 			} else {
-				_, err = client.JoinMUCNoHistory(recipient.Jid, resource)
+				_, err = client.JoinMUCNoHistory(recipient.Jid, alias)
 			}
 			if err != nil {
 				log.Fatal(err)

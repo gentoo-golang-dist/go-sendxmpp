@@ -16,6 +16,9 @@ file location is specified with `-f` or `--file`.
 
 ## OPTIONS
 
+  `-a`, `--alias`=[<value>]:
+  Set alias/nicknamefor chatrooms.
+
   `-c`, `--chatroom`=[<value>]:
   Send message to a chatroom.
 
@@ -99,7 +102,7 @@ file location is specified with `-f` or `--file`.
   To send raw XML to a MUC you have to specify the MUC via `-c` and go-sendxmpp will join the MUC.
 
   `-r`, `--resource`=[<value>]:
-  Set resource. When sending to a chatroom this is used as 'alias'.
+  DEPRECATED: Set resource. When sending to a chatroom this is used as 'alias'.
 
   `--timeout=`[<value>]:
   Connection timeout in seconds. (Default: 10)
