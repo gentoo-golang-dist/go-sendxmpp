@@ -7,6 +7,7 @@ package main
 import (
 	"bufio"
 	"errors"
+	"fmt"
 	"log"
 	"os"
 	"os/exec"
@@ -120,6 +121,9 @@ func parseConfig(configPath string) (configuration, error) {
 			output.port = row[1]
 		case "resource:":
 			output.resource = row[1]
+			fmt.Println(configPath+":", "Deprecated option: resource.")
+		case "alias:":
+			output.alias = row[1]
 		default:
 			if len(row) >= 2 {
 				if strings.Contains(scanner.Text(), ";") {

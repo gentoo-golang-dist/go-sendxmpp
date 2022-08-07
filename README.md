@@ -73,17 +73,18 @@ setting:
 eval_password: <command_to_unlock_your_password>
 ```
 
-You can also configure the resource (and nickname for MUCs) via the `resource` setting:
+You can also configure the alias/nickname for MUCs via the `alias` setting:
 
 ```
-resource: <my_resource>
+alias: <my_resource>
 ```
 
 If no configuration file is present or if the values should be overridden it is possible to define 
 the account details via command line options:
 
 ```plain
-Usage: go-sendxmpp [-cdilnt] [-f value] [--help] [--http-upload value] [-j value] [-m value] [--muc-password value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [-r value] [--timeout value] [--tls-version value] [-u value] [--version] [parameters ...]
+Usage: go-sendxmpp [-cdilnt] [-a value] [-f value] [--help] [--http-upload value] [-j value] [-m value] [--muc-password value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [-r value] [--timeout value] [--tls-version value] [-u value] [--version] [parameters ...]
+ -a, --alias=value  Set alias/nicknamefor chatrooms.
  -c, --chatroom     Send message to a chatroom.
  -d, --debug        Show debugging info.
  -f, --file=value   Set configuration file. (Default:
@@ -120,7 +121,7 @@ Usage: go-sendxmpp [-cdilnt] [-f value] [--help] [--http-upload value] [-j value
      --raw          Send raw XML.
  -r, --resource=value
                     Set resource. When sending to a chatroom this is used as
-                    'alias'.
+                    'alias'. DEPRECATED: Use --alias instead.
      --timeout=value
                     Connection timeout in seconds. [10]
  -t, --tls          Use direct TLS.

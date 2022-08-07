@@ -3,11 +3,17 @@
 ## Unreleased
 ### Added
 - Added Ox support for MUCs (not yet standardized).
-=======
+- Reply to `disco#info` queries.
+- Send `service-unavailable` errors for all other IQs of type `get` and `set`.
+- New config option and command line flag `alias` to uncouple MUC nickname/alias from resource.
+
 ### Changed
 - Ox: Improve error messages for failed key requests.
 - Ox: Do not encrypt empty messages.
 - Check for empty messages.
+- Always look up CNAME before doing SRV lookups (via xmppsrv v0.2.3).
+- Detect CNAME loops (max. 5 CNAMEs) (via xmppsrv >= v0.2.4).
+- Deprecate resource config option and command line flag.
 
 ## [v0.5.1] 2022-05-22
 ### Changed

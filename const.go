@@ -18,6 +18,7 @@ const (
 	nsOxPubKeys      = "urn:xmpp:openpgp:0:public-keys"
 	nsPubsub         = "http://jabber.org/protocol/pubsub"
 	nsPubsubOwner    = "http://jabber.org/protocol/pubsub#owner"
+	nsXMPPStanzas    = "urn:ietf:params:xml:ns:xmpp-stanzas"
 	oxAltBody        = "This message is encrypted (XEP-0373: OpenPGP for XMPP)."
 	pubsubPubOptions = "http://jabber.org/protocol/pubsub#publish-options"
 )
