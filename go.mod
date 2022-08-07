@@ -8,7 +8,11 @@ require (
 	github.com/gabriel-vasile/mimetype v1.4.1
 	github.com/mattn/go-xmpp v0.0.0-20220712221724-2eb234970ce7
 	github.com/pborman/getopt/v2 v2.1.0
+<<<<<<< HEAD
 	salsa.debian.org/mdosch/xmppsrv v0.2.4-0.20220805135559-06e33f896377
+=======
+	salsa.debian.org/mdosch/xmppsrv v0.2.4-0.20220805103359-a4af5de5dcc0
+>>>>>>> 3058cff (Detect CNAME loops.)
 )
 
 require (
