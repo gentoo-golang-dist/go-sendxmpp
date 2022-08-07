@@ -268,9 +268,7 @@ func main() {
 	msgc := make(chan xmpp.Chat, 100)
 	go rcvStanzas(client, iqc, msgc)
 
-	var msgType string
 	if *flagChatroom {
-		msgType = "groupchat"
 		// Join the MUCs.
 		for _, recipient := range recipientsList {
 			if *flagMUCPassword != "" {
@@ -405,7 +403,6 @@ func main() {
 	reg := regexp.MustCompile(`[\x{0000}-\x{0008}\x{000B}\x{000C}\x{000E}-\x{001F}]`)
 	message = reg.ReplaceAllString(message, "")
 	if *flagChatroom {
-		msgType = "groupchat"
 		// Join the MUCs.
 		for _, recipient := range recipients {
 			if *flagMUCPassword != "" {
@@ -457,8 +454,13 @@ func main() {
 						log.Fatal(err)
 					}
 				default:
-					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
-						Type: msgType, Text: message})
+					if *flagChatroom {
+						_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
+							Type: "groupchat", Text: message})
+					} else {
+						_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
+							Type: "chat", Text: message})
+					}
 					if err != nil {
 						log.Fatal(err)
 					}
@@ -542,8 +544,13 @@ func main() {
 			}
 			switch {
 			case *flagHTTPUpload != "":
-				_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
-					Type: msgType, Ooburl: message, Text: message})
+				if *flagChatroom {
+					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
+						Type: "groupchat", Ooburl: message, Text: message})
+				} else {
+					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
+						Type: "chat", Ooburl: message, Text: message})
+				}
 				if err != nil {
 					fmt.Println("Couldn't send message to",
 						recipient.Jid)
@@ -563,8 +570,13 @@ func main() {
 					log.Fatal(err)
 				}
 			default:
-				_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
-					Type: msgType, Text: message})
+				if *flagChatroom {
+					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
+						Type: "groupchat", Text: message})
+				} else {
+					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
+						Type: "chat", Text: message})
+				}
 				if err != nil {
 					log.Fatal(err)
 				}
