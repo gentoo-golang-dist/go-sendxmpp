@@ -81,10 +81,7 @@ func main() {
 		message, user, server, password, resource, alias string
 		oxPrivKey                                        *crypto.Key
 		recipients                                       []recipientsType
-<<<<<<< HEAD
 		groupchat                                        bool
-=======
->>>>>>> master
 	)
 
 	// Define command line flags.
