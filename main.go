@@ -193,6 +193,14 @@ func main() {
 	}
 
 	switch {
+	// Use the resource as alias if no alias is specified otherwise but a resource is specified.
+	// Backward compat, will be removed when resource is removed.
+	case alias == "" && *flagAlias == "" && *flagResource != "":
+		alias = *flagResource
+		// Use the resource as alias if no alias is specified otherwise but a resource is specified.
+		// Backward compat, will be removed when resource is removed.
+	case alias == "" && *flagAlias == "" && resource != "":
+		alias = resource
 	// Use "go-sendxmpp" if no nick is specified via config or command line flag.
 	case alias == "" && *flagAlias == "":
 		alias = "go-sendxmpp"
