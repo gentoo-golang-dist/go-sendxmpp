@@ -12,7 +12,7 @@ require (
 )
 
 require (
-	github.com/ProtonMail/go-crypto v0.0.0-20220819082139-33af46df2953 // indirect
+	github.com/ProtonMail/go-crypto v0.0.0-20220819155348-b76dceea2ffa // indirect
 	github.com/ProtonMail/go-mime v0.0.0-20220429130430-2192574d760f // indirect
 	github.com/cloudflare/circl v1.2.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
