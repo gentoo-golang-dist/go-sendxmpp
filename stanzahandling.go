@@ -49,6 +49,7 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
 		case xmpp.IQ:
 			switch v.Type {
 			case "get":
+				var xmlns *etree.Attr
 				iq := etree.NewDocument()
 				err = iq.ReadFromBytes(v.Query)
 				if err != nil {
@@ -56,7 +57,9 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
 						string(v.Query), err)
 				}
 				query := iq.SelectElement("query")
-				xmlns := query.SelectAttr("xmlns")
+				if query != nil {
+					xmlns = query.SelectAttr("xmlns")
+				}
 				switch xmlns.Value {
 				case nsDiscoInfo:
 					root := etree.NewDocument()

@@ -13,6 +13,7 @@
 - Always look up CNAME before doing SRV lookups (via xmppsrv v0.2.3).
 - Detect CNAME loops (max. 5 CNAMEs) (via xmppsrv >= v0.2.4).
 - Deprecate resource config option and command line flag.
+- Improve error handling in XML parsing.
 
 ## [v0.5.1] 2022-05-22
 ### Changed
