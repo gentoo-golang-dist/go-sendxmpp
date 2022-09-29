@@ -269,7 +269,7 @@ func main() {
 
 	// Skip reading message if '-i' or '--interactive' is set to work with e.g. 'tail -f'.
 	// Also for listening mode.
-	if !*flagInteractive && !*flagListen {
+	if !*flagInteractive && !*flagListen && *flagHTTPUpload == "" {
 		if message == "" {
 
 			scanner := bufio.NewScanner(os.Stdin)
@@ -296,7 +296,7 @@ func main() {
 	message = reg.ReplaceAllString(message, "")
 
 	// Exit if message is empty.
-	if message == "" && !*flagInteractive && !*flagListen {
+	if message == "" && !*flagInteractive && !*flagListen && *flagHTTPUpload == "" {
 		os.Exit(0)
 	}
 
