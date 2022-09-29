@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## [v0.5.3] 2022-09-29
 ### Changed
 - Don't check for empty message when `--listen` is used.
