@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## [v0.5.2] 2022-09-29
 ### Added
 - Reply to `disco#info` queries.
