@@ -14,6 +14,7 @@
 - Detect CNAME loops (max. 5 CNAMEs) (via xmppsrv >= v0.2.4).
 - Deprecate resource config option and command line flag.
 - Improve error handling in XML parsing.
+- Don't connect to the XMPP server if the message is empty.
 
 ## [v0.5.1] 2022-05-22
 ### Changed
