@@ -296,7 +296,7 @@ func main() {
 	message = reg.ReplaceAllString(message, "")
 
 	// Exit if message is empty.
-	if message == "" && !*flagInteractive {
+	if message == "" && !*flagInteractive && !*flagListen {
 		os.Exit(0)
 	}
 

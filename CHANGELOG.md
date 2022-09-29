@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Don't check for empty message when `--listen` is used.
 
 ## [v0.5.2] 2022-09-29
 ### Added
