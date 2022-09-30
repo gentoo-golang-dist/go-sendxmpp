@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Fix http-upload.
 
 ## [v0.5.3] 2022-09-29
 ### Changed
