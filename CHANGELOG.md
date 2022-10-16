@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [v0.5.5] 2022-10-16
 ## Changed
 - Improve interactive mode.
 
