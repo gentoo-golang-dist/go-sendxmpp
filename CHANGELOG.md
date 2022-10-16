@@ -3,7 +3,7 @@
 ## Unreleased
 
 ## [v0.5.5] 2022-10-16
-## Changed
+### Changed
 - Improve interactive mode.
 
 ## [v0.5.4] 2022-09-30
