@@ -91,104 +91,235 @@ file location is specified with <code>-f</code> or <code>--file</code>.</p>
 
 <h2 id="OPTIONS">OPTIONS</h2>
 
-<p><code>-a</code>, <code>--alias</code>=[<var>value</var>]:
-  Set alias/nickname for chatrooms.</p>
+<dl>
+<dt>
+<code>-a</code>, <code>--alias</code>=[<var>value</var>]:</dt>
+<dd></dd>
+</dl>
 
-<p><code>-c</code>, <code>--chatroom</code>=[<var>value</var>]:
-  Send message to a chatroom.</p>
+<p>Set alias/nickname for chatrooms.</p>
 
-<p><code>-d</code>, <code>--debug</code>:
-  Show debugging info.</p>
+<dl>
+<dt>
+<code>-c</code>, <code>--chatroom</code>=[<var>value</var>]:</dt>
+<dd></dd>
+</dl>
 
-<p><code>-f</code>, <code>--file</code>=[<var>value</var>]:
-  Set configuration file. (Default: ~/.config/go-sendxmpp/config)</p>
+<p>Send message to a chatroom.</p>
 
-<p><code>--help</code>:
-  Show help.</p>
+<dl>
+<dt>
+<code>-d</code>, <code>--debug</code>:</dt>
+<dd></dd>
+</dl>
 
-<p><code>--http-upload=</code>[<var>value</var>]:
-  Send a file via http-upload.</p>
+<p>Show debugging info.</p>
 
-<p><code>-i</code>, <code>--interactive</code>:
-  Interactive mode (for use with e.g. <code>tail -f</code>).</p>
+<dl>
+<dt>
+<code>-f</code>, <code>--file</code>=[<var>value</var>]:</dt>
+<dd></dd>
+</dl>
 
-<p><code>-j</code>, <code>--jserver</code>=[<var>value</var>]:
-  XMPP server address.</p>
+<p>Set configuration file. (Default: ~/.config/go-sendxmpp/config)</p>
 
-<p><code>-l</code>, <code>--listen</code>:
-  Listen for messages and print them to stdout. If JIDs are specified only messages from those contacts
-  are shown. If no JIDs are specified all received messages will be shown.</p>
+<dl>
+<dt>
+<code>--help</code>:</dt>
+<dd></dd>
+</dl>
 
-<p><code>-m</code>, <code>--message</code>=[<var>value</var>]:
-  Set file including the message.</p>
+<p>Show help.</p>
 
-<p><code>--muc-password</code>=[<var>value</var>]:
-  Password for password protected MUCs.</p>
+<dl>
+<dt>
+<code>--http-upload=</code>[<var>value</var>]:</dt>
+<dd></dd>
+</dl>
 
-<p><code>-n</code>, <code>--no-tls-verify</code>:
-  Skip verification of TLS certificates (not recommended).</p>
+<p>Send a file via http-upload.</p>
 
-<p><code>--ox</code>:
-  Use "OpenPGP for XMPP" encryption (experimental).  <br>
-  Ox in go-sendxmpp only supports sending encrypted 1-1 messages. Sending to groupchats and
-  sending encrypted files is not supported.
-  There is no check whether the recipients key is trusted as there is no local keyring used.
-  Go-sendxmpp just uses the most recent key that is provided via pubsub and checks that it is not
-  expired. As a user facing client a notification would be shown that a new key is available and
-  ask the user whether to use the new key or stick to the old one. As go-sendxmpp is usually
-  used in scripts it just accepts the new key to prevent the user from missing a new notification
-  due to changed keys.</p>
+<dl>
+<dt>
+<code>-i</code>, <code>--interactive</code>:</dt>
+<dd></dd>
+</dl>
 
-<p><code>--ox-delete-nodes</code>:
-  Delete existing OpenPGP nodes on the server.</p>
+<p>Interactive mode (for use with e.g. <code>tail -f</code>).</p>
 
-<p><code>--ox-genprivkey-rsa</code>:
-  Generate a private OpenPGP key (RSA 4096 bit) for the configured account (via config file or <code>-u</code> and <code>-p</code>)
-  and publish the corresponding public key.
-  Go-sendxmpp will save the key in <code>$XDG_DATA_HOME/go-sendxmpp/oxprivkeys</code> or
-  <code>$HOME/.local/share/go-sendxmpp/oxprivkeys</code>. To protect the key a passphrase might be set
-  using <code>--ox-passphrase</code> while generating the key.   <br>
-  If there is an existing private key for "OpenPGP for XMPP" created by another client (e.g. profanity)
-  it might be imported using <code>--ox-import-privkey</code>.</p>
+<dl>
+<dt>
+<code>-j</code>, <code>--jserver</code>=[<var>value</var>]:</dt>
+<dd></dd>
+</dl>
 
-<p><code>--ox-genprivkey-x25519</code>:
-  Generate a private OpenPGP key (X25519) for the configured account (via config file or <code>-u</code> and <code>-p</code>)
-  and publish the corresponding public key.
-  Go-sendxmpp will save the key in <code>$XDG_DATA_HOME/go-sendxmpp/oxprivkeys</code> or 
-  <code>$HOME/.local/share/go-sendxmpp/oxprivkeys</code>. To protect the key a passphrase might be set
-  using <code>--ox-passphrase</code> while generating the key.   <br>
-  If there is an existing private key for "OpenPGP for XMPP" created by another client (e.g. profanity)
-  it might be imported using <code>--ox-import-privkey</code>.</p>
+<p>XMPP server address.</p>
 
-<p><code>--ox-import-privkey</code>=[<var>value</var>]:
-  Import an existing private OpenPGP key.</p>
+<dl>
+<dt>
+<code>-l</code>, <code>--listen</code>:</dt>
+<dd></dd>
+</dl>
 
-<p><code>--ox-passphrase</code>=[<var>value</var>]:
-  Passphrase for locking and unlocking the private OpenPGP key.</p>
+<p>Listen for messages and print them to stdout. If JIDs are specified only messages from those contacts
+are shown. If no JIDs are specified all received messages will be shown.</p>
 
-<p><code>--tls-version</code>=[<var>value</var>]:
-  Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2), 13 (TLSv1.3) (Default: 12)</p>
+<dl>
+<dt>
+<code>-m</code>, <code>--message</code>=[<var>value</var>]:</dt>
+<dd></dd>
+</dl>
 
-<p><code>-p</code>, <code>--password</code>=[<var>value</var>]:
-  Password for XMPP account.</p>
+<p>Set file including the message.</p>
 
-<p><code>--raw</code>:
-  Send raw XML. To send raw XML to a contact as normal chat message no contact must be specified.
-  To send raw XML to a MUC you have to specify the MUC via <code>-c</code> and go-sendxmpp will join the MUC.</p>
+<dl>
+<dt>
+<code>--muc-password</code>=[<var>value</var>]:</dt>
+<dd></dd>
+</dl>
 
-<p><code>-r</code>, <code>--resource</code>=[<var>value</var>]:
-  DEPRECATED: Set resource. When sending to a chatroom this is used as 'alias'.</p>
+<p>Password for password protected MUCs.</p>
 
-<p><code>--timeout=</code>[<var>value</var>]:
-  Connection timeout in seconds. (Default: 10)</p>
+<dl>
+<dt>
+<code>-n</code>, <code>--no-tls-verify</code>:</dt>
+<dd></dd>
+</dl>
 
-<p><code>-t</code>, <code>--tls</code>:
-  Use direct TLS.</p>
+<p>Skip verification of TLS certificates (not recommended).</p>
 
-<p><code>-u</code>, <code>--username</code>=[<var>value</var>]:
-  Username for XMPP account (JID).</p>
+<dl>
+<dt>
+<code>--ox</code>:</dt>
+<dd></dd>
+</dl>
 
-<p><code>--version</code>: Show version information.</p>
+<p>Use "OpenPGP for XMPP" encryption (experimental).  <br>
+Ox in go-sendxmpp only supports sending encrypted 1-1 messages. Sending to groupchats and
+sending encrypted files is not supported.
+There is no check whether the recipients key is trusted as there is no local keyring used.
+Go-sendxmpp just uses the most recent key that is provided via pubsub and checks that it is not
+expired. As a user facing client a notification would be shown that a new key is available and
+ask the user whether to use the new key or stick to the old one. As go-sendxmpp is usually
+used in scripts it just accepts the new key to prevent the user from missing a new notification
+due to changed keys.</p>
+
+<dl>
+<dt>
+<code>--ox-delete-nodes</code>:</dt>
+<dd></dd>
+</dl>
+
+<p>Delete existing OpenPGP nodes on the server.</p>
+
+<dl>
+<dt>
+<code>--ox-genprivkey-rsa</code>:</dt>
+<dd></dd>
+</dl>
+
+<p>Generate a private OpenPGP key (RSA 4096 bit) for the configured account (via config file or <code>-u</code> and <code>-p</code>)
+and publish the corresponding public key.
+Go-sendxmpp will save the key in <code>$XDG_DATA_HOME/go-sendxmpp/oxprivkeys</code> or
+<code>$HOME/.local/share/go-sendxmpp/oxprivkeys</code>. To protect the key a passphrase might be set
+using <code>--ox-passphrase</code> while generating the key.   <br>
+If there is an existing private key for "OpenPGP for XMPP" created by another client (e.g. profanity)
+it might be imported using <code>--ox-import-privkey</code>.</p>
+
+<dl>
+<dt>
+<code>--ox-genprivkey-x25519</code>:</dt>
+<dd></dd>
+</dl>
+
+<p>Generate a private OpenPGP key (X25519) for the configured account (via config file or <code>-u</code> and <code>-p</code>)
+and publish the corresponding public key.
+Go-sendxmpp will save the key in <code>$XDG_DATA_HOME/go-sendxmpp/oxprivkeys</code> or 
+<code>$HOME/.local/share/go-sendxmpp/oxprivkeys</code>. To protect the key a passphrase might be set
+using <code>--ox-passphrase</code> while generating the key.   <br>
+If there is an existing private key for "OpenPGP for XMPP" created by another client (e.g. profanity)
+it might be imported using <code>--ox-import-privkey</code>.</p>
+
+<dl>
+<dt>
+<code>--ox-import-privkey</code>=[<var>value</var>]:</dt>
+<dd></dd>
+</dl>
+
+<p>Import an existing private OpenPGP key.</p>
+
+<dl>
+<dt>
+<code>--ox-passphrase</code>=[<var>value</var>]:</dt>
+<dd></dd>
+</dl>
+
+<p>Passphrase for locking and unlocking the private OpenPGP key.</p>
+
+<dl>
+<dt>
+<code>--tls-version</code>=[<var>value</var>]:</dt>
+<dd></dd>
+</dl>
+
+<p>Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2), 13 (TLSv1.3) (Default: 12)</p>
+
+<dl>
+<dt>
+<code>-p</code>, <code>--password</code>=[<var>value</var>]:</dt>
+<dd></dd>
+</dl>
+
+<p>Password for XMPP account.</p>
+
+<dl>
+<dt>
+<code>--raw</code>:</dt>
+<dd></dd>
+</dl>
+
+<p>Send raw XML. To send raw XML to a contact as normal chat message no contact must be specified.
+To send raw XML to a MUC you have to specify the MUC via <code>-c</code> and go-sendxmpp will join the MUC.</p>
+
+<dl>
+<dt>
+<code>-r</code>, <code>--resource</code>=[<var>value</var>]:</dt>
+<dd></dd>
+</dl>
+
+<p>DEPRECATED: Set resource. When sending to a chatroom this is used as 'alias'.</p>
+
+<dl>
+<dt>
+<code>--timeout=</code>[<var>value</var>]:</dt>
+<dd></dd>
+</dl>
+
+<p>Connection timeout in seconds. (Default: 10)</p>
+
+<dl>
+<dt>
+<code>-t</code>, <code>--tls</code>:</dt>
+<dd></dd>
+</dl>
+
+<p>Use direct TLS.</p>
+
+<dl>
+<dt>
+<code>-u</code>, <code>--username</code>=[<var>value</var>]:</dt>
+<dd></dd>
+</dl>
+
+<p>Username for XMPP account (JID).</p>
+
+<dl>
+<dt>
+<code>--version</code>:</dt>
+<dd></dd>
+</dl>
+
+<p>Show version information.</p>
 
 <h2 id="CHAT">CHAT</h2>
 
@@ -213,7 +344,7 @@ License: BSD 2-clause License</p>
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>
-    <li class='tc'>September 2022</li>
+    <li class='tc'>November 2022</li>
     <li class='tr'>go-sendxmpp(1)</li>
   </ol>
 

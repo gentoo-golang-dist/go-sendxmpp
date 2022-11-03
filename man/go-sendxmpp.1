@@ -1,6 +1,6 @@
 .\" generated with Ronn-NG/v0.9.1
 .\" http://github.com/apjanke/ronn-ng/tree/0.9.1
-.TH "GO\-SENDXMPP" "1" "September 2022" ""
+.TH "GO\-SENDXMPP" "1" "November 2022" ""
 .SH "NAME"
 \fBgo\-sendxmpp\fR \- A tool to send messages to an XMPP contact or MUC\.
 .SH "SYNOPSIS"
@@ -10,63 +10,142 @@ A tool to send messages to an XMPP contact or MUC inspired by (but not as powerf
 .br
 You can either pipe a programs output to \fBgo\-sendxmpp\fR, write in your terminal (put \fB^D\fR in a new line to finish) or send the input from a file (\fB\-m\fR or \fB\-\-message\fR)\. The account data is expected at \fB~/\.config/go\-sendxmpp/config\fR (preferred), \fB~/\.config/go\-sendxmpp/sendxmpprc\fR (deprecated) \fB~/\.sendxmpprc\fR (for compatibility with the original perl sendxmpp) if no other configuration file location is specified with \fB\-f\fR or \fB\-\-file\fR\.
 .SH "OPTIONS"
-\fB\-a\fR, \fB\-\-alias\fR=[\fIvalue\fR]: Set alias/nickname for chatrooms\.
+.TP
+\fB\-a\fR, \fB\-\-alias\fR=[\fIvalue\fR]:
+
 .P
-\fB\-c\fR, \fB\-\-chatroom\fR=[\fIvalue\fR]: Send message to a chatroom\.
+Set alias/nickname for chatrooms\.
+.TP
+\fB\-c\fR, \fB\-\-chatroom\fR=[\fIvalue\fR]:
+
 .P
-\fB\-d\fR, \fB\-\-debug\fR: Show debugging info\.
+Send message to a chatroom\.
+.TP
+\fB\-d\fR, \fB\-\-debug\fR:
+
 .P
-\fB\-f\fR, \fB\-\-file\fR=[\fIvalue\fR]: Set configuration file\. (Default: ~/\.config/go\-sendxmpp/config)
+Show debugging info\.
+.TP
+\fB\-f\fR, \fB\-\-file\fR=[\fIvalue\fR]:
+
 .P
-\fB\-\-help\fR: Show help\.
+Set configuration file\. (Default: ~/\.config/go\-sendxmpp/config)
+.TP
+\fB\-\-help\fR:
+
 .P
-\fB\-\-http\-upload=\fR[\fIvalue\fR]: Send a file via http\-upload\.
+Show help\.
+.TP
+\fB\-\-http\-upload=\fR[\fIvalue\fR]:
+
 .P
-\fB\-i\fR, \fB\-\-interactive\fR: Interactive mode (for use with e\.g\. \fBtail \-f\fR)\.
+Send a file via http\-upload\.
+.TP
+\fB\-i\fR, \fB\-\-interactive\fR:
+
 .P
-\fB\-j\fR, \fB\-\-jserver\fR=[\fIvalue\fR]: XMPP server address\.
+Interactive mode (for use with e\.g\. \fBtail \-f\fR)\.
+.TP
+\fB\-j\fR, \fB\-\-jserver\fR=[\fIvalue\fR]:
+
 .P
-\fB\-l\fR, \fB\-\-listen\fR: Listen for messages and print them to stdout\. If JIDs are specified only messages from those contacts are shown\. If no JIDs are specified all received messages will be shown\.
+XMPP server address\.
+.TP
+\fB\-l\fR, \fB\-\-listen\fR:
+
 .P
-\fB\-m\fR, \fB\-\-message\fR=[\fIvalue\fR]: Set file including the message\.
+Listen for messages and print them to stdout\. If JIDs are specified only messages from those contacts are shown\. If no JIDs are specified all received messages will be shown\.
+.TP
+\fB\-m\fR, \fB\-\-message\fR=[\fIvalue\fR]:
+
 .P
-\fB\-\-muc\-password\fR=[\fIvalue\fR]: Password for password protected MUCs\.
+Set file including the message\.
+.TP
+\fB\-\-muc\-password\fR=[\fIvalue\fR]:
+
 .P
-\fB\-n\fR, \fB\-\-no\-tls\-verify\fR: Skip verification of TLS certificates (not recommended)\.
+Password for password protected MUCs\.
+.TP
+\fB\-n\fR, \fB\-\-no\-tls\-verify\fR:
+
 .P
-\fB\-\-ox\fR: Use "OpenPGP for XMPP" encryption (experimental)\.
+Skip verification of TLS certificates (not recommended)\.
+.TP
+\fB\-\-ox\fR:
+
+.P
+Use "OpenPGP for XMPP" encryption (experimental)\.
 .br
 Ox in go\-sendxmpp only supports sending encrypted 1\-1 messages\. Sending to groupchats and sending encrypted files is not supported\. There is no check whether the recipients key is trusted as there is no local keyring used\. Go\-sendxmpp just uses the most recent key that is provided via pubsub and checks that it is not expired\. As a user facing client a notification would be shown that a new key is available and ask the user whether to use the new key or stick to the old one\. As go\-sendxmpp is usually used in scripts it just accepts the new key to prevent the user from missing a new notification due to changed keys\.
+.TP
+\fB\-\-ox\-delete\-nodes\fR:
+
 .P
-\fB\-\-ox\-delete\-nodes\fR: Delete existing OpenPGP nodes on the server\.
+Delete existing OpenPGP nodes on the server\.
+.TP
+\fB\-\-ox\-genprivkey\-rsa\fR:
+
 .P
-\fB\-\-ox\-genprivkey\-rsa\fR: Generate a private OpenPGP key (RSA 4096 bit) for the configured account (via config file or \fB\-u\fR and \fB\-p\fR) and publish the corresponding public key\. Go\-sendxmpp will save the key in \fB$XDG_DATA_HOME/go\-sendxmpp/oxprivkeys\fR or \fB$HOME/\.local/share/go\-sendxmpp/oxprivkeys\fR\. To protect the key a passphrase might be set using \fB\-\-ox\-passphrase\fR while generating the key\.
+Generate a private OpenPGP key (RSA 4096 bit) for the configured account (via config file or \fB\-u\fR and \fB\-p\fR) and publish the corresponding public key\. Go\-sendxmpp will save the key in \fB$XDG_DATA_HOME/go\-sendxmpp/oxprivkeys\fR or \fB$HOME/\.local/share/go\-sendxmpp/oxprivkeys\fR\. To protect the key a passphrase might be set using \fB\-\-ox\-passphrase\fR while generating the key\.
 .br
 If there is an existing private key for "OpenPGP for XMPP" created by another client (e\.g\. profanity) it might be imported using \fB\-\-ox\-import\-privkey\fR\.
+.TP
+\fB\-\-ox\-genprivkey\-x25519\fR:
+
 .P
-\fB\-\-ox\-genprivkey\-x25519\fR: Generate a private OpenPGP key (X25519) for the configured account (via config file or \fB\-u\fR and \fB\-p\fR) and publish the corresponding public key\. Go\-sendxmpp will save the key in \fB$XDG_DATA_HOME/go\-sendxmpp/oxprivkeys\fR or \fB$HOME/\.local/share/go\-sendxmpp/oxprivkeys\fR\. To protect the key a passphrase might be set using \fB\-\-ox\-passphrase\fR while generating the key\.
+Generate a private OpenPGP key (X25519) for the configured account (via config file or \fB\-u\fR and \fB\-p\fR) and publish the corresponding public key\. Go\-sendxmpp will save the key in \fB$XDG_DATA_HOME/go\-sendxmpp/oxprivkeys\fR or \fB$HOME/\.local/share/go\-sendxmpp/oxprivkeys\fR\. To protect the key a passphrase might be set using \fB\-\-ox\-passphrase\fR while generating the key\.
 .br
 If there is an existing private key for "OpenPGP for XMPP" created by another client (e\.g\. profanity) it might be imported using \fB\-\-ox\-import\-privkey\fR\.
+.TP
+\fB\-\-ox\-import\-privkey\fR=[\fIvalue\fR]:
+
 .P
-\fB\-\-ox\-import\-privkey\fR=[\fIvalue\fR]: Import an existing private OpenPGP key\.
+Import an existing private OpenPGP key\.
+.TP
+\fB\-\-ox\-passphrase\fR=[\fIvalue\fR]:
+
 .P
-\fB\-\-ox\-passphrase\fR=[\fIvalue\fR]: Passphrase for locking and unlocking the private OpenPGP key\.
+Passphrase for locking and unlocking the private OpenPGP key\.
+.TP
+\fB\-\-tls\-version\fR=[\fIvalue\fR]:
+
 .P
-\fB\-\-tls\-version\fR=[\fIvalue\fR]: Minimal TLS version\. 10 (TLSv1\.0), 11 (TLSv1\.1), 12 (TLSv1\.2), 13 (TLSv1\.3) (Default: 12)
+Minimal TLS version\. 10 (TLSv1\.0), 11 (TLSv1\.1), 12 (TLSv1\.2), 13 (TLSv1\.3) (Default: 12)
+.TP
+\fB\-p\fR, \fB\-\-password\fR=[\fIvalue\fR]:
+
 .P
-\fB\-p\fR, \fB\-\-password\fR=[\fIvalue\fR]: Password for XMPP account\.
+Password for XMPP account\.
+.TP
+\fB\-\-raw\fR:
+
 .P
-\fB\-\-raw\fR: Send raw XML\. To send raw XML to a contact as normal chat message no contact must be specified\. To send raw XML to a MUC you have to specify the MUC via \fB\-c\fR and go\-sendxmpp will join the MUC\.
+Send raw XML\. To send raw XML to a contact as normal chat message no contact must be specified\. To send raw XML to a MUC you have to specify the MUC via \fB\-c\fR and go\-sendxmpp will join the MUC\.
+.TP
+\fB\-r\fR, \fB\-\-resource\fR=[\fIvalue\fR]:
+
 .P
-\fB\-r\fR, \fB\-\-resource\fR=[\fIvalue\fR]: DEPRECATED: Set resource\. When sending to a chatroom this is used as 'alias'\.
+DEPRECATED: Set resource\. When sending to a chatroom this is used as 'alias'\.
+.TP
+\fB\-\-timeout=\fR[\fIvalue\fR]:
+
 .P
-\fB\-\-timeout=\fR[\fIvalue\fR]: Connection timeout in seconds\. (Default: 10)
+Connection timeout in seconds\. (Default: 10)
+.TP
+\fB\-t\fR, \fB\-\-tls\fR:
+
 .P
-\fB\-t\fR, \fB\-\-tls\fR: Use direct TLS\.
+Use direct TLS\.
+.TP
+\fB\-u\fR, \fB\-\-username\fR=[\fIvalue\fR]:
+
 .P
-\fB\-u\fR, \fB\-\-username\fR=[\fIvalue\fR]: Username for XMPP account (JID)\.
+Username for XMPP account (JID)\.
+.TP
+\fB\-\-version\fR:
+
 .P
-\fB\-\-version\fR: Show version information\.
+Show version information\.
 .SH "CHAT"
 Feel free to join \fIhttps://join\.jabber\.network/#go\-sendxmpp@chat\.mdosch\.de?join\fR\.
 .SH "AUTHOR"
