@@ -289,6 +289,7 @@ func main() {
 		}
 	}
 
+	// Remove invalid code points.
 	message = validUTF8(message)
 	// Exit if message is empty.
 	if message == "" && !*flagInteractive && !*flagListen && *flagHTTPUpload == "" {
