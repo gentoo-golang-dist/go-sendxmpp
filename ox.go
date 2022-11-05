@@ -20,10 +20,7 @@ import (
 
 func oxDeleteNodes(jid string, client *xmpp.Client,
 	iqc chan xmpp.IQ) error {
-	nodeListRequest := etree.NewDocument()
-	query := nodeListRequest.CreateElement("query")
-	query.CreateAttr("xmlns", nsDiscoItems)
-	nlr, err := nodeListRequest.WriteToString()
+	nlr, err := oxNodeListRequest()
 	if err != nil {
 		return err
 	}
@@ -31,33 +28,12 @@ func oxDeleteNodes(jid string, client *xmpp.Client,
 	if err != nil {
 		return err
 	}
-	nodeListReply := etree.NewDocument()
-	err = nodeListReply.ReadFromBytes(iqReply.Query)
+	nodes, err := oxNodeListReply(iqReply.Query)
 	if err != nil {
 		return err
 	}
-	query = nodeListReply.SelectElement("query")
-	if query == nil {
-		return errors.New("error parsing iq reply")
-	}
-	items := query.SelectElements("item")
-	if items == nil {
-		return errors.New("error parsing iq reply")
-	}
-	for _, item := range items {
-		node := item.SelectAttr("node")
-		if node == nil {
-			continue
-		}
-		if !strings.Contains(node.Value, nsOx) {
-			continue
-		}
-		deleteNodeRequest := etree.NewDocument()
-		pubsub := deleteNodeRequest.CreateElement("pubsub")
-		pubsub.CreateAttr("xmlns", nsPubsubOwner)
-		delete := pubsub.CreateElement("delete")
-		delete.CreateAttr("node", node.Value)
-		dnr, err := deleteNodeRequest.WriteToString()
+	for _, node := range nodes {
+		dnr, err := oxDeleteNodeRequest(node)
 		if err != nil {
 			continue
 		}
@@ -99,47 +75,18 @@ func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ,
 	}
 	// Remove invalid code points.
 	message := validUTF8(string(decryptMsg.Data))
-	doc := etree.NewDocument()
-	err = doc.ReadFromString(message)
+	signcrypt, err := oxParseSignCrypt(message)
 	if err != nil {
 		return "error", time.Now(), err
 	}
-	signcrypt := doc.SelectElement("signcrypt")
-	if signcrypt == nil {
-		return "error", time.Now(), errors.New("ox: no signcrypt element")
-	}
-	to := signcrypt.SelectElement("to")
-	if to == nil {
-		return "error", time.Now(), errors.New("ox: no to element")
-	}
-	jid := to.SelectAttr("jid")
-	if jid == nil {
-		return "error", time.Now(), errors.New("ox: no jid attribute")
-	}
-	if strings.Split(jid.Value, "/")[0] != user {
+	if strings.Split(signcrypt.body, "/")[0] != user {
 		return "error", time.Now(), errors.New("ox: encrypted for wrong user")
 	}
-	timestamp := signcrypt.SelectElement("time")
-	if timestamp == nil {
-		return "error", time.Now(), errors.New("ox: no time element")
-	}
-	stamp := timestamp.SelectAttr("stamp")
-	if stamp == nil {
-		return "error", time.Now(), errors.New("ox: no stamp attribute")
-	}
-	msgStamp, err := time.Parse("2006-01-02T15:04:05Z0700", stamp.Value)
+	msgStamp, err := time.Parse("2006-01-02T15:04:05Z0700", signcrypt.stamp)
 	if err != nil {
 		return "error", time.Now(), err
 	}
-	payload := signcrypt.SelectElement("payload")
-	if payload == nil {
-		return "error", time.Now(), errors.New("ox: no payload element")
-	}
-	body := payload.SelectElement("body")
-	if body == nil {
-		return "", time.Now(), nil
-	}
-	return body.Text(), msgStamp, nil
+	return signcrypt.body, msgStamp, nil
 }
 
 func isOxMsg(m xmpp.Chat) bool {

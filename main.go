@@ -29,6 +29,12 @@ type configuration struct {
 	alias    string
 }
 
+type oxSigncrypt struct {
+	jid   string
+	stamp string
+	body  string
+}
+
 func readMessage(messageFilePath string) (string, error) {
 	var (
 		output string
