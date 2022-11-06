@@ -273,24 +273,25 @@ func main() {
 	}
 
 	// Skip reading message if '-i' or '--interactive' is set to work with e.g. 'tail -f'.
-	// Also for listening mode.
-	if !*flagInteractive && !*flagListen && *flagHTTPUpload == "" {
-		if message == "" {
+	// Also for listening mode and Ox key handling.
+	if !*flagInteractive && !*flagListen && *flagHTTPUpload == "" &&
+		!*flagOxDeleteNodes && *flagOxImportPrivKey == "" &&
+		!*flagOxGenPrivKeyX25519 && !*flagOxGenPrivKeyRSA &&
+		message == "" {
 
-			scanner := bufio.NewScanner(os.Stdin)
-			for scanner.Scan() {
+		scanner := bufio.NewScanner(os.Stdin)
+		for scanner.Scan() {
 
-				if message == "" {
-					message = scanner.Text()
-				} else {
-					message = message + "\n" + scanner.Text()
-				}
+			if message == "" {
+				message = scanner.Text()
+			} else {
+				message = message + "\n" + scanner.Text()
 			}
+		}
 
-			if err := scanner.Err(); err != nil {
-				if err != io.EOF {
-					log.Fatal(err)
-				}
+		if err := scanner.Err(); err != nil {
+			if err != io.EOF {
+				log.Fatal(err)
 			}
 		}
 	}
@@ -298,7 +299,9 @@ func main() {
 	// Remove invalid code points.
 	message = validUTF8(message)
 	// Exit if message is empty.
-	if message == "" && !*flagInteractive && !*flagListen && *flagHTTPUpload == "" {
+	if message == "" && !*flagInteractive && !*flagListen && !*flagOxGenPrivKeyRSA &&
+		!*flagOxGenPrivKeyX25519 && *flagOxImportPrivKey == "" &&
+		!*flagOxDeleteNodes && *flagHTTPUpload == "" {
 		os.Exit(0)
 	}
 

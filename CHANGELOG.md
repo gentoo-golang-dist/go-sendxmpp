@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Fix Ox key generation.
 
 ## [v0.5.5] 2022-10-16
 ### Changed
