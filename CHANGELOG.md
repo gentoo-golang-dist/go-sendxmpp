@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## [v0.5.6] 2022-11-11
 ### Added
 - Add short option `-h` for http-upload.
