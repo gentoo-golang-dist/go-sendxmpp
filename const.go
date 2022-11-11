@@ -5,7 +5,7 @@
 package main
 
 const (
-	version          = "0.5.6-dev"
+	version          = "0.5.6"
 	nsDiscoInfo      = "http://jabber.org/protocol/disco#info"
 	nsDiscoItems     = "http://jabber.org/protocol/disco#items"
 	nsEme            = "urn:xmpp:eme:0"
