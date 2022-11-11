@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Add short option `-h` for http-upload.
 ### Changed
 - Fix Ox key generation.
 
