@@ -90,7 +90,7 @@ Usage: go-sendxmpp [-cdilnt] [-a value] [-f value] [--help] [--http-upload value
  -f, --file=value   Set configuration file. (Default:
                     ~/.config/go-sendxmpp/sendxmpprc)
      --help         Show help.
-     --http-upload=value
+ -h, --http-upload=value
                     Send a file via http-upload.
  -i, --interactive  Interactive mode (for use with e.g. 'tail -f').
  -j, --jserver=value

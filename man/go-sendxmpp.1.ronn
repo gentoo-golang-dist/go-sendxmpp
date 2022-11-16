@@ -36,7 +36,7 @@ Set configuration file. (Default: ~/.config/go-sendxmpp/config)
 
 Show help.
 
-* `--http-upload=`[<value>]:
+* `-h`, `--http-upload=`[<value>]:
 
 Send a file via http-upload.
 
