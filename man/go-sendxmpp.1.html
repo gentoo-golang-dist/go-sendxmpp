@@ -93,108 +93,47 @@ file location is specified with <code>-f</code> or <code>--file</code>.</p>
 
 <dl>
 <dt>
-<code>-a</code>, <code>--alias</code>=[<var>value</var>]:</dt>
-<dd></dd>
-</dl>
-
-<p>Set alias/nickname for chatrooms.</p>
-
-<dl>
+<code>-a</code>, <code>--alias</code>=[<var>value</var>]</dt>
+<dd>Set alias/nickname for chatrooms.</dd>
 <dt>
-<code>-c</code>, <code>--chatroom</code>=[<var>value</var>]:</dt>
-<dd></dd>
-</dl>
-
-<p>Send message to a chatroom.</p>
-
-<dl>
+<code>-c</code>, <code>--chatroom</code>=[<var>value</var>]</dt>
+<dd>Send message to a chatroom.</dd>
 <dt>
-<code>-d</code>, <code>--debug</code>:</dt>
-<dd></dd>
-</dl>
-
-<p>Show debugging info.</p>
-
-<dl>
+<code>-d</code>, <code>--debug</code>
+</dt>
+<dd>Show debugging info.</dd>
 <dt>
-<code>-f</code>, <code>--file</code>=[<var>value</var>]:</dt>
-<dd></dd>
-</dl>
-
-<p>Set configuration file. (Default: ~/.config/go-sendxmpp/config)</p>
-
-<dl>
+<code>-f</code>, <code>--file</code>=[<var>value</var>]</dt>
+<dd>Set configuration file. (Default: ~/.config/go-sendxmpp/config)</dd>
+<dt><code>--help</code></dt>
+<dd>Show help.</dd>
 <dt>
-<code>--help</code>:</dt>
-<dd></dd>
-</dl>
-
-<p>Show help.</p>
-
-<dl>
+<code>-h</code>, <code>--http-upload=</code>[<var>value</var>]</dt>
+<dd>Send a file via http-upload.</dd>
 <dt>
-<code>-h</code>, <code>--http-upload=</code>[<var>value</var>]:</dt>
-<dd></dd>
-</dl>
-
-<p>Send a file via http-upload.</p>
-
-<dl>
+<code>-i</code>, <code>--interactive</code>
+</dt>
+<dd>Interactive mode (for use with e.g. <code>tail -f</code>).</dd>
 <dt>
-<code>-i</code>, <code>--interactive</code>:</dt>
-<dd></dd>
-</dl>
-
-<p>Interactive mode (for use with e.g. <code>tail -f</code>).</p>
-
-<dl>
+<code>-j</code>, <code>--jserver</code>=[<var>value</var>]</dt>
+<dd>XMPP server address.</dd>
 <dt>
-<code>-j</code>, <code>--jserver</code>=[<var>value</var>]:</dt>
-<dd></dd>
-</dl>
-
-<p>XMPP server address.</p>
-
-<dl>
+<code>-l</code>, <code>--listen</code>
+</dt>
+<dd>Listen for messages and print them to stdout. If JIDs are specified only messages from those contacts
+are shown. If no JIDs are specified all received messages will be shown.</dd>
 <dt>
-<code>-l</code>, <code>--listen</code>:</dt>
-<dd></dd>
-</dl>
-
-<p>Listen for messages and print them to stdout. If JIDs are specified only messages from those contacts
-are shown. If no JIDs are specified all received messages will be shown.</p>
-
-<dl>
+<code>-m</code>, <code>--message</code>=[<var>value</var>]</dt>
+<dd>Set file including the message.</dd>
 <dt>
-<code>-m</code>, <code>--message</code>=[<var>value</var>]:</dt>
-<dd></dd>
-</dl>
-
-<p>Set file including the message.</p>
-
-<dl>
+<code>--muc-password</code>=[<var>value</var>]</dt>
+<dd>Password for password protected MUCs.</dd>
 <dt>
-<code>--muc-password</code>=[<var>value</var>]:</dt>
-<dd></dd>
-</dl>
-
-<p>Password for password protected MUCs.</p>
-
-<dl>
-<dt>
-<code>-n</code>, <code>--no-tls-verify</code>:</dt>
-<dd></dd>
-</dl>
-
-<p>Skip verification of TLS certificates (not recommended).</p>
-
-<dl>
-<dt>
-<code>--ox</code>:</dt>
-<dd></dd>
-</dl>
-
-<p>Use "OpenPGP for XMPP" encryption (experimental).  <br>
+<code>-n</code>, <code>--no-tls-verify</code>
+</dt>
+<dd>Skip verification of TLS certificates (not recommended).</dd>
+<dt><code>--ox</code></dt>
+<dd>Use "OpenPGP for XMPP" encryption (experimental).  <br>
 Ox in go-sendxmpp only supports sending encrypted 1-1 messages. Sending to groupchats and
 sending encrypted files is not supported.
 There is no check whether the recipients key is trusted as there is no local keyring used.
@@ -202,124 +141,56 @@ Go-sendxmpp just uses the most recent key that is provided via pubsub and checks
 expired. As a user facing client a notification would be shown that a new key is available and
 ask the user whether to use the new key or stick to the old one. As go-sendxmpp is usually
 used in scripts it just accepts the new key to prevent the user from missing a new notification
-due to changed keys.</p>
-
-<dl>
-<dt>
-<code>--ox-delete-nodes</code>:</dt>
-<dd></dd>
-</dl>
-
-<p>Delete existing OpenPGP nodes on the server.</p>
-
-<dl>
-<dt>
-<code>--ox-genprivkey-rsa</code>:</dt>
-<dd></dd>
-</dl>
-
-<p>Generate a private OpenPGP key (RSA 4096 bit) for the configured account (via config file or <code>-u</code> and <code>-p</code>)
+due to changed keys.</dd>
+<dt><code>--ox-delete-nodes</code></dt>
+<dd>Delete existing OpenPGP nodes on the server.</dd>
+<dt><code>--ox-genprivkey-rsa</code></dt>
+<dd>Generate a private OpenPGP key (RSA 4096 bit) for the configured account (via config file or <code>-u</code> and <code>-p</code>)
 and publish the corresponding public key.
 Go-sendxmpp will save the key in <code>$XDG_DATA_HOME/go-sendxmpp/oxprivkeys</code> or
 <code>$HOME/.local/share/go-sendxmpp/oxprivkeys</code>. To protect the key a passphrase might be set
 using <code>--ox-passphrase</code> while generating the key.   <br>
 If there is an existing private key for "OpenPGP for XMPP" created by another client (e.g. profanity)
-it might be imported using <code>--ox-import-privkey</code>.</p>
-
-<dl>
-<dt>
-<code>--ox-genprivkey-x25519</code>:</dt>
-<dd></dd>
-</dl>
-
-<p>Generate a private OpenPGP key (X25519) for the configured account (via config file or <code>-u</code> and <code>-p</code>)
+it might be imported using <code>--ox-import-privkey</code>.</dd>
+<dt><code>--ox-genprivkey-x25519</code></dt>
+<dd>Generate a private OpenPGP key (X25519) for the configured account (via config file or <code>-u</code> and <code>-p</code>)
 and publish the corresponding public key.
 Go-sendxmpp will save the key in <code>$XDG_DATA_HOME/go-sendxmpp/oxprivkeys</code> or 
 <code>$HOME/.local/share/go-sendxmpp/oxprivkeys</code>. To protect the key a passphrase might be set
 using <code>--ox-passphrase</code> while generating the key.   <br>
 If there is an existing private key for "OpenPGP for XMPP" created by another client (e.g. profanity)
-it might be imported using <code>--ox-import-privkey</code>.</p>
-
-<dl>
+it might be imported using <code>--ox-import-privkey</code>.</dd>
 <dt>
-<code>--ox-import-privkey</code>=[<var>value</var>]:</dt>
-<dd></dd>
-</dl>
-
-<p>Import an existing private OpenPGP key.</p>
-
-<dl>
+<code>--ox-import-privkey</code>=[<var>value</var>]</dt>
+<dd>Import an existing private OpenPGP key.</dd>
 <dt>
-<code>--ox-passphrase</code>=[<var>value</var>]:</dt>
-<dd></dd>
-</dl>
-
-<p>Passphrase for locking and unlocking the private OpenPGP key.</p>
-
-<dl>
+<code>--ox-passphrase</code>=[<var>value</var>]</dt>
+<dd>Passphrase for locking and unlocking the private OpenPGP key.</dd>
 <dt>
-<code>--tls-version</code>=[<var>value</var>]:</dt>
-<dd></dd>
-</dl>
-
-<p>Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2), 13 (TLSv1.3) (Default: 12)</p>
-
-<dl>
+<code>--tls-version</code>=[<var>value</var>]</dt>
+<dd>Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2), 13 (TLSv1.3) (Default: 12)</dd>
 <dt>
-<code>-p</code>, <code>--password</code>=[<var>value</var>]:</dt>
-<dd></dd>
-</dl>
-
-<p>Password for XMPP account.</p>
-
-<dl>
+<code>-p</code>, <code>--password</code>=[<var>value</var>]</dt>
+<dd>Password for XMPP account.</dd>
+<dt><code>--raw</code></dt>
+<dd>Send raw XML. To send raw XML to a contact as normal chat message no contact must be specified.
+To send raw XML to a MUC you have to specify the MUC via <code>-c</code> and go-sendxmpp will join the MUC.</dd>
 <dt>
-<code>--raw</code>:</dt>
-<dd></dd>
-</dl>
-
-<p>Send raw XML. To send raw XML to a contact as normal chat message no contact must be specified.
-To send raw XML to a MUC you have to specify the MUC via <code>-c</code> and go-sendxmpp will join the MUC.</p>
-
-<dl>
+<code>-r</code>, <code>--resource</code>=[<var>value</var>]</dt>
+<dd>DEPRECATED: Set resource. When sending to a chatroom this is used as 'alias'.</dd>
 <dt>
-<code>-r</code>, <code>--resource</code>=[<var>value</var>]:</dt>
-<dd></dd>
-</dl>
-
-<p>DEPRECATED: Set resource. When sending to a chatroom this is used as 'alias'.</p>
-
-<dl>
+<code>--timeout=</code>[<var>value</var>]</dt>
+<dd>Connection timeout in seconds. (Default: 10)</dd>
 <dt>
-<code>--timeout=</code>[<var>value</var>]:</dt>
-<dd></dd>
-</dl>
-
-<p>Connection timeout in seconds. (Default: 10)</p>
-
-<dl>
+<code>-t</code>, <code>--tls</code>
+</dt>
+<dd>Use direct TLS.</dd>
 <dt>
-<code>-t</code>, <code>--tls</code>:</dt>
-<dd></dd>
+<code>-u</code>, <code>--username</code>=[<var>value</var>]</dt>
+<dd>Username for XMPP account (JID).</dd>
+<dt><code>--version</code></dt>
+<dd>Show version information.</dd>
 </dl>
-
-<p>Use direct TLS.</p>
-
-<dl>
-<dt>
-<code>-u</code>, <code>--username</code>=[<var>value</var>]:</dt>
-<dd></dd>
-</dl>
-
-<p>Username for XMPP account (JID).</p>
-
-<dl>
-<dt>
-<code>--version</code>:</dt>
-<dd></dd>
-</dl>
-
-<p>Show version information.</p>
 
 <h2 id="CHAT">CHAT</h2>
 
