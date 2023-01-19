@@ -16,7 +16,7 @@ import (
 	"strconv"
 
 	"github.com/beevik/etree"            // BSD-2-clause
-	"github.com/gabriel-vasile/mimetype" // MIT License)
+	"github.com/gabriel-vasile/mimetype" // MIT License
 	"github.com/mattn/go-xmpp"           // BSD-3-Clause
 )
 
