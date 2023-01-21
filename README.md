@@ -11,7 +11,7 @@ You might join the [chat](https://join.jabber.network/#go-sendxmpp@chat.mdosch.d
 want to contribute or just want to talk about the project. You might also talk about any of the other 
 sendxmpp incarnations. :)
 
-[![Go-sendxmpp MUC badge](https://chat.mdosch.de:5281/muc_badge/go-sendxmpp@chat.mdosch.de)](https://join.jabber.network/#go-sendxmpp@chat.mdosch.de?join)
+[![Go-sendxmpp MUC badge](https://chat.mdosch.de/muc_badge/go-sendxmpp@chat.mdosch.de)](https://join.jabber.network/#go-sendxmpp@chat.mdosch.de?join)
 
 ## requirements
 
