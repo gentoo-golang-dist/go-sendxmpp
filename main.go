@@ -128,7 +128,7 @@ func main() {
 	switch {
 	case *flagHelp:
 		// If requested, show help and quit.
-		getopt.Usage()
+		getopt.PrintUsage(os.Stdout)
 		os.Exit(0)
 	case *flagVersion:
 		// If requested, show version and quit.

@@ -4,6 +4,9 @@
 ### Added
 - Add support for sending Out of Band Data (OOB).
 
+### Changed
+- Print `--help` output to stdout instead of stderr.
+
 ## [v0.5.6] 2022-11-11
 ### Added
 - Add short option `-h` for http-upload.
