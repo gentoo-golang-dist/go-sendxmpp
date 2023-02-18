@@ -53,6 +53,9 @@ Password for password protected MUCs.
 * `-n`, `--no-tls-verify`:
 Skip verification of TLS certificates (not recommended).
 
+* `--oob-file`=[<value>]:
+URL to send a file as out of band data.
+
 * `--ox`:
 Use "OpenPGP for XMPP" encryption (experimental).    
 Ox in go-sendxmpp only supports sending encrypted 1-1 messages. Sending to groupchats and

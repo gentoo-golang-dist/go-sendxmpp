@@ -9,6 +9,7 @@ import (
 	"crypto/rand"
 	"fmt"
 	"log"
+	"net/url"
 	"os"
 	"regexp"
 	"strings"
@@ -21,6 +22,12 @@ func validUTF8(s string) string {
 	s = reg.ReplaceAllString(s, "")
 
 	return s
+}
+
+func validURI(s string) (string, error) {
+	// Check if URI is valid
+	_, err := url.ParseRequestURI(s)
+	return s, err
 }
 
 func readFile(path string) (*bytes.Buffer, error) {
