@@ -24,10 +24,10 @@ func validUTF8(s string) string {
 	return s
 }
 
-func validURI(s string) (string, error) {
+func validURI(s string) (*url.URL, error) {
 	// Check if URI is valid
-	_, err := url.ParseRequestURI(s)
-	return s, err
+	uri, err := url.ParseRequestURI(s)
+	return uri, err
 }
 
 func readFile(path string) (*bytes.Buffer, error) {
