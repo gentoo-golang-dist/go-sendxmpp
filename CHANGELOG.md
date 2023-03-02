@@ -6,6 +6,7 @@
 
 ### Changed
 - Print `--help` output to stdout instead of stderr.
+- Print sent stanzas when `--debug` is used (via go-xmpp commit 9129a110df1b).
 
 ## [v0.5.6] 2022-11-11
 ### Added
