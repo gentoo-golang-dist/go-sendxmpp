@@ -119,6 +119,19 @@ Username for XMPP account (JID).
 * `--version`:
 Show version information.
 
+## SHELL COMPLETIONS
+
+### ZSH
+
+There are no shell completions yet (contributions welcome) but for zsh it is possible to autom
+atically create completions from `--help` which might work good enough.
+
+Just place the following in your `~/.zshrc` or `~/.zshrc.local`:
+
+```
+compdef _gnu_generic go-sendxmpp
+```
+
 ## CHAT
 
 Feel free to join [https://join.jabber.network/#go-sendxmpp@chat.mdosch.de?join](https://join.jabber.network/#go-sendxmpp@chat.mdosch.de?join).

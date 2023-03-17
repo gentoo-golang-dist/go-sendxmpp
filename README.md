@@ -160,3 +160,15 @@ Send file changes to two groupchats (`-c`) using a configuration file.
 ```bash
 tail -f example.log | ./go-sendxmpp -cif ./sendxmpp chat1@conference.example.com chat2@conference.example.com
 ```
+
+### shell completion
+
+#### zsh
+
+There are no shell completions yet (contributions welcome) but for zsh it is possible to automatically create completions from `--help` which might work *good enough*.
+
+Just place the following in your `~/.zshrc` or `~/.zshrc.local`:
+
+``` bash
+compdef _gnu_generic go-sendxmpp
+```
