@@ -495,7 +495,7 @@ func oxRecvPublicKeys(client *xmpp.Client, iqc chan xmpp.IQ, recipient string,
 		return nil, err
 	}
 	if oxPublicKey.Type != "result" {
-		return nil, errors.New("Error while requesting public key for " +
+		return nil, errors.New("error while requesting public key for " +
 			recipient)
 	}
 	oxPublicKeyXML := etree.NewDocument()
@@ -569,7 +569,7 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ,
 		log.Fatal(err)
 	}
 	if oxPublicKeyList.Type != "result" {
-		return nil, errors.New("Error while requesting public openpgp keys for " +
+		return nil, errors.New("error while requesting public openpgp keys for " +
 			recipient)
 	}
 	oxPubKeyListXML := etree.NewDocument()
