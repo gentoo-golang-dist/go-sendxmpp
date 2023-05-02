@@ -153,6 +153,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 	}
 
 	request := etree.NewDocument()
+	request.WriteSettings.AttrSingleQuote = true
 	requestReq := request.CreateElement("request")
 	requestReq.CreateAttr("xmlns", nsHTTPUpload)
 	requestReq.CreateAttr("filename", fileNameEscaped)
