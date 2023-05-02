@@ -8,6 +8,7 @@
 - Print `--help` output to stdout instead of stderr.
 - Print sent stanzas when `--debug` is used (via go-xmpp commit 9129a110df1b).
 - Allow JIDs without localpart.
+- Use single quotes for attributes in stanzas created by github.com/beevik/etree.
 
 ## [v0.5.6] 2022-11-11
 ### Added

@@ -54,6 +54,7 @@ func oxDeleteNodes(jid string, client *xmpp.Client,
 			continue
 		}
 		deleteNodeRequest := etree.NewDocument()
+		deleteNodeRequest.WriteSettings.AttrSingleQuote = true
 		pubsub := deleteNodeRequest.CreateElement("pubsub")
 		pubsub.CreateAttr("xmlns", nsPubsubOwner)
 		delete := pubsub.CreateElement("delete")
@@ -736,6 +737,7 @@ func oxEncrypt(client *xmpp.Client, iqc chan xmpp.IQ, oxPrivKey *crypto.Key,
 		return "error", err
 	}
 	om := etree.NewDocument()
+	om.WriteSettings.AttrSingleQuote = true
 	omMessage := om.CreateElement("message")
 	omMessage.CreateAttr("to", recipient)
 	omMessage.CreateAttr("id", getID())
