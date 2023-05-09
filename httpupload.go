@@ -74,6 +74,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 	for _, r := range iqDiscoItemsXMLItems {
 		jid := r.SelectAttr("jid")
 		iqDiscoInfoReqXML := etree.NewDocument()
+		iqDiscoInfoReqXML.WriteSettings.AttrSingleQuote = true
 		iqDiscoInfoReqXMLQuery := iqDiscoInfoReqXML.CreateElement("query")
 		iqDiscoInfoReqXMLQuery.CreateAttr("xmlns", nsDiscoInfo)
 		iqdi, err := iqDiscoInfoReqXML.WriteToString()
@@ -153,6 +154,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 	}
 
 	request := etree.NewDocument()
+	request.WriteSettings.AttrSingleQuote = true
 	requestReq := request.CreateElement("request")
 	requestReq.CreateAttr("xmlns", nsHTTPUpload)
 	requestReq.CreateAttr("filename", fileNameEscaped)

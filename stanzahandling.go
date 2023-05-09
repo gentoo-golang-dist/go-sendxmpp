@@ -63,6 +63,7 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
 				switch xmlns.Value {
 				case nsDiscoInfo:
 					root := etree.NewDocument()
+					root.WriteSettings.AttrSingleQuote = true
 					reply := root.CreateElement("iq")
 					reply.CreateAttr("type", "result")
 					reply.CreateAttr("from", client.JID())
@@ -85,6 +86,7 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
 					}
 				default:
 					root := etree.NewDocument()
+					root.WriteSettings.AttrSingleQuote = true
 					reply := root.CreateElement("iq")
 					reply.CreateAttr("type", "error")
 					reply.CreateAttr("from", client.JID())
@@ -104,6 +106,7 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
 				}
 			case "set":
 				root := etree.NewDocument()
+				root.WriteSettings.AttrSingleQuote = true
 				reply := root.CreateElement("iq")
 				reply.CreateAttr("type", "error")
 				reply.CreateAttr("from", client.JID())
