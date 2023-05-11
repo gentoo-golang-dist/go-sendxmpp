@@ -147,7 +147,7 @@ Report bugs at [https://salsa.debian.org/mdosch/go-sendxmpp/issues](https://sals
 
 ## COPYRIGHT
 
-Copyright (c) 2018 - 2021 Martin Dosch
+Copyright (c) Martin Dosch
 License: BSD 2-clause License
 
 ## SEE ALSO
