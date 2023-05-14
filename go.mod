@@ -4,7 +4,7 @@ go 1.17
 
 require (
 	github.com/ProtonMail/gopenpgp/v2 v2.7.1
-	github.com/beevik/etree v1.1.4
+	github.com/beevik/etree v1.2.0
 	github.com/gabriel-vasile/mimetype v1.4.2
 	github.com/mattn/go-xmpp v0.0.0-20230302152058-9129a110df1b
 	github.com/pborman/getopt/v2 v2.1.0
