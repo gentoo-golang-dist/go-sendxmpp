@@ -3,7 +3,7 @@
 ## Unreleased
 ### Added
 - Add support for sending Out of Band Data (OOB).
-
+- Add SCRAM-SHA-1, SCRAM-SHA-256 and SCRAM-SHA512 support (via go-xmpp commit bef3e54).
 ### Changed
 - Print `--help` output to stdout instead of stderr.
 - Print sent stanzas when `--debug` is used (via go-xmpp commit 9129a110df1b).
