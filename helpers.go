@@ -6,9 +6,9 @@ package main
 
 import (
 	"bytes"
-	"crypto/rand"
 	"fmt"
 	"log"
+	"math/rand"
 	"net/url"
 	"os"
 	"regexp"
@@ -45,13 +45,13 @@ func readFile(path string) (*bytes.Buffer, error) {
 }
 
 func getRpad(messageLength int) string {
+	rpadRunes := []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
 	length := 100 - messageLength%100
-	rpad := make([]byte, length)
-	_, err := rand.Read(rpad)
-	if err != nil {
-		log.Fatal(err)
+	rpad := make([]rune, length)
+	for i := range rpad {
+		rpad[i] = rpadRunes[rand.Intn(len(rpadRunes))]
 	}
-	return fmt.Sprintf("%x", rpad)
+	return string(rpad)
 }
 
 func getID() string {
