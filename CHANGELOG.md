@@ -10,6 +10,7 @@
 - Allow JIDs without localpart.
 - Use single quotes for attributes in stanzas created by github.com/beevik/etree (vial etree v1.1.4).
 - Fix SRV lookup when the domain has a CNAME (via xmppsrv v0.2.5).
+- Fall back to directTLS on port 5223 (instead of StartTLS on port 5222) if no SRV records are provided and `-t` is set.
 
 ## [v0.5.6] 2022-11-11
 ### Added
