@@ -35,11 +35,14 @@ func readFile(path string) (*bytes.Buffer, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer file.Close()
 	buffer := new(bytes.Buffer)
 	_, err = buffer.ReadFrom(file)
 	if err != nil {
 		return nil, err
+	}
+	err = file.Close()
+	if err != nil {
+		fmt.Println(" error while closing file:", err)
 	}
 	return buffer, nil
 }
