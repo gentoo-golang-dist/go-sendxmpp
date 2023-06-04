@@ -63,7 +63,10 @@ func readMessage(messageFilePath string) (string, error) {
 		}
 	}
 
-	file.Close()
+	err = file.Close()
+	if err != nil {
+		fmt.Println("error while closing file:", err)
+	}
 
 	return output, err
 }

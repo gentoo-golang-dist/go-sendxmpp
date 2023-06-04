@@ -7,6 +7,7 @@ package main
 import (
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"log"
 	"os"
 	"runtime"
@@ -428,7 +429,6 @@ func oxStoreKey(location string, key string) error {
 	if err != nil {
 		return err
 	}
-	defer file.Close()
 	if runtime.GOOS != "windows" {
 		_ = file.Chmod(os.FileMode(0600))
 	} else {
@@ -437,6 +437,10 @@ func oxStoreKey(location string, key string) error {
 	_, err = file.Write([]byte(key))
 	if err != nil {
 		return err
+	}
+	err = file.Close()
+	if err != nil {
+		fmt.Println("error while closing file:", err)
 	}
 	return nil
 }
