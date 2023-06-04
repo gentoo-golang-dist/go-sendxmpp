@@ -341,7 +341,7 @@ func oxGetPrivKeyLoc(jid string) (string, error) {
 		}
 		dataDir = homeDir + "/.local/share"
 	}
-	dataDir = dataDir + "/go-sendxmpp/oxprivkeys/"
+	dataDir += "/go-sendxmpp/oxprivkeys/"
 	if _, err = os.Stat(dataDir); os.IsNotExist(err) {
 		err = os.MkdirAll(dataDir, 0700)
 		if err != nil {
@@ -374,7 +374,7 @@ func oxGetPubKeyLoc(fingerprint string) (string, error) {
 		}
 		dataDir = homeDir + "/.local/share"
 	}
-	dataDir = dataDir + "/go-sendxmpp/oxpubkeys/"
+	dataDir += "/go-sendxmpp/oxpubkeys/"
 	if _, err = os.Stat(dataDir); os.IsNotExist(err) {
 		err = os.MkdirAll(dataDir, 0700)
 		if err != nil {
