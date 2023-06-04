@@ -23,4 +23,5 @@ const (
 	strChat          = "chat"
 	strError         = "error"
 	strGroupchat     = "groupchat"
+	strResult        = "result"
 )

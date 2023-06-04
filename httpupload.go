@@ -85,7 +85,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 		if err != nil {
 			log.Fatal(err)
 		}
-		if iqDiscoInfo.Type != "result" {
+		if iqDiscoInfo.Type != strResult {
 			continue
 		}
 		iqDiscoInfoXML := etree.NewDocument()
@@ -170,7 +170,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 	if err != nil {
 		log.Fatal(err)
 	}
-	if uploadSlot.Type != "result" {
+	if uploadSlot.Type != strResult {
 		log.Fatal("error while requesting upload slot.")
 	}
 	iqHTTPUploadSlotXML := etree.NewDocument()
