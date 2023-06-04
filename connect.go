@@ -42,7 +42,6 @@ func connect(options xmpp.Options, directTLS bool) (*xmpp.Client, error) {
 					if err == nil {
 						return client, err
 					}
-
 				}
 			}
 		}
