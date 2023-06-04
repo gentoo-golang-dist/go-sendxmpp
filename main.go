@@ -406,7 +406,7 @@ func main() {
 	var msgType string
 	msgType = "chat"
 	if *flagChatroom {
-		msgType = "groupchat"
+		msgType = strGroupchat
 		// Join the MUCs.
 		for _, recipient := range recipients {
 			if *flagMUCPassword != "" {
@@ -489,7 +489,7 @@ func main() {
 				switch v.Type {
 				case "chat":
 					bareFrom = strings.Split(v.Remote, "/")[0]
-				case "groupchat":
+				case strGroupchat:
 					bareFrom = v.Remote
 				default:
 					bareFrom = strings.Split(v.Remote, "/")[0]
@@ -521,7 +521,7 @@ func main() {
 				switch v.Type {
 				case "chat":
 					bareFrom = strings.Split(v.Remote, "/")[0]
-				case "groupchat":
+				case strGroupchat:
 					bareFrom = v.Remote
 				default:
 					bareFrom = strings.Split(v.Remote, "/")[0]
