@@ -14,7 +14,7 @@ import (
 )
 
 // MarshalJID checks that JIDs include localpart and serverpart
-// and return it marshalled. Shamelessly stolen from
+// and return it marshaled. Shamelessly stolen from
 // mellium.im/xmpp/jid
 func MarshalJID(input string) (string, error) {
 
