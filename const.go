@@ -20,5 +20,6 @@ const (
 	nsXMPPStanzas    = "urn:ietf:params:xml:ns:xmpp-stanzas"
 	oxAltBody        = "This message is encrypted (XEP-0373: OpenPGP for XMPP)."
 	pubsubPubOptions = "http://jabber.org/protocol/pubsub#publish-options"
-	strGroupchat	 = "groupchat"
+	strChat          = "chat"
+	strGroupchat     = "groupchat"
 )
