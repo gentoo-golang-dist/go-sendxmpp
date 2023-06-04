@@ -49,7 +49,6 @@ func readMessage(messageFilePath string) (string, error) {
 	scanner := bufio.NewScanner(file)
 	scanner.Split(bufio.ScanLines)
 	for scanner.Scan() {
-
 		if output == "" {
 			output = scanner.Text()
 		} else {

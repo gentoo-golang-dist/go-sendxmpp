@@ -110,7 +110,6 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 			iqDiscoInfoXMLCategory.Value == "store" {
 			uploadComponent = jid.Value
 		}
-
 	}
 	if uploadComponent == "" {
 		log.Fatal("No http upload component found.")
