@@ -88,11 +88,11 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
 					root := etree.NewDocument()
 					root.WriteSettings.AttrSingleQuote = true
 					reply := root.CreateElement("iq")
-					reply.CreateAttr("type", "error")
+					reply.CreateAttr("type", strError)
 					reply.CreateAttr("from", client.JID())
 					reply.CreateAttr("to", v.From)
 					reply.CreateAttr("id", v.ID)
-					errorReply := reply.CreateElement("error")
+					errorReply := reply.CreateElement(strError)
 					errorReply.CreateAttr("type", "cancel")
 					su := errorReply.CreateElement("service-unavailable")
 					su.CreateAttr("xmlns", nsXMPPStanzas)
@@ -108,11 +108,11 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
 				root := etree.NewDocument()
 				root.WriteSettings.AttrSingleQuote = true
 				reply := root.CreateElement("iq")
-				reply.CreateAttr("type", "error")
+				reply.CreateAttr("type", strError)
 				reply.CreateAttr("from", client.JID())
 				reply.CreateAttr("to", v.From)
 				reply.CreateAttr("id", v.ID)
-				errorReply := reply.CreateElement("error")
+				errorReply := reply.CreateElement(strError)
 				errorReply.CreateAttr("type", "cancel")
 				su := errorReply.CreateElement("service-unavailable")
 				su.CreateAttr("xmlns", nsXMPPStanzas)
@@ -123,7 +123,7 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
 						log.Println(err)
 					}
 				}
-			case "reply", "error":
+			case "reply", strError:
 				iqc <- v
 			default:
 				iqc <- v
