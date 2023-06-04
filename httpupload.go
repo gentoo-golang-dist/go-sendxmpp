@@ -225,5 +225,9 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 	if iqHTTPUploadSlotXMLGetURL == nil {
 		log.Fatal("http-upload: no url attribute")
 	}
+	err = resp.Body.Close()
+	if err != nil {
+		fmt.Println("error while closing http request body:", err)
+	}
 	return iqHTTPUploadSlotXMLGetURL.Value
 }
