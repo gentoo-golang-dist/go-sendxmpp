@@ -14,7 +14,6 @@ import (
 )
 
 func connect(options xmpp.Options, directTLS bool) (*xmpp.Client, error) {
-
 	// Look up SRV records if server is not specified manually.
 	if options.Host == "" {
 		server := options.User[strings.Index(options.User, "@")+1:]

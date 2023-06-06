@@ -21,7 +21,8 @@ import (
 )
 
 func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
-	jserver string, filePath string) string {
+	jserver string, filePath string,
+) string {
 	var uploadComponent string
 	var maxFileSize int64
 

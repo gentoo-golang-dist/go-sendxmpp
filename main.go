@@ -432,7 +432,7 @@ func main() {
 		}
 	case *flagInteractive:
 		// Send in endless loop (for usage with e.g. "tail -f").
-		var reader = bufio.NewReader(os.Stdin)
+		reader := bufio.NewReader(os.Stdin)
 		for {
 			message, err = reader.ReadString('\n')
 			if err != nil {
@@ -462,8 +462,10 @@ func main() {
 						log.Fatal(err)
 					}
 				default:
-					_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
-						Type: msgType, Text: message})
+					_, err = client.Send(xmpp.Chat{
+						Remote: recipient.Jid,
+						Type:   msgType, Text: message,
+					})
 					if err != nil {
 						log.Fatal(err)
 					}
@@ -546,8 +548,10 @@ func main() {
 			}
 			switch {
 			case *flagHTTPUpload != "":
-				_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
-					Type: msgType, Ooburl: message, Text: message})
+				_, err = client.Send(xmpp.Chat{
+					Remote: recipient.Jid,
+					Type:   msgType, Ooburl: message, Text: message,
+				})
 				if err != nil {
 					fmt.Println("Couldn't send message to",
 						recipient.Jid)
@@ -577,8 +581,10 @@ func main() {
 					log.Fatal(err)
 				}
 			default:
-				_, err = client.Send(xmpp.Chat{Remote: recipient.Jid,
-					Type: msgType, Text: message})
+				_, err = client.Send(xmpp.Chat{
+					Remote: recipient.Jid,
+					Type:   msgType, Text: message,
+				})
 				if err != nil {
 					log.Fatal(err)
 				}

@@ -12,7 +12,8 @@ import (
 )
 
 func sendIQ(client *xmpp.Client, iqc chan xmpp.IQ, target string,
-	iQtype string, content string) (xmpp.IQ, error) {
+	iQtype string, content string,
+) (xmpp.IQ, error) {
 	var iq xmpp.IQ
 	id := getID()
 	c := make(chan xmpp.IQ)
@@ -27,7 +28,8 @@ func sendIQ(client *xmpp.Client, iqc chan xmpp.IQ, target string,
 }
 
 func getIQ(id string, c chan xmpp.IQ,
-	iqc chan xmpp.IQ) {
+	iqc chan xmpp.IQ,
+) {
 	for {
 		iq := <-iqc
 		if iq.ID == id {

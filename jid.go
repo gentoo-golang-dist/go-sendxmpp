@@ -17,7 +17,6 @@ import (
 // and return it marshaled. Shamelessly stolen from
 // mellium.im/xmpp/jid
 func MarshalJID(input string) (string, error) {
-
 	var (
 		err          error
 		localpart    string
