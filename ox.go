@@ -59,8 +59,8 @@ func oxDeleteNodes(jid string, client *xmpp.Client,
 		deleteNodeRequest.WriteSettings.AttrSingleQuote = true
 		pubsub := deleteNodeRequest.CreateElement("pubsub")
 		pubsub.CreateAttr("xmlns", nsPubsubOwner)
-		delete := pubsub.CreateElement("delete")
-		delete.CreateAttr("node", node.Value)
+		del := pubsub.CreateElement("delete")
+		del.CreateAttr("node", node.Value)
 		dnr, err := deleteNodeRequest.WriteToString()
 		if err != nil {
 			continue
