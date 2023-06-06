@@ -28,22 +28,22 @@ func validUTF8(s string) string {
 func validURI(s string) (*url.URL, error) {
 	// Check if URI is valid
 	uri, err := url.ParseRequestURI(s)
-	return uri, err
+	return uri, fmt.Errorf("validURI: %w", err)
 }
 
 func readFile(path string) (*bytes.Buffer, error) {
 	file, err := os.Open(path)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("readFile: %w", err)
 	}
 	buffer := new(bytes.Buffer)
 	_, err = buffer.ReadFrom(file)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("readFile: %w", err)
 	}
 	err = file.Close()
 	if err != nil {
-		fmt.Println(" error while closing file:", err)
+		fmt.Println("error while closing file:", err)
 	}
 	return buffer, nil
 }
