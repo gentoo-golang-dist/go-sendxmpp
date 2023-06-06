@@ -705,7 +705,7 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ,
 	return pubKeyRing, nil
 }
 
-func oxEncrypt(client *xmpp.Client, iqc chan xmpp.IQ, oxPrivKey *crypto.Key,
+func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key,
 	recipient string, keyRing *crypto.KeyRing, message string,
 ) (string, error) {
 	if message == "" {
