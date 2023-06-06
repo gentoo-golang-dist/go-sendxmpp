@@ -5,7 +5,26 @@
 package main
 
 const (
-	version          = "0.5.7-dev"
+	version = "0.5.7-dev"
+	// defaults
+	defaultBufferSize    = 100
+	defaultConfigRowSep  = 2
+	defaultDirRights     = 0o700
+	defaultFileRights    = 0o600
+	defaultFileRightsWin = 0o200
+	defaultIDBytes       = 12
+	defaultLenServerConf = 2
+	defaultRpadMultiple  = 100
+	defaultRSABits       = 4096
+	defaultShortIDBytes  = 4
+	defaultSleepTime     = 100
+	defaultTimeout       = 10
+	defaultTLSMinVersion = 12
+	defaultTLS10         = 10
+	defaultTLS11         = 11
+	defaultTLS12         = 12
+	defaultTLS13         = 13
+	// namespace
 	nsDiscoInfo      = "http://jabber.org/protocol/disco#info"
 	nsDiscoItems     = "http://jabber.org/protocol/disco#items"
 	nsEme            = "urn:xmpp:eme:0"
@@ -20,8 +39,9 @@ const (
 	nsXMPPStanzas    = "urn:ietf:params:xml:ns:xmpp-stanzas"
 	oxAltBody        = "This message is encrypted (XEP-0373: OpenPGP for XMPP)."
 	pubsubPubOptions = "http://jabber.org/protocol/pubsub#publish-options"
-	strChat          = "chat"
-	strError         = "error"
-	strGroupchat     = "groupchat"
-	strResult        = "result"
+	// strings
+	strChat      = "chat"
+	strError     = "error"
+	strGroupchat = "groupchat"
+	strResult    = "result"
 )

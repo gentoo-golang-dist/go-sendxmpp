@@ -96,7 +96,7 @@ func parseConfig(configPath string) (configuration, error) {
 			continue
 		}
 
-		row := strings.SplitN(scanner.Text(), " ", 2)
+		row := strings.SplitN(scanner.Text(), " ", defaultConfigRowSep)
 
 		switch row[0] {
 		case "username:":
@@ -126,7 +126,7 @@ func parseConfig(configPath string) (configuration, error) {
 		case "alias:":
 			output.alias = row[1]
 		default:
-			if len(row) >= 2 {
+			if len(row) >= defaultConfigRowSep {
 				if strings.Contains(scanner.Text(), ";") {
 					output.username = strings.Split(row[0], ";")[0]
 					output.jserver = strings.Split(row[0], ";")[1]
@@ -134,7 +134,7 @@ func parseConfig(configPath string) (configuration, error) {
 				} else {
 					output.username = strings.Split(row[0], ":")[0]
 					jserver := strings.Split(row[0], "@")
-					if len(jserver) < 2 {
+					if len(jserver) < defaultLenServerConf {
 						log.Fatal("Couldn't parse config: ", row[0])
 					}
 					output.jserver = jserver[0]

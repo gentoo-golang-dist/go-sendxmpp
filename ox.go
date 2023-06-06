@@ -347,7 +347,7 @@ func oxGetPrivKeyLoc(jid string) (string, error) {
 	}
 	dataDir += "/go-sendxmpp/oxprivkeys/"
 	if _, err = os.Stat(dataDir); os.IsNotExist(err) {
-		err = os.MkdirAll(dataDir, 0o700)
+		err = os.MkdirAll(dataDir, defaultDirRights)
 		if err != nil {
 			return strError, err
 		}
@@ -380,7 +380,7 @@ func oxGetPubKeyLoc(fingerprint string) (string, error) {
 	}
 	dataDir += "/go-sendxmpp/oxpubkeys/"
 	if _, err = os.Stat(dataDir); os.IsNotExist(err) {
-		err = os.MkdirAll(dataDir, 0o700)
+		err = os.MkdirAll(dataDir, defaultDirRights)
 		if err != nil {
 			return strError, err
 		}
@@ -433,9 +433,9 @@ func oxStoreKey(location string, key string) error {
 		return err
 	}
 	if runtime.GOOS != "windows" {
-		_ = file.Chmod(os.FileMode(0o600))
+		_ = file.Chmod(os.FileMode(defaultFileRights))
 	} else {
-		_ = file.Chmod(os.FileMode(0o200))
+		_ = file.Chmod(os.FileMode(defaultFileRightsWin))
 	}
 	_, err = file.Write([]byte(key))
 	if err != nil {
@@ -452,7 +452,7 @@ func oxGenPrivKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ,
 	passphrase string, keyType string,
 ) error {
 	xmppURI := "xmpp:" + jid
-	key, err := crypto.GenerateKey(xmppURI, "", keyType, 4096)
+	key, err := crypto.GenerateKey(xmppURI, "", keyType, defaultRSABits)
 	if err != nil {
 		return err
 	}

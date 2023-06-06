@@ -50,7 +50,7 @@ func readFile(path string) (*bytes.Buffer, error) {
 
 func getRpad(messageLength int) string {
 	rpadRunes := []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
-	length := 100 - messageLength%100
+	length := defaultRpadMultiple - messageLength%defaultRpadMultiple
 	max := big.NewInt(int64(len(rpadRunes)))
 	rpad := make([]rune, length)
 	for i := range rpad {
@@ -64,7 +64,7 @@ func getRpad(messageLength int) string {
 }
 
 func getID() string {
-	id := make([]byte, 12)
+	id := make([]byte, defaultIDBytes)
 	_, err := rand.Read(id)
 	if err != nil {
 		log.Fatal(err)
@@ -73,7 +73,7 @@ func getID() string {
 }
 
 func getShortID() string {
-	id := make([]byte, 4)
+	id := make([]byte, defaultShortIDBytes)
 	_, err := rand.Read(id)
 	if err != nil {
 		log.Fatal(err)
