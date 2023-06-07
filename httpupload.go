@@ -21,9 +21,7 @@ import (
 	"github.com/mattn/go-xmpp"           // BSD-3-Clause
 )
 
-func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
-	jserver string, filePath string,
-) string {
+func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePath string) string {
 	var uploadComponent string
 	var maxFileSize int64
 

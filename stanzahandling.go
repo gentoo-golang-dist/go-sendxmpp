@@ -13,9 +13,7 @@ import (
 	"github.com/mattn/go-xmpp" // BSD-3-Clause
 )
 
-func sendIQ(client *xmpp.Client, iqc chan xmpp.IQ, target string,
-	iQtype string, content string,
-) (xmpp.IQ, error) {
+func sendIQ(client *xmpp.Client, iqc chan xmpp.IQ, target string, iQtype string, content string) (xmpp.IQ, error) {
 	var iq xmpp.IQ
 	id := getID()
 	c := make(chan xmpp.IQ)
@@ -29,9 +27,7 @@ func sendIQ(client *xmpp.Client, iqc chan xmpp.IQ, target string,
 	return iq, nil
 }
 
-func getIQ(id string, c chan xmpp.IQ,
-	iqc chan xmpp.IQ,
-) {
+func getIQ(id string, c chan xmpp.IQ, iqc chan xmpp.IQ) {
 	for {
 		iq := <-iqc
 		if iq.ID == id {
