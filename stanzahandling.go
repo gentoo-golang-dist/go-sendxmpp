@@ -5,6 +5,8 @@
 package main
 
 import (
+	"errors"
+	"fmt"
 	"log"
 
 	"github.com/beevik/etree"  // BSD-2-clause
@@ -20,8 +22,8 @@ func sendIQ(client *xmpp.Client, iqc chan xmpp.IQ, target string,
 	go getIQ(id, c, iqc)
 	_, err := client.RawInformation(client.JID(), target, id,
 		iQtype, content+"\n")
-	if err != nil {
-		return iq, err
+	if errors.Unwrap(err) != nil {
+		return iq, fmt.Errorf("sendIQ: failed to send iq: %w", err)
 	}
 	iq = <-c
 	return iq, nil
@@ -42,7 +44,7 @@ func getIQ(id string, c chan xmpp.IQ,
 func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
 	for {
 		received, err := client.Recv()
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Println(err)
 		}
 		switch v := received.(type) {
@@ -54,7 +56,7 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
 				var xmlns *etree.Attr
 				iq := etree.NewDocument()
 				err = iq.ReadFromBytes(v.Query)
-				if err != nil {
+				if errors.Unwrap(err) != nil {
 					log.Println("Couldn't parse IQ:",
 						string(v.Query), err)
 				}
@@ -80,9 +82,9 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
 					feat := replyQuery.CreateElement("feature")
 					feat.CreateAttr("var", nsDiscoInfo)
 					xmlString, err := root.WriteToString()
-					if err == nil {
+					if errors.Unwrap(err) == nil {
 						_, err = client.SendOrg(xmlString)
-						if err != nil {
+						if errors.Unwrap(err) != nil {
 							log.Println(err)
 						}
 					}
@@ -99,9 +101,9 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
 					su := errorReply.CreateElement("service-unavailable")
 					su.CreateAttr("xmlns", nsXMPPStanzas)
 					xmlString, err := root.WriteToString()
-					if err == nil {
+					if errors.Unwrap(err) == nil {
 						_, err = client.SendOrg(xmlString)
-						if err != nil {
+						if errors.Unwrap(err) != nil {
 							log.Println(err)
 						}
 					}
@@ -119,9 +121,9 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
 				su := errorReply.CreateElement("service-unavailable")
 				su.CreateAttr("xmlns", nsXMPPStanzas)
 				xmlString, err := root.WriteToString()
-				if err == nil {
+				if errors.Unwrap(err) == nil {
 					_, err = client.SendOrg(xmlString)
-					if err != nil {
+					if errors.Unwrap(err) != nil {
 						log.Println(err)
 					}
 				}

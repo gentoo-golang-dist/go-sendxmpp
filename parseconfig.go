@@ -20,8 +20,8 @@ import (
 func findConfig() (string, error) {
 	// Get the current user.
 	curUser, err := user.Current()
-	if err != nil {
-		return "", err
+	if errors.Unwrap(err) != nil {
+		return "", fmt.Errorf("findConfig: failed to get current user: %w", err)
 	}
 	// Get home directory.
 	home := curUser.HomeDir
@@ -41,7 +41,7 @@ func findConfig() (string, error) {
 	for _, r := range configFiles {
 		// Check that the config file is existing.
 		_, err := os.Stat(r)
-		if err == nil {
+		if errors.Unwrap(err) == nil {
 			return r, nil
 		}
 	}
@@ -62,7 +62,7 @@ func parseConfig(configPath string) (configuration, error) {
 	// Get systems user config path.
 	if configPath == "" {
 		configPath, err = findConfig()
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 	}
@@ -70,7 +70,7 @@ func parseConfig(configPath string) (configuration, error) {
 	// Only check file permissions if we are not running on windows.
 	if runtime.GOOS != "windows" {
 		info, err := os.Stat(configPath)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 		// Check for file permissions. Must be 600, 640, 440 or 400.
@@ -84,8 +84,8 @@ func parseConfig(configPath string) (configuration, error) {
 
 	// Open config file.
 	file, err := os.Open(configPath)
-	if err != nil {
-		return output, err
+	if errors.Unwrap(err) != nil {
+		return output, fmt.Errorf("parseConfig: failed to open config file: %w", err)
 	}
 	scanner := bufio.NewScanner(file)
 	scanner.Split(bufio.ScanLines)
@@ -111,7 +111,7 @@ func parseConfig(configPath string) (configuration, error) {
 				shell = "/bin/sh"
 			}
 			out, err := exec.Command(shell, "-c", row[1]).Output()
-			if err != nil {
+			if errors.Unwrap(err) != nil {
 				log.Fatal(err)
 			}
 			output.password = string(out)
@@ -144,19 +144,19 @@ func parseConfig(configPath string) (configuration, error) {
 		}
 	}
 	err = file.Close()
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		fmt.Println("error closing file:", err)
 	}
 
 	// Check if the username is a valid JID
 	output.username, err = MarshalJID(output.username)
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		// Check whether only the local part was used by appending an @ and the
 		// server part.
 		output.username = output.username + "@" + output.jserver
 		// Check if the username is a valid JID now
 		output.username, err = MarshalJID(output.username)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			return output, errors.New("invalid username/JID: " + output.username)
 		}
 	}

@@ -7,6 +7,7 @@ package main
 import (
 	"bytes"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -28,14 +29,14 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 
 	// Get file size
 	fileInfo, err := os.Stat(filePath)
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		log.Fatal(err)
 	}
 	fileSize := fileInfo.Size()
 
 	// Read file
 	buffer, err := readFile(filePath)
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		log.Fatal(err)
 	}
 
@@ -54,12 +55,12 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 	// Query server for disco#items
 	iqContent, err := sendIQ(client, iqc, jserver, "get",
 		"<query xmlns='http://jabber.org/protocol/disco#items'/>")
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		log.Fatal(err)
 	}
 	iqDiscoItemsXML := etree.NewDocument()
 	err = iqDiscoItemsXML.ReadFromBytes(iqContent.Query)
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		log.Fatal(err)
 	}
 	iqDiscoItemsXMLQuery := iqDiscoItemsXML.SelectElement("query")
@@ -76,11 +77,11 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 		iqDiscoInfoReqXMLQuery := iqDiscoInfoReqXML.CreateElement("query")
 		iqDiscoInfoReqXMLQuery.CreateAttr("xmlns", nsDiscoInfo)
 		iqdi, err := iqDiscoInfoReqXML.WriteToString()
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 		iqDiscoInfo, err := sendIQ(client, iqc, jid.Value, "get", iqdi)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 		if iqDiscoInfo.Type != strResult {
@@ -88,7 +89,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 		}
 		iqDiscoInfoXML := etree.NewDocument()
 		err = iqDiscoInfoXML.ReadFromBytes(iqDiscoInfo.Query)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 		iqDiscoInfoXMLQuery := iqDiscoInfoXML.SelectElement("query")
@@ -133,7 +134,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 			}
 			if varAttr.Value == "max-file-size" && prevFieldVal.Text() == nsHTTPUpload {
 				maxFileSize, err = strconv.ParseInt(curFieldVal.Text(), 10, 64)
-				if err != nil {
+				if errors.Unwrap(err) != nil {
 					log.Fatal("error while checking server maximum http upload file size.")
 				}
 			}
@@ -158,13 +159,13 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 	requestReq.CreateAttr("size", fmt.Sprint(fileSize))
 	requestReq.CreateAttr("content-type", mimeType)
 	r, err := request.WriteToString()
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		log.Fatal(err)
 	}
 
 	// Request http upload slot
 	uploadSlot, err := sendIQ(client, iqc, uploadComponent, "get", r)
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		log.Fatal(err)
 	}
 	if uploadSlot.Type != strResult {
@@ -172,7 +173,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 	}
 	iqHTTPUploadSlotXML := etree.NewDocument()
 	err = iqHTTPUploadSlotXML.ReadFromBytes(uploadSlot.Query)
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		log.Fatal(err)
 	}
 	iqHTTPUploadSlotXMLSlot := iqHTTPUploadSlotXML.SelectElement("slot")
@@ -192,7 +193,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 	httpClient := &http.Client{}
 	req, err := http.NewRequest(http.MethodPut, iqHTTPUploadSlotXMLPutURL.Value,
 		buffer)
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		log.Fatal(err)
 	}
 	req.Header.Set("Content-Type", mimeTypeEscaped.String())
@@ -208,7 +209,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 		}
 	}
 	resp, err := httpClient.Do(req)
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		log.Fatal(err)
 	}
 	// Test for http status code "200 OK" or "201 Created"
@@ -226,7 +227,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ,
 		log.Fatal("http-upload: no url attribute")
 	}
 	err = resp.Body.Close()
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		fmt.Println("error while closing http request body:", err)
 	}
 	return iqHTTPUploadSlotXMLGetURL.Value

@@ -44,7 +44,7 @@ func readMessage(messageFilePath string) (string, error) {
 
 	// Open message file.
 	file, err := os.Open(messageFilePath)
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		return output, fmt.Errorf("readMessage: %w", err)
 	}
 	scanner := bufio.NewScanner(file)
@@ -58,13 +58,13 @@ func readMessage(messageFilePath string) (string, error) {
 	}
 
 	if err := scanner.Err(); errors.Unwrap(err) != nil {
-		if err != io.EOF {
+		if errors.Unwrap(err) != io.EOF {
 			return "", fmt.Errorf("readMessage: %w", err)
 		}
 	}
 
 	err = file.Close()
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		fmt.Println("error while closing file:", err)
 	}
 
@@ -167,7 +167,7 @@ func main() {
 	if *flagUser == "" || *flagPassword == "" {
 		// Read configuration from file.
 		config, err := parseConfig(*flagFile)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal("Error parsing ", *flagFile, ": ", err)
 		}
 		// Set connection options according to config.
@@ -266,7 +266,7 @@ func main() {
 	// Read message from file.
 	if *flagMessageFile != "" {
 		message, err = readMessage(*flagMessageFile)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 	}
@@ -287,7 +287,7 @@ func main() {
 		}
 
 		if err := scanner.Err(); err != nil {
-			if err != io.EOF {
+			if errors.Unwrap(err) != io.EOF {
 				log.Fatal(err)
 			}
 		}
@@ -304,7 +304,7 @@ func main() {
 
 	// Connect to server.
 	client, err := connect(options, *flagDirectTLS)
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		log.Fatal(err)
 	}
 
@@ -317,7 +317,7 @@ func main() {
 		re.Jid = r
 		if *flagOx {
 			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, r)
-			if err != nil {
+			if errors.Unwrap(err) != nil {
 				re.OxKeyRing = nil
 				fmt.Println("ox: error fetching key for", r+":", err)
 			}
@@ -328,7 +328,7 @@ func main() {
 	// Check that all recipient JIDs are valid.
 	for i, recipient := range recipients {
 		validatedJid, err := MarshalJID(recipient.Jid)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 		recipients[i].Jid = validatedJid
@@ -337,52 +337,52 @@ func main() {
 	switch {
 	case *flagOxGenPrivKeyX25519:
 		validatedOwnJid, err := MarshalJID(user)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, "x25519")
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 		os.Exit(0)
 	case *flagOxGenPrivKeyRSA:
 		validatedOwnJid, err := MarshalJID(user)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, "rsa")
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 		os.Exit(0)
 	case *flagOxImportPrivKey != "":
 		validatedOwnJid, err := MarshalJID(user)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 		err = oxImportPrivKey(validatedOwnJid, *flagOxImportPrivKey,
 			client, iqc)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 		os.Exit(0)
 	case *flagOxDeleteNodes:
 		validatedOwnJid, err := MarshalJID(user)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 		err = oxDeleteNodes(validatedOwnJid, client, iqc)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 		os.Exit(0)
 	case *flagOx:
 		validatedOwnJid, err := MarshalJID(user)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 		oxPrivKey, err = oxGetPrivKey(validatedOwnJid, *flagOxPassphrase)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 	}
@@ -397,7 +397,7 @@ func main() {
 		message = validUTF8(*flagOOBFile)
 		// Check if the URI is valid.
 		uri, err := validURI(message)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 		message = uri.String()
@@ -416,7 +416,7 @@ func main() {
 			} else {
 				_, err = client.JoinMUCNoHistory(recipient.Jid, alias)
 			}
-			if err != nil {
+			if errors.Unwrap(err) != nil {
 				log.Fatal(err)
 			}
 		}
@@ -428,7 +428,7 @@ func main() {
 		}
 		// Send raw XML
 		_, err = client.SendOrg(message + "\n")
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 	case *flagInteractive:
@@ -436,7 +436,7 @@ func main() {
 		reader := bufio.NewReader(os.Stdin)
 		for {
 			message, err = reader.ReadString('\n')
-			if err != nil {
+			if errors.Unwrap(err) != nil {
 				log.Fatal("failed to read from stdin")
 			}
 
@@ -453,13 +453,13 @@ func main() {
 					}
 					oxMessage, err := oxEncrypt(client, oxPrivKey,
 						recipient.Jid, recipient.OxKeyRing, message)
-					if err != nil {
+					if errors.Unwrap(err) != nil {
 						fmt.Println("Ox: couldn't encrypt to",
 							recipient.Jid)
 						continue
 					}
 					_, err = client.SendOrg(oxMessage + "\n")
-					if err != nil {
+					if errors.Unwrap(err) != nil {
 						log.Fatal(err)
 					}
 				default:
@@ -467,7 +467,7 @@ func main() {
 						Remote: recipient.Jid,
 						Type:   msgType, Text: message,
 					})
-					if err != nil {
+					if errors.Unwrap(err) != nil {
 						log.Fatal(err)
 					}
 				}
@@ -480,7 +480,7 @@ func main() {
 			switch {
 			case isOxMsg(v) && *flagOx:
 				msg, t, err := oxDecrypt(v, client, iqc, user, oxPrivKey)
-				if err != nil {
+				if errors.Unwrap(err) != nil {
 					log.Println(err)
 					continue
 				}
@@ -553,7 +553,7 @@ func main() {
 					Remote: recipient.Jid,
 					Type:   msgType, Ooburl: message, Text: message,
 				})
-				if err != nil {
+				if errors.Unwrap(err) != nil {
 					fmt.Println("Couldn't send message to",
 						recipient.Jid)
 				}
@@ -563,7 +563,7 @@ func main() {
 				_, err = client.SendOrg("<message to='" + recipient.Jid + "' type='" +
 					msgType + "'><body>" + message + "</body><x xmlns='jabber:x:oob'><url>" +
 					message + "</url></x></message>")
-				if err != nil {
+				if errors.Unwrap(err) != nil {
 					fmt.Println("Couldn't send message to",
 						recipient.Jid)
 				}
@@ -573,12 +573,12 @@ func main() {
 				}
 				oxMessage, err := oxEncrypt(client, oxPrivKey,
 					recipient.Jid, recipient.OxKeyRing, message)
-				if err != nil {
+				if errors.Unwrap(err) != nil {
 					fmt.Println("Ox: couldn't encrypt to", recipient.Jid)
 					continue
 				}
 				_, err = client.SendOrg(oxMessage + "\n")
-				if err != nil {
+				if errors.Unwrap(err) != nil {
 					log.Fatal(err)
 				}
 			default:
@@ -586,7 +586,7 @@ func main() {
 					Remote: recipient.Jid,
 					Type:   msgType, Text: message,
 				})
-				if err != nil {
+				if errors.Unwrap(err) != nil {
 					log.Fatal(err)
 				}
 			}

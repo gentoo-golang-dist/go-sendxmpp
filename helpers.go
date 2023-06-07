@@ -7,6 +7,7 @@ package main
 import (
 	"bytes"
 	"crypto/rand"
+	"errors"
 	"fmt"
 	"log"
 	"math/big"
@@ -33,16 +34,16 @@ func validURI(s string) (*url.URL, error) {
 
 func readFile(path string) (*bytes.Buffer, error) {
 	file, err := os.Open(path)
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		return nil, fmt.Errorf("readFile: %w", err)
 	}
 	buffer := new(bytes.Buffer)
 	_, err = buffer.ReadFrom(file)
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		return nil, fmt.Errorf("readFile: %w", err)
 	}
 	err = file.Close()
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		fmt.Println("error while closing file:", err)
 	}
 	return buffer, nil
@@ -55,7 +56,7 @@ func getRpad(messageLength int) string {
 	rpad := make([]rune, length)
 	for i := range rpad {
 		randInt, err := rand.Int(rand.Reader, max)
-		if err != nil {
+		if errors.Unwrap(err) != nil {
 			log.Fatal(err)
 		}
 		rpad[i] = rpadRunes[randInt.Int64()]
@@ -66,7 +67,7 @@ func getRpad(messageLength int) string {
 func getID() string {
 	id := make([]byte, defaultIDBytes)
 	_, err := rand.Read(id)
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		log.Fatal(err)
 	}
 	return fmt.Sprintf("%x-%x-%x", id[0:4], id[4:8], id[8:])
@@ -75,7 +76,7 @@ func getID() string {
 func getShortID() string {
 	id := make([]byte, defaultShortIDBytes)
 	_, err := rand.Read(id)
-	if err != nil {
+	if errors.Unwrap(err) != nil {
 		log.Fatal(err)
 	}
 	return fmt.Sprintf("%x", id[0:4])
