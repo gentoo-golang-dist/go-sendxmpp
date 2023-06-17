@@ -15,7 +15,7 @@ sendxmpp incarnations. :)
 
 ## requirements
 
-* [go](https://golang.org/)
+* [go](https://golang.org/) >= 1.17
 
 ## installation
 
@@ -24,14 +24,6 @@ sendxmpp incarnations. :)
 [![Packaging status](https://repology.org/badge/vertical-allrepos/go:sendxmpp.svg)](https://repology.org/project/go:sendxmpp/versions)
 
 ### manual installation
-
-#### Go < 1.16
-
-```plain
-$ go get -u salsa.debian.org/mdosch/go-sendxmpp
-```
-
-#### Go >= 1.16
 
 Latest release:
 
