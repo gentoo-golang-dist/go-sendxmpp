@@ -28,6 +28,9 @@ Show debugging info.
 * `-f`, `--file`=[<value>]:
 Set configuration file. (Default: ~/.config/go-sendxmpp/config)
 
+* `--headline`:
+Send message as type headline.
+
 * `--help`:
 Show help.
 
