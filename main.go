@@ -443,6 +443,7 @@ func main() {
 		reader := bufio.NewReader(os.Stdin)
 		for {
 			message, err = reader.ReadString('\n')
+			message = strings.TrimSuffix(message, "\n")
 			if errors.Unwrap(err) != nil {
 				log.Fatal("failed to read from stdin")
 			}
