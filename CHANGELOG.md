@@ -1,5 +1,7 @@
 # Changelog
 
+## UNRELEASED
+
 ## [v0.6.0] 2023-07-02
 ### Added
 - Add support for sending Out of Band Data (OOB).
