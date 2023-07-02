@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [v0.6.0] 2023-07-02
 ### Added
 - Add support for sending Out of Band Data (OOB).
 - Add SCRAM-SHA-1, SCRAM-SHA-256 and SCRAM-SHA512 support (via go-xmpp commit bef3e54).
