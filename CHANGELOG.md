@@ -1,6 +1,6 @@
 # Changelog
 
-## UNRELEASED
+## [v0.6.1] 2023-07-25
 ### Changed
 - Properly close connection to server.
 
