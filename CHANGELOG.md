@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Properly close connection to server if ^C is pressed in interactive mode.
 
 ## [v0.6.1] 2023-07-25
 ### Changed
