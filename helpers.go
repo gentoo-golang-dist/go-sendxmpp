@@ -19,9 +19,9 @@ import (
 
 func validUTF8(s string) string {
 	// Remove invalid code points.
-	s = strings.ToValidUTF8(s, "")
+	s = strings.ToValidUTF8(s, "�")
 	reg := regexp.MustCompile(`[\x{0000}-\x{0008}\x{000B}\x{000C}\x{000E}-\x{001F}]`)
-	s = reg.ReplaceAllString(s, "")
+	s = reg.ReplaceAllString(s, "�")
 
 	return s
 }
