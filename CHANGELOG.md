@@ -4,6 +4,7 @@
 ### Changed
 - Properly close connection to server if ^C is pressed in interactive mode.
 - Replace invalid characters by UTF8 replacement char.
+- Add warning that there is no Ox support for messages of type headline.
 
 ## [v0.6.1] 2023-07-25
 ### Changed

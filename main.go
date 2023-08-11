@@ -153,6 +153,8 @@ func main() {
 			" http upload.")
 	case *flagOx && *flagOOBFile != "":
 		log.Fatal("No encryption possible for OOB data.")
+	case *flagOx && *flagHeadline:
+		log.Fatal("No Ox support for headline messages.")
 	case *flagHeadline && *flagChatroom:
 		log.Fatal("Can't use message type headline for groupchat messages.")
 	}
