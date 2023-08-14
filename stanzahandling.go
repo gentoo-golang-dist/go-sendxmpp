@@ -5,6 +5,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log"
@@ -37,11 +38,19 @@ func getIQ(id string, c chan xmpp.IQ, iqc chan xmpp.IQ) {
 	}
 }
 
-func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
+func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat, ctx context.Context) {
 	for {
 		received, err := client.Recv()
-		if errors.Unwrap(err) != nil {
-			log.Println(err)
+		// Don't print errors if the program is getting shut down,
+		// as the errors might be triggered from trying to read from
+		// a closed connection.
+		select {
+		case <-ctx.Done():
+			return
+		default:
+			if errors.Unwrap(err) != nil {
+				log.Println(err)
+			}
 		}
 		switch v := received.(type) {
 		case xmpp.Chat:

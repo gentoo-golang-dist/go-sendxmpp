@@ -6,6 +6,7 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"crypto/tls"
 	"errors"
 	"fmt"
@@ -316,7 +317,8 @@ func main() {
 
 	iqc := make(chan xmpp.IQ, defaultBufferSize)
 	msgc := make(chan xmpp.Chat, defaultBufferSize)
-	go rcvStanzas(client, iqc, msgc)
+	ctx, cancel := context.WithCancel(context.Background())
+	go rcvStanzas(client, iqc, msgc, ctx)
 	for _, r := range getopt.Args() {
 		var re recipientsType
 		re.Jid = r
@@ -448,6 +450,7 @@ func main() {
 		signal.Notify(c, os.Interrupt)
 		go func() {
 			for range c {
+				cancel()
 				client.Close()
 				os.Exit(0)
 			}
@@ -615,5 +618,6 @@ func main() {
 	// Wait for a short time as some messages are not delivered by the server
 	// if the connection is closed immediately after sending a message.
 	time.Sleep(defaultSleepTime * time.Millisecond)
+	cancel()
 	client.Close()
 }
