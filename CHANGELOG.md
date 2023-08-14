@@ -6,6 +6,7 @@
 - Replace invalid characters by UTF8 replacement char.
 - Add warning that there is no Ox support for messages of type headline.
 - Suppress warnings about reading from closed connection if go-sendxmpp closes the connection before exiting.
+- Remove unnecessary newlines after stanzas.
 
 ## [v0.6.1] 2023-07-25
 ### Changed
