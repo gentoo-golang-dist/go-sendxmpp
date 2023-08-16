@@ -6,7 +6,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log"
 
@@ -21,7 +20,7 @@ func sendIQ(client *xmpp.Client, iqc chan xmpp.IQ, target string, iQtype string,
 	go getIQ(id, c, iqc)
 	_, err := client.RawInformation(client.JID(), target, id,
 		iQtype, content)
-	if errors.Unwrap(err) != nil {
+	if err != nil {
 		return iq, fmt.Errorf("sendIQ: failed to send iq: %w", err)
 	}
 	iq = <-c
@@ -48,7 +47,7 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat, ctx 
 		case <-ctx.Done():
 			return
 		default:
-			if errors.Unwrap(err) != nil {
+			if err != nil {
 				log.Println(err)
 			}
 		}
@@ -61,7 +60,7 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat, ctx 
 				var xmlns *etree.Attr
 				iq := etree.NewDocument()
 				err = iq.ReadFromBytes(v.Query)
-				if errors.Unwrap(err) != nil {
+				if err != nil {
 					log.Println("Couldn't parse IQ:",
 						string(v.Query), err)
 				}
@@ -87,9 +86,9 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat, ctx 
 					feat := replyQuery.CreateElement("feature")
 					feat.CreateAttr("var", nsDiscoInfo)
 					xmlString, err := root.WriteToString()
-					if errors.Unwrap(err) == nil {
+					if err == nil {
 						_, err = client.SendOrg(xmlString)
-						if errors.Unwrap(err) != nil {
+						if err != nil {
 							log.Println(err)
 						}
 					}
@@ -106,9 +105,9 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat, ctx 
 					su := errorReply.CreateElement("service-unavailable")
 					su.CreateAttr("xmlns", nsXMPPStanzas)
 					xmlString, err := root.WriteToString()
-					if errors.Unwrap(err) == nil {
+					if err == nil {
 						_, err = client.SendOrg(xmlString)
-						if errors.Unwrap(err) != nil {
+						if err != nil {
 							log.Println(err)
 						}
 					}
@@ -126,9 +125,9 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat, ctx 
 				su := errorReply.CreateElement("service-unavailable")
 				su.CreateAttr("xmlns", nsXMPPStanzas)
 				xmlString, err := root.WriteToString()
-				if errors.Unwrap(err) == nil {
+				if err == nil {
 					_, err = client.SendOrg(xmlString)
-					if errors.Unwrap(err) != nil {
+					if err != nil {
 						log.Println(err)
 					}
 				}
