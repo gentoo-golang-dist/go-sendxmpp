@@ -9,6 +9,9 @@
 - Remove unnecessary newlines after stanzas.
 - Fix segfault when authentication fails due to invalid username or password.
 
+## Removed
+- Removed deprecated flag and config option `resource`.
+
 ## [v0.6.1] 2023-07-25
 ### Changed
 - Properly close connection to server.

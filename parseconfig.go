@@ -120,9 +120,6 @@ func parseConfig(configPath string) (configuration, error) {
 			}
 		case "port:":
 			output.port = row[1]
-		case "resource:":
-			output.resource = row[1]
-			fmt.Println(configPath+":", "Deprecated option: resource.")
 		case "alias:":
 			output.alias = row[1]
 		default:
