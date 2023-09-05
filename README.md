@@ -114,9 +114,6 @@ Usage: go-sendxmpp [-cdilnt] [-a value] [-f value] [--headline] [--help] [-h val
  -p, --password=value
                     Password for XMPP account.
      --raw          Send raw XML.
- -r, --resource=value
-                    Set resource. When sending to a chatroom this is used as
-                    'alias'. DEPRECATED: Use --alias instead.
      --timeout=value
                     Connection timeout in seconds. [10]
  -t, --tls          Use direct TLS.
