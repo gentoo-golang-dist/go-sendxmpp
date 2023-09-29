@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [v0.6.2] 2023-09-29
 ### Changed
 - Properly close connection to server if ^C is pressed in interactive mode.
 - Replace invalid characters by UTF8 replacement char.
