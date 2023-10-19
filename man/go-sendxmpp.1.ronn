@@ -3,7 +3,7 @@ go-sendxmpp(1) -- A tool to send messages to an XMPP contact or MUC.
 
 ## SYNOPSIS
 
-`go-sendxmpp` [-cdintx] [-f value] [--help] [-j value] [-m value] [-p value] [-r value] [-u value] [parameters ...]
+`go-sendxmpp` [-cdintx] [-f value] [--help] [-j value] [-m value] [-p value] [-u value] [parameters ...]
 
 ## DESCRIPTION
 
