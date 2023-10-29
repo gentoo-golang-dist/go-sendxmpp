@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+## Added
+- Reply to XEP-0092 software version requests.
 
 ## [v0.6.2] 2023-09-29
 ### Changed
