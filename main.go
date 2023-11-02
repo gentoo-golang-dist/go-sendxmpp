@@ -228,6 +228,7 @@ func main() {
 		fmt.Println("Unknown TLS version.")
 		os.Exit(0)
 	}
+	tlsConfig.MaxVersion = tls.VersionTLS12
 
 	// Check whether an authentification mechanism is pinned.
 	authMech, _ := parsePinFile(user)
