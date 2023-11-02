@@ -10,7 +10,7 @@ import (
 	"log"
 	"runtime"
 
-	"github.com/beevik/etree"  // BSD-2-clause
+	"github.com/beevik/etree"   // BSD-2-clause
 	"github.com/mdosch/go-xmpp" // BSD-3-Clause
 )
 

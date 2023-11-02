@@ -9,7 +9,7 @@ import (
 	"net"
 	"strings"
 
-	"github.com/mdosch/go-xmpp"        // BSD-3-Clause
+	"github.com/mdosch/go-xmpp"       // BSD-3-Clause
 	"salsa.debian.org/mdosch/xmppsrv" // BSD-2-Clause
 )
 

@@ -17,7 +17,7 @@ import (
 
 	"github.com/beevik/etree"            // BSD-2-clause
 	"github.com/gabriel-vasile/mimetype" // MIT License
-	"github.com/mdosch/go-xmpp"           // BSD-3-Clause
+	"github.com/mdosch/go-xmpp"          // BSD-3-Clause
 )
 
 func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePath string) string {

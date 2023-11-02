@@ -3,6 +3,8 @@
 ## Unreleased
 ## Added
 - Reply to XEP-0092 software version requests.
+- Add support for PLUS variants of SCRAM authentification mechanisms (requires go-xmpp fork).
+- Add pinning of last used authentification mechanism if a SCRAM mechanism was used.
 
 ## [v0.6.2] 2023-09-29
 ### Changed
