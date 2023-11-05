@@ -6,7 +6,7 @@ require (
 	github.com/ProtonMail/gopenpgp/v2 v2.7.4
 	github.com/beevik/etree v1.2.0
 	github.com/gabriel-vasile/mimetype v1.4.3
-	github.com/mdosch/go-xmpp v0.0.2-0.20231104131234-a21e1f79e864
+	github.com/mdosch/go-xmpp v0.0.2-0.20231105113922-10c26c864828
 	github.com/pborman/getopt/v2 v2.1.0
 	salsa.debian.org/mdosch/xmppsrv v0.2.5
 )
@@ -18,6 +18,6 @@ require (
 	github.com/pkg/errors v0.9.1 // indirect
 	golang.org/x/crypto v0.14.0 // indirect
 	golang.org/x/net v0.17.0 // indirect
-	golang.org/x/sys v0.13.0 // indirect
-	golang.org/x/text v0.13.0 // indirect
+	golang.org/x/sys v0.14.0 // indirect
+	golang.org/x/text v0.14.0 // indirect
 )
