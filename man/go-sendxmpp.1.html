@@ -57,6 +57,7 @@
     <a href="#SYNOPSIS">SYNOPSIS</a>
     <a href="#DESCRIPTION">DESCRIPTION</a>
     <a href="#OPTIONS">OPTIONS</a>
+    <a href="#SCRAM">SCRAM</a>
     <a href="#SHELL-COMPLETIONS">SHELL COMPLETIONS</a>
     <a href="#CHAT">CHAT</a>
     <a href="#AUTHOR">AUTHOR</a>
@@ -195,6 +196,19 @@ To send raw XML to a MUC you have to specify the MUC via <code>-c</code> and go-
 <dd>Show version information.</dd>
 </dl>
 
+<h2 id="SCRAM">SCRAM</h2>
+
+<p>Go-sendxmpp supports <em>Salted Challenge Responce Authentication Mechanism</em> (SCRAM).
+If go-sendxmpp successfully connects using SCRAM it will create a file
+<code>~/.local/share/go-sendxmpp/[your_jid]/authmechanism</code> containing the name of the
+used mechanism. It will read this file and use the same mechanism for future connections
+and fail if it is not available. This is to protect against downgrades by a
+<em>Machine In The Middle</em> (MITM). If you want to upgrade to another mechanism (e.g.
+if SCRAM-SHA-1-PLUS gets available for your server that previously only supported
+SCRAM-SHA-1) you have to manually edit the file. It is not recommended to delete
+the file and let go-sendxmpp recreate it as this would make it vulnerable to downgrade
+attacks for the next connection attempt.</p>
+
 <h2 id="SHELL-COMPLETIONS">SHELL COMPLETIONS</h2>
 
 <h3 id="ZSH">ZSH</h3>
@@ -232,7 +246,7 @@ License: BSD 2-clause License</p>
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>
-    <li class='tc'>October 2023</li>
+    <li class='tc'>November 2023</li>
     <li class='tr'>go-sendxmpp(1)</li>
   </ol>
 
