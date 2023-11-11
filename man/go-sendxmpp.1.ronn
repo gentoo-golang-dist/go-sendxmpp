@@ -121,7 +121,7 @@ Show version information.
 
 ## SCRAM
 
-Go-sendxmpp supports *Salted Challenge Responce Authentication Mechanism* (SCRAM).
+Go-sendxmpp supports *Salted Challenge Response Authentication Mechanism* (SCRAM).
 If go-sendxmpp successfully connects using SCRAM it will create a file
 `~/.local/share/go-sendxmpp/[your_jid]/authmechanism` containing the name of the
 used mechanism. It will read this file and use the same mechanism for future connections
