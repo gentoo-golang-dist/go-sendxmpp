@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [v0.7.0] 2023-11-11
 ### Added
 - Reply to XEP-0092 software version requests.
 - Add support for PLUS variants of SCRAM authentification mechanisms (requires go-xmpp commit 4c385a334c606e8bc387f0a3d4d84975802b3984).
