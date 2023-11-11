@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## [v0.7.0] 2023-11-11
 ### Added
 - Reply to XEP-0092 software version requests.
