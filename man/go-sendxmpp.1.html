@@ -198,12 +198,12 @@ To send raw XML to a MUC you have to specify the MUC via <code>-c</code> and go-
 
 <h2 id="SCRAM">SCRAM</h2>
 
-<p>Go-sendxmpp supports <em>Salted Challenge Response Authentication Mechanism</em> (SCRAM).
+<p>Go-sendxmpp supports <strong>Salted Challenge Response Authentication Mechanism</strong> (SCRAM).
 If go-sendxmpp successfully connects using SCRAM it will create a file
 <code>~/.local/share/go-sendxmpp/[your_jid]/authmechanism</code> containing the name of the
 used mechanism. It will read this file and use the same mechanism for future connections
 and fail if it is not available. This is to protect against downgrades by a
-<em>Machine In The Middle</em> (MITM). If you want to upgrade to another mechanism (e.g.
+<strong>Machine In The Middle</strong> (MITM). If you want to upgrade to another mechanism (e.g.
 if SCRAM-SHA-1-PLUS gets available for your server that previously only supported
 SCRAM-SHA-1) you have to manually edit the file. It is not recommended to delete
 the file and let go-sendxmpp recreate it as this would make it vulnerable to downgrade
