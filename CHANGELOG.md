@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Refuse to upload a file if upload slot doesn't provide https.
 
 ## [v0.7.0] 2023-11-11
 ### Added
