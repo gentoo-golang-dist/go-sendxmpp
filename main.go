@@ -122,6 +122,7 @@ func main() {
 	flagOxDeleteNodes := getopt.BoolLong("ox-delete-nodes", 0, "Delete existing OpenPGP nodes on the server.")
 	flagOOBFile := getopt.StringLong("oob-file", 0, "", "URL to send a file as out of band data.")
 	flagHeadline := getopt.BoolLong("headline", 0, "Send message as type headline.")
+	flagSCRAMPinning := getopt.StringLong("scram-mech-pinning", 0, "", "Enforce the use of a certain SCRAM authentication mechanism.")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -229,9 +230,6 @@ func main() {
 		os.Exit(0)
 	}
 
-	// Check whether an authentication mechanism is pinned.
-	authMech, _ := parsePinFile(user)
-
 	// Set XMPP connection options.
 	options := xmpp.Options{
 		Host:        server,
@@ -249,7 +247,7 @@ func main() {
 		StartTLS:  !*flagDirectTLS,
 		Debug:     *flagDebug,
 		TLSConfig: &tlsConfig,
-		Mechanism: authMech,
+		Mechanism: *flagSCRAMPinning,
 	}
 
 	// Read message from file.
@@ -295,14 +293,6 @@ func main() {
 	client, err := connect(options, *flagDirectTLS)
 	if err != nil {
 		log.Fatal(err)
-	}
-	// If no authentication mechanism is pinned and a SCRAM mechanism is
-	// used, write the used mechanism to the pin file.
-	if authMech == "" && strings.HasPrefix(client.Mechanism, "SCRAM") {
-		err = writePinFile(client.Mechanism, user)
-		if err != nil {
-			log.Println("could not write authentication mechanism pin file:", err)
-		}
 	}
 
 	iqc := make(chan xmpp.IQ, defaultBufferSize)

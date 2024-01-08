@@ -1,8 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Add no parameter `--scram-mech-pinning`.
+
 ### Changed
 - Refuse to upload a file if upload slot doesn't provide https.
+- Use XEP-0474 instead of SCRAM mechanism pinning to prevent downgrade attacks (requires go-xmpp commit TODO).
 
 ## [v0.7.0] 2023-11-11
 ### Added

@@ -3,7 +3,10 @@ go-sendxmpp(1) -- A tool to send messages to an XMPP contact or MUC.
 
 ## SYNOPSIS
 
-`go-sendxmpp` [-cdilnt] [-a value] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]
+`go-sendxmpp [-cdilnt] [-a value] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value]
+[--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value]
+[--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--timeout value] [--tls-version value] [-u value]
+[--version] [recipients…]`
 
 ## DESCRIPTION
 
@@ -107,6 +110,13 @@ Password for XMPP account.
 Send raw XML. To send raw XML to a contact as normal chat message no contact must be specified.
 To send raw XML to a MUC you have to specify the MUC via `-c` and go-sendxmpp will join the MUC.
 
+* `--scram-mech-pinning=[<value>]`:
+Enforce the use of a certain SCRAM authentication mechanism. Currently go-sendxmpp supports
+*SCRAM-SHA-1*, *SCRAM-SHA-1-PLUS*, *SCRAM-SHA-256*, *SCRAM-SHA-256-PLUS*, *SCRAM-SHA-512*
+and *SCRAM-SHA-512-PLUS*. You should know what you are doing when using this setting and 
+make sure the chosen mechanism is supported by the server. If not set go-sendxmpp will use XEP-0474
+to prevent downgrade attacks (needs server support).
+
 * `--timeout=`[<value>]:
 Connection timeout in seconds. (Default: 10)
 
@@ -118,19 +128,6 @@ Username for XMPP account (JID).
 
 * `--version`:
 Show version information.
-
-## SCRAM
-
-Go-sendxmpp supports **Salted Challenge Response Authentication Mechanism** (SCRAM).
-If go-sendxmpp successfully connects using SCRAM it will create a file
-`~/.local/share/go-sendxmpp/[your_jid]/authmechanism` containing the name of the
-used mechanism. It will read this file and use the same mechanism for future connections
-and fail if it is not available. This is to protect against downgrades by a
-**Machine In The Middle** (MITM). If you want to upgrade to another mechanism (e.g.
-if SCRAM-SHA-1-PLUS gets available for your server that previously only supported
-SCRAM-SHA-1) you have to manually edit the file. It is not recommended to delete
-the file and let go-sendxmpp recreate it as this would make it vulnerable to downgrade
-attacks for the next connection attempt.
 
 ## SHELL COMPLETIONS
 
