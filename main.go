@@ -157,6 +157,13 @@ func main() {
 		log.Fatal("Can't use message type headline for groupchat messages.")
 	}
 
+	switch *flagSCRAMPinning {
+	case "", "SCRAM-SHA-1", "SCRAM-SHA-1-PLUS", "SCRAM-SHA-256", "SCRAM-SHA-256-PLUS",
+		"SCRAM-SHA-512", "SCRAM-SHA-512-PLUS":
+	default:
+		log.Fatal("Unknown SCRAM mechanism: ", *flagSCRAMPinning)
+	}
+
 	// Read recipients from command line and quit if none are specified.
 	// For listening or sending raw XML it's not required to specify a recipient except
 	// when sending raw messages to MUCs (go-sendxmpp will join the MUC automatically).
