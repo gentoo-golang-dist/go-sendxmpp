@@ -6,7 +6,7 @@
 
 ### Changed
 - Refuse to upload a file if upload slot doesn't provide https.
-- Use XEP-0474 instead of SCRAM mechanism pinning to prevent downgrade attacks (requires go-xmpp commit TODO).
+- Use XEP-0474 instead of SCRAM mechanism pinning to prevent downgrade attacks (requires go-xmpp commit 39f5b80375b6f6f266df37b4a4adcbeb606ffec2).
 
 ## [v0.7.0] 2023-11-11
 ### Added

@@ -6,7 +6,7 @@ require (
 	github.com/ProtonMail/gopenpgp/v2 v2.7.4
 	github.com/beevik/etree v1.3.0
 	github.com/gabriel-vasile/mimetype v1.4.3
-	github.com/mattn/go-xmpp v0.0.2-0.20231111141053-31c7eb6919b6
+	github.com/mattn/go-xmpp v0.0.2-0.20240109092456-39f5b80375b6
 	github.com/pborman/getopt/v2 v2.1.0
 	salsa.debian.org/mdosch/xmppsrv v0.2.5
 )
