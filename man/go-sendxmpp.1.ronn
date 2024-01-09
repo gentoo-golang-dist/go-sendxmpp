@@ -114,7 +114,7 @@ To send raw XML to a MUC you have to specify the MUC via `-c` and go-sendxmpp wi
 Enforce the use of a certain SCRAM authentication mechanism. Currently go-sendxmpp supports
 *SCRAM-SHA-1*, *SCRAM-SHA-1-PLUS*, *SCRAM-SHA-256*, *SCRAM-SHA-256-PLUS*, *SCRAM-SHA-512*
 and *SCRAM-SHA-512-PLUS*. You should know what you are doing when using this setting and 
-make sure the chosen mechanism is supported by the server. If not set go-sendxmpp will use XEP-0474
+make sure the chosen mechanism is supported by the server. If not set, go-sendxmpp will use XEP-0474
 to prevent downgrade attacks (needs server support).
 
 * `--timeout=`[<value>]:
