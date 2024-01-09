@@ -1,5 +1,7 @@
 # Changelog
 
+## UNRELEASED
+
 ## [v0.8.0] 2024-01-09
 ### Added
 - Add no parameter `--scram-mech-pinning`.
