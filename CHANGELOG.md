@@ -4,7 +4,7 @@
 
 ## [v0.8.0] 2024-01-09
 ### Added
-- Add no parameter `--scram-mech-pinning`.
+- Add new parameter `--scram-mech-pinning`.
 
 ### Changed
 - Refuse to upload a file if upload slot doesn't provide https.
