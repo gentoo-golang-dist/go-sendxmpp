@@ -15,7 +15,7 @@ sendxmpp incarnations. :)
 
 ## requirements
 
-* [go](https://golang.org/) >= 1.17
+* [go](https://golang.org/) >= 1.21
 
 ## installation
 

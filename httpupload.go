@@ -18,7 +18,7 @@ import (
 
 	"github.com/beevik/etree"            // BSD-2-clause
 	"github.com/gabriel-vasile/mimetype" // MIT License
-	"github.com/mattn/go-xmpp"           // BSD-3-Clause
+	"github.com/xmppo/go-xmpp"           // BSD-3-Clause
 )
 
 func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePath string) string {
@@ -46,7 +46,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePath 
 	// Get file name
 	fileName := filepath.Base(filePath)
 	// Just use alphanumerical and some special characters for now
-	// to work around https://github.com/mattn/go-xmpp/issues/132
+	// to work around https://github.com/xmppo/go-xmpp/issues/132
 	reg := regexp.MustCompile(`[^a-zA-Z0-9\+\-\_\.]+`)
 	fileNameEscaped := reg.ReplaceAllString(fileName, "_")
 

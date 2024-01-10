@@ -18,7 +18,7 @@ import (
 	"time"
 
 	"github.com/ProtonMail/gopenpgp/v2/crypto" // MIT License
-	"github.com/mattn/go-xmpp"                 // BSD-3-Clause
+	"github.com/xmppo/go-xmpp"                 // BSD-3-Clause
 	"github.com/pborman/getopt/v2"             // BSD-3-Clause
 )
 
@@ -249,7 +249,7 @@ func main() {
 		// an unencrypted connection is established. As StartTLS is
 		// set when NoTLS is set go-sendxmpp won't use unencrypted
 		// client-to-server connections.
-		// See https://pkg.go.dev/github.com/mattn/go-xmpp#Options
+		// See https://pkg.go.dev/github.com/xmppo/go-xmpp#Options
 		NoTLS:     !*flagDirectTLS,
 		StartTLS:  !*flagDirectTLS,
 		Debug:     *flagDebug,
