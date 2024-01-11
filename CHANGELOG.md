@@ -1,6 +1,8 @@
 # Changelog
 
 ## UNRELEASED
+### Added
+- Add support for `tls-server-end-point` channel binding (via go-xmpp commit f4c732fdc75ca92f1d40f72b7a18e8c35f1638d7).
 
 ## [v0.8.0] 2024-01-09
 ### Added
