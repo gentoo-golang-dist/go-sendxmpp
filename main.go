@@ -223,6 +223,7 @@ func main() {
 	tlsConfig.ServerName = user[strings.Index(user, "@")+1:]
 	tlsConfig.NextProtos = append(tlsConfig.NextProtos, "xmpp-client")
 	tlsConfig.InsecureSkipVerify = *flagSkipVerify
+	tlsConfig.Renegotiation = tls.RenegotiateNever
 	switch *flagTLSMinVersion {
 	case defaultTLS10:
 		tlsConfig.MinVersion = tls.VersionTLS10
