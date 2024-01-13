@@ -57,6 +57,7 @@
     <a href="#SYNOPSIS">SYNOPSIS</a>
     <a href="#DESCRIPTION">DESCRIPTION</a>
     <a href="#OPTIONS">OPTIONS</a>
+    <a href="#ENVIRONMENT-VARIABLES">ENVIRONMENT VARIABLES</a>
     <a href="#SHELL-COMPLETIONS">SHELL COMPLETIONS</a>
     <a href="#CHAT">CHAT</a>
     <a href="#AUTHOR">AUTHOR</a>
@@ -203,6 +204,18 @@ to prevent downgrade attacks (needs server support).</dd>
 <dt><code>--version</code></dt>
 <dd>Show version information.</dd>
 </dl>
+
+<h2 id="ENVIRONMENT-VARIABLES">ENVIRONMENT VARIABLES</h2>
+
+<h3 id="HTTP_PROXY">HTTP_PROXY</h3>
+
+<p>A SOCKS5 proxy can be used by setting the environment variable <code>HTTP_PROXY</code>. This feature is considered experimental
+and there is no guarantee that there won't be any connections not using the proxy although it didn't happen during
+testing.</p>
+
+<p><code>
+HTTP_PROXY="socks5://127.0.0.1:9050" go-sendxmpp --http-upload file.txt user@example.org
+</code></p>
 
 <h2 id="SHELL-COMPLETIONS">SHELL COMPLETIONS</h2>
 

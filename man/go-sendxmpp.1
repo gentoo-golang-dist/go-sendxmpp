@@ -100,6 +100,11 @@ Username for XMPP account (JID)\.
 .TP
 \fB\-\-version\fR
 Show version information\.
+.SH "ENVIRONMENT VARIABLES"
+.SS "HTTP_PROXY"
+A SOCKS5 proxy can be used by setting the environment variable \fBHTTP_PROXY\fR\. This feature is considered experimental and there is no guarantee that there won't be any connections not using the proxy although it didn't happen during testing\.
+.P
+\fBHTTP_PROXY="socks5://127\.0\.0\.1:9050" go\-sendxmpp \-\-http\-upload file\.txt user@example\.org\fR
 .SH "SHELL COMPLETIONS"
 .SS "ZSH"
 There are no shell completions yet (contributions welcome) but for zsh it is possible to automatically create completions from \fB\-\-help\fR which might work good enough\.

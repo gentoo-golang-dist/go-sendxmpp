@@ -129,6 +129,18 @@ Username for XMPP account (JID).
 * `--version`:
 Show version information.
 
+## ENVIRONMENT VARIABLES
+
+### HTTP_PROXY
+
+A SOCKS5 proxy can be used by setting the environment variable `HTTP_PROXY`. This feature is considered experimental
+and there is no guarantee that there won't be any connections not using the proxy although it didn't happen during
+testing.
+
+```
+HTTP_PROXY="socks5://127.0.0.1:9050" go-sendxmpp --http-upload file.txt user@example.org
+```
+
 ## SHELL COMPLETIONS
 
 ### ZSH
