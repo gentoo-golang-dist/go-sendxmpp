@@ -10,18 +10,22 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/beevik/etree"            // BSD-2-clause
 	"github.com/gabriel-vasile/mimetype" // MIT License
 	"github.com/xmppo/go-xmpp"           // BSD-3-Clause
 )
 
-func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePath string) string {
+func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePath string,
+	timeout time.Duration,
+) string {
 	var uploadComponent string
 	var maxFileSize int64
 
@@ -190,7 +194,19 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePath 
 		log.Fatal("http-upload: upload slot does not provide https")
 	}
 	// Upload file
-	httpClient := &http.Client{}
+	httpTransport := &http.Transport{
+		IdleConnTimeout:     timeout,
+		TLSHandshakeTimeout: timeout,
+	}
+	proxyEnv := os.Getenv("HTTP_PROXY")
+	if proxyEnv != "" {
+		proxyURL, err := url.Parse(proxyEnv)
+		if err != nil {
+			log.Fatal(err)
+		}
+		httpTransport.Proxy = http.ProxyURL(proxyURL)
+	}
+	httpClient := &http.Client{Transport: httpTransport}
 	req, err := http.NewRequest(http.MethodPut, iqHTTPUploadSlotXMLPutURL.Value,
 		buffer)
 	if err != nil {

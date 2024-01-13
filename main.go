@@ -18,8 +18,8 @@ import (
 	"time"
 
 	"github.com/ProtonMail/gopenpgp/v2/crypto" // MIT License
-	"github.com/xmppo/go-xmpp"                 // BSD-3-Clause
 	"github.com/pborman/getopt/v2"             // BSD-3-Clause
+	"github.com/xmppo/go-xmpp"                 // BSD-3-Clause
 )
 
 type configuration struct {
@@ -384,7 +384,7 @@ func main() {
 
 	if *flagHTTPUpload != "" {
 		message = httpUpload(client, iqc, tlsConfig.ServerName,
-			*flagHTTPUpload)
+			*flagHTTPUpload, timeout)
 	}
 
 	if *flagOOBFile != "" {
