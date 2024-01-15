@@ -133,9 +133,12 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePath 
 				continue
 			}
 			if varAttr.Value == "max-file-size" {
-				prevFieldVal := field[i-1].SelectElement("value")
-				if prevFieldVal == nil {
-					continue
+				var prevFieldVal *etree.Element
+				if i > 0 {
+					prevFieldVal = field[i-1].SelectElement("value")
+					if prevFieldVal == nil {
+						continue
+					}
 				}
 				if prevFieldVal.Text() == nsHTTPUpload {
 					maxFileSize, err = strconv.ParseInt(curFieldVal.Text(), 10, 64)
