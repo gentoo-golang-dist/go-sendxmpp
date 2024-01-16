@@ -8,7 +8,7 @@
 - Add experimental support for SOCKS5 proxies using the `HTTP_PROXY` environment variable (requires go-xmpp commit 685570cbd85c31ea3b426bea34dd4af404aac8cf).
 
 ### Changed
-- http-upload: Improved error handling.
+- http-upload: Improve error handling.
 
 ## [v0.8.0] 2024-01-09
 ### Added
