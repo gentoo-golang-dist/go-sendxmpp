@@ -41,8 +41,8 @@ format:
 
 compile:
   stage: build
-    only:
-      - tags
+  only:
+    - tags
   before_script:
     - apt-get -qq update && apt-get -qq install -y upx-ucl
   script:
