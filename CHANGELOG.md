@@ -1,6 +1,8 @@
 # Changelog
 
 ## UNRELEASED
+### Changed
+- Fix an issue in look up of SRV records (via xmppsrv v0.2.6).
 
 ## [v0.8.1] 2024-01-16
 ### Added
