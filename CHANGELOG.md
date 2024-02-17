@@ -3,6 +3,7 @@
 ## UNRELEASED
 ### Changed
 - Use a human readable file name for private Ox keys.
+- Fix specifying a message via command line flag `-m`.
 
 ## [v0.8.2] 2024-01-19
 ### Changed
