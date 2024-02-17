@@ -345,7 +345,7 @@ func oxGetPrivKeyLoc(jid string) (string, error) {
 		}
 	}
 	// TODO: Remove handling of oldDataFile in a later version when it's very likely that there are no
-	// more versions in use using the oldDataFile.
+	// more versions in use using the oldDataFile (<0.8.3).
 	oldDataFile := dataDir + base64.StdEncoding.EncodeToString([]byte(jid))
 	dataFile := dataDir + strings.Replace(jid, "@", "_at_", -1)
 	if _, err := os.Stat(oldDataFile); err == nil {
