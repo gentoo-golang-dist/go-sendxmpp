@@ -1,6 +1,8 @@
 # Changelog
 
 ## UNRELEASED
+### Changed
+- Use a human readable file name for private Ox keys.
 
 ## [v0.8.2] 2024-01-19
 ### Changed
