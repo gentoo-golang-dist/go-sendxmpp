@@ -60,6 +60,7 @@ compile:
       - win386/go-sendxmpp.exe
       - win64/go-sendxmpp.exe
       - CI_JOB_ID.txt
+    expire_in: 2 years
 
 release:
   stage: release
