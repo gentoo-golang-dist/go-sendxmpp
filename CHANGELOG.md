@@ -3,6 +3,7 @@
 ## UNRELEASED
 ### Changed
 - Properly handle lost connection.
+- Better compatibility with perl sendxmpp config files.
 
 ## [v0.8.3] 2024-02-17
 ### Changed
