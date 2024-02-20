@@ -318,7 +318,7 @@ func main() {
 	iqc := make(chan xmpp.IQ, defaultBufferSize)
 	msgc := make(chan xmpp.Chat, defaultBufferSize)
 	ctx, cancel := context.WithCancel(context.Background())
-	go rcvStanzas(client, iqc, msgc, ctx)
+	go rcvStanzas(client, iqc, msgc, ctx, cancel)
 	for _, r := range getopt.Args() {
 		var re recipientsType
 		re.Jid = r

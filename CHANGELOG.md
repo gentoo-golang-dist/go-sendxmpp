@@ -1,6 +1,8 @@
 # Changelog
 
 ## UNRELEASED
+### Changed
+- Properly handle lost connection.
 
 ## [v0.8.3] 2024-02-17
 ### Changed
