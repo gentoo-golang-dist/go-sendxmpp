@@ -7,7 +7,7 @@ require (
 	github.com/beevik/etree v1.3.0
 	github.com/gabriel-vasile/mimetype v1.4.3
 	github.com/pborman/getopt/v2 v2.1.0
-	github.com/xmppo/go-xmpp v0.0.2-0.20240222175922-e2bc7bf6d7fb
+	github.com/xmppo/go-xmpp v0.1.0
 	salsa.debian.org/mdosch/xmppsrv v0.2.6
 )
 
