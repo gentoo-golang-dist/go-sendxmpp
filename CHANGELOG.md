@@ -5,6 +5,7 @@
 - Properly handle lost connection.
 - Better compatibility with perl sendxmpp config files.
 - Improve file name for private Ox keys.
+- Improve fallback behavior if no SRV records are provided.
 
 ## [v0.8.3] 2024-02-17
 ### Changed
