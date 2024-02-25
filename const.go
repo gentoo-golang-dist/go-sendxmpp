@@ -17,7 +17,6 @@ const (
 	defaultRpadMultiple  = 100
 	defaultRSABits       = 4096
 	defaultShortIDBytes  = 4
-	defaultSleepTime     = 100
 	defaultTimeout       = 10
 	defaultTLSMinVersion = 12
 	defaultTLS10         = 10

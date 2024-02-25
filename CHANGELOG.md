@@ -6,6 +6,7 @@
 - Better compatibility with perl sendxmpp config files.
 - Improve file name for private Ox keys.
 - Improve fallback behavior if no SRV records are provided.
+- Remove 100ms sleep before closing the connection. This should be no more needed since go-xmpp commit 9684a8ff690f0d75e284f8845696c5057926d276.
 
 ## [v0.8.3] 2024-02-17
 ### Changed

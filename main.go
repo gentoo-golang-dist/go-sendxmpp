@@ -32,9 +32,6 @@ type configuration struct {
 }
 
 func closeAndExit(client *xmpp.Client, cancel context.CancelFunc, err error) {
-	// Wait for a short time as some messages are not delivered by the server
-	// if the connection is closed immediately after sending a message.
-	time.Sleep(defaultSleepTime * time.Millisecond)
 	cancel()
 	client.Close()
 	if err != nil {
