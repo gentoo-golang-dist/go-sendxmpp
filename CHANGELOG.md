@@ -1,5 +1,7 @@
 # Changelog
 
+## UNRELEASED
+
 ## [v0.8.4] 2024-03-09
 ### Changed
 - Properly handle lost connection.

@@ -5,7 +5,7 @@
 package main
 
 const (
-	version = "0.8.4"
+	version = "0.8.5-dev"
 	// defaults
 	defaultBufferSize    = 100
 	defaultConfigRowSep  = 2
