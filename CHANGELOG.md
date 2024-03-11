@@ -1,6 +1,8 @@
 # Changelog
 
 ## UNRELEASED
+### Changed
+- Properly close stream if `Ctrl+C` is pressed in interactive mode.
 
 ## [v0.8.4] 2024-03-09
 ### Changed
