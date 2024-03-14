@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"log"
 	"runtime"
+	"sync"
 	"time"
 
 	"github.com/beevik/etree"  // BSD-2-clause
@@ -44,9 +45,18 @@ func getIQ(id string, c chan xmpp.IQ, iqc chan xmpp.IQ) {
 	}
 }
 
-func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat, ctx context.Context, cancel context.CancelFunc) {
+func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat, ctx context.Context, cancel context.CancelFunc, mutex *sync.Mutex) {
+	var err error
+	var received interface{}
 	for {
-		received, err := client.Recv()
+		select {
+		case <-ctx.Done():
+			return
+		default:
+			mutex.Lock()
+			received, err = client.Recv()
+			mutex.Unlock()
+		}
 		// Don't print errors if the program is getting shut down,
 		// as the errors might be triggered from trying to read from
 		// a closed connection.
@@ -55,7 +65,8 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat, ctx 
 			return
 		default:
 			if err != nil {
-				closeAndExit(client, cancel, err)
+				mutex.Unlock()
+				closeAndExit(client, cancel, err, mutex)
 			}
 		}
 		switch v := received.(type) {
