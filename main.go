@@ -151,8 +151,7 @@ func main() {
 		// If requested, show version and quit.
 		fmt.Println("go-sendxmpp", version)
 		fmt.Println("Go:", runtime.Version())
-		fmt.Println("OS:", runtime.GOOS)
-		fmt.Println("Arch:", runtime.GOARCH)
+		fmt.Println("System:", runtime.GOOS, "/", runtime.GOARCH)
 		fmt.Println("License: BSD-2-clause")
 		os.Exit(0)
 		// Quit if Ox (OpenPGP for XMPP) is requested for unsupported operations like
