@@ -144,7 +144,7 @@ func main() {
 		os.Exit(0)
 	case *flagVersion:
 		// If requested, show version and quit.
-		fmt.Println("go-sendxmpp", version)
+		fmt.Println("Go-sendxmpp", version)
 		fmt.Println("System:", runtime.GOOS, "/", runtime.GOARCH, "/",
 			runtime.Version())
 		fmt.Println("License: BSD-2-clause")
