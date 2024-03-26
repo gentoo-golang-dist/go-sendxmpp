@@ -3,6 +3,7 @@
 ## UNRELEASED
 ### Changed
 - Properly close stream if `Ctrl+C` is pressed in interactive mode.
+- Properly close stream if `Ctrl+C` is pressed in listening mode.
 - Print OS, architecture and go version for flag `--version`.
 - Improve closing of connection.
 
