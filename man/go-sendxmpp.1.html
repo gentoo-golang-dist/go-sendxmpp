@@ -82,7 +82,7 @@
 
 <p><code>go-sendxmpp [-cdilnt] [-a value] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value]
 [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value]
-[--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--timeout value] [--tls-version value] [-u value]
+[--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--SSDP-off] [--timeout value] [--tls-version value] [-u value]
 [--version] [recipients…]</code></p>
 
 <h2 id="DESCRIPTION">DESCRIPTION</h2>
@@ -191,6 +191,8 @@ To send raw XML to a MUC you have to specify the MUC via <code>-c</code> and go-
 and <strong>SCRAM-SHA-512-PLUS</strong>. You should know what you are doing when using this setting and 
 make sure the chosen mechanism is supported by the server. If not set, go-sendxmpp will use XEP-0474
 to prevent downgrade attacks (needs server support).</dd>
+<dt><code>--SSDP-off</code></dt>
+<dd>Disable XEP-0474: SASL SCRAM Downgrade Protection.</dd>
 <dt>
 <code>--timeout=</code>[<var>value</var>]</dt>
 <dd>Connection timeout in seconds. (Default: 10)</dd>

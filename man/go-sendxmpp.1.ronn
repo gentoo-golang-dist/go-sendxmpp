@@ -5,7 +5,7 @@ go-sendxmpp(1) -- A tool to send messages to an XMPP contact or MUC.
 
 `go-sendxmpp [-cdilnt] [-a value] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value]
 [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value]
-[--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--timeout value] [--tls-version value] [-u value]
+[--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--SSDP-off] [--timeout value] [--tls-version value] [-u value]
 [--version] [recipients…]`
 
 ## DESCRIPTION
@@ -116,6 +116,9 @@ Enforce the use of a certain SCRAM authentication mechanism. Currently go-sendxm
 and **SCRAM-SHA-512-PLUS**. You should know what you are doing when using this setting and 
 make sure the chosen mechanism is supported by the server. If not set, go-sendxmpp will use XEP-0474
 to prevent downgrade attacks (needs server support).
+
+* `--SSDP-off`:
+Disable XEP-0474: SASL SCRAM Downgrade Protection.
 
 * `--timeout=`[<value>]:
 Connection timeout in seconds. (Default: 10)

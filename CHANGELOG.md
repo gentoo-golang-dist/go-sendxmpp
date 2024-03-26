@@ -6,6 +6,7 @@
 - Properly close stream if `Ctrl+C` is pressed in listening mode.
 - Print OS, architecture and go version for flag `--version`.
 - Improve closing of connection (via go-xmpp v0.1.3).
+- New command line flag `SSDP-off` to disable XEP-0474: SASL SCRAM Downgrade Protection (requires go-xmpp > v0.1.3).
 
 ## [v0.8.4] 2024-03-09
 ### Changed
