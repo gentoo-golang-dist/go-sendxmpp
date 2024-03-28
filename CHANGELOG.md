@@ -1,4 +1,5 @@
 # Changelog
+TODO: Replace `> v0.1.3` once next go-xmpp is released.
 
 ## UNRELEASED
 ### Changed
@@ -7,6 +8,7 @@
 - Print OS, architecture and go version for flag `--version`.
 - Improve closing of connection (via go-xmpp v0.1.3).
 - Don't send stanzas that exceed the size limit provided by XEP-0478 (requires go-xmpp > v0.1.3).
+- Fixed hanging forever in stream close if the server doesn't reply with a closing stream element (via go-xmpp > v0.1.3).
 
 ### Added
 - New command line flag `ssdp-off` to disable XEP-0474: SASL SCRAM Downgrade Protection (requires go-xmpp > v0.1.3).
