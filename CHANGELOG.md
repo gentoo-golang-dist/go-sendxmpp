@@ -6,6 +6,9 @@
 - Properly close stream if `Ctrl+C` is pressed in listening mode.
 - Print OS, architecture and go version for flag `--version`.
 - Improve closing of connection (via go-xmpp v0.1.3).
+- Don't send stanzas that exceed the size limit provided by XEP-0478 (requires go-xmpp > v0.1.3).
+
+### Added
 - New command line flag `ssdp-off` to disable XEP-0474: SASL SCRAM Downgrade Protection (requires go-xmpp > v0.1.3).
 
 ## [v0.8.4] 2024-03-09
