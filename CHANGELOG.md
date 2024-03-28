@@ -1,17 +1,16 @@
 # Changelog
-TODO: Replace `> v0.1.3` once next go-xmpp is released.
 
 ## UNRELEASED
 ### Changed
 - Properly close stream if `Ctrl+C` is pressed in interactive mode.
 - Properly close stream if `Ctrl+C` is pressed in listening mode.
 - Print OS, architecture and go version for flag `--version`.
-- Improve closing of connection (via go-xmpp v0.1.3).
-- Don't send stanzas that exceed the size limit provided by XEP-0478 (requires go-xmpp > v0.1.3).
-- Fixed hanging forever in stream close if the server doesn't reply with a closing stream element (via go-xmpp > v0.1.3).
+- Improve closing of connection (via go-xmpp v0.1.4).
+- Don't send stanzas that exceed the size limit provided by XEP-0478 (requires go-xmpp >= v0.1.4).
+- Fixed hanging forever in stream close if the server doesn't reply with a closing stream element (via go-xmpp >= v0.1.4).
 
 ### Added
-- New command line flag `ssdp-off` to disable XEP-0474: SASL SCRAM Downgrade Protection (requires go-xmpp > v0.1.3).
+- New command line flag `ssdp-off` to disable XEP-0474: SASL SCRAM Downgrade Protection (requires go-xmpp >= v0.1.4).
 
 ## [v0.8.4] 2024-03-09
 ### Changed
