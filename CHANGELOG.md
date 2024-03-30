@@ -1,6 +1,8 @@
 # Changelog
 
 ## UNRELEASED
+### Added
+- Add a warning when run by the user *root*.
 
 ## [v0.9.0] 2024-03-28
 ### Changed
