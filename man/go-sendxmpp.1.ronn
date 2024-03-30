@@ -152,7 +152,7 @@ In general it's a good advice to only perform commands as root when it is strict
 the output from commands, that need to be performed as root, with go-sendxmpp without invoking go-sendxmpp by
 root sudo can be used.
 
-In this example there is a user **sendxmpp** with a go-sendxmpp config in it's `$HOME`:
+In this example there is a user **sendxmpp** with a go-sendxmpp config in its `$HOME`:
 
 ```
 # command-that-requires-root|sudo -H -u sendxmpp go-sendxmpp me@example.org
