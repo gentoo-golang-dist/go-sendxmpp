@@ -144,6 +144,21 @@ testing.
 HTTP_PROXY="socks5://127.0.0.1:9050" go-sendxmpp --http-upload file.txt user@example.org
 ```
 
+## TIPS
+
+### USAGE BY ROOT
+
+In general it's a good advice to only perform commands as root when it is strictly necessary. To be able to send
+the output from commands, that need to be performed as root, with go-sendxmpp without invoking go-sendxmpp by
+root sudo can be used.
+
+In this example there is a user **sendxmpp** with a go-sendxmpp config in it's `$HOME`:
+
+```
+# command-that-requires-root|sudo -H -u sendxmpp go-sendxmpp me@example.org
+```
+
+
 ## SHELL COMPLETIONS
 
 ### ZSH

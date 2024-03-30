@@ -58,6 +58,7 @@
     <a href="#DESCRIPTION">DESCRIPTION</a>
     <a href="#OPTIONS">OPTIONS</a>
     <a href="#ENVIRONMENT-VARIABLES">ENVIRONMENT VARIABLES</a>
+    <a href="#TIPS">TIPS</a>
     <a href="#SHELL-COMPLETIONS">SHELL COMPLETIONS</a>
     <a href="#CHAT">CHAT</a>
     <a href="#AUTHOR">AUTHOR</a>
@@ -217,6 +218,20 @@ testing.</p>
 
 <p><code>
 HTTP_PROXY="socks5://127.0.0.1:9050" go-sendxmpp --http-upload file.txt user@example.org
+</code></p>
+
+<h2 id="TIPS">TIPS</h2>
+
+<h3 id="USAGE-BY-ROOT">USAGE BY ROOT</h3>
+
+<p>In general it's a good advice to only perform commands as root when it is strictly necessary. To be able to send
+the output from commands, that need to be performed as root, with go-sendxmpp without invoking go-sendxmpp by
+root sudo can be used.</p>
+
+<p>In this example there is a user <strong>sendxmpp</strong> with a go-sendxmpp config in it's <code>$HOME</code>:</p>
+
+<p><code>
+# command-that-requires-root|sudo -H -u sendxmpp go-sendxmpp me@example.org
 </code></p>
 
 <h2 id="SHELL-COMPLETIONS">SHELL COMPLETIONS</h2>
