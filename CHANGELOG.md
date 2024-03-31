@@ -1,6 +1,9 @@
 # Changelog
 
 ## UNRELEASED
+### Changed
+- Fixed a race condition in receiving stanzas.
+
 ### Added
 - Add a warning when run by the user *root*.
 
