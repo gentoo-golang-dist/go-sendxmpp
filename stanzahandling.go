@@ -47,12 +47,21 @@ func getIQ(id string, c chan xmpp.IQ, iqc chan xmpp.IQ) {
 func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat, ctx context.Context, cancel context.CancelFunc) {
 	var err error
 	var received interface{}
+	r := make(chan interface{})
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		default:
-			received, err = client.Recv()
+			go func() {
+				received, err = client.Recv()
+				r <- received
+			}()
+			select {
+			case <-ctx.Done():
+				return
+			case <-r:
+			}
 		}
 		// Don't print errors if the program is getting shut down,
 		// as the errors might be triggered from trying to read from
