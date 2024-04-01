@@ -53,8 +53,8 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat, ctx 
 		case <-ctx.Done():
 			return
 		default:
+			mutex.Lock()
 			go func() {
-				mutex.Lock()
 				received, err = client.Recv()
 				r <- received
 			}()
