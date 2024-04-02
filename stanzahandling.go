@@ -7,6 +7,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"runtime"
 	"time"
@@ -46,8 +47,8 @@ func getIQ(id string, c chan xmpp.IQ, iqc chan xmpp.IQ) {
 func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
 	for {
 		received, err := client.Recv()
-		if err != nil {
-			fmt.Println(err)
+		if err != nil && err != io.EOF {
+			closeAndExit(client, err)
 		}
 		switch v := received.(type) {
 		case xmpp.Chat:
