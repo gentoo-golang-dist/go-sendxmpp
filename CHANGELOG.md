@@ -2,7 +2,7 @@
 
 ## UNRELEASED
 ### Changed
-- Fixed a race condition in receiving stanzas.
+- Fixed a race condition in receiving stanzas (requires go-xmpp >= v0.1.5).
 
 ### Added
 - Add a warning when run by the user *root*.
