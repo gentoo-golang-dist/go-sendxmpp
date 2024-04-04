@@ -288,7 +288,7 @@ func main() {
 		Host:        server,
 		User:        user,
 		DialTimeout: timeout,
-		Resource:    "go-sendxmpp." + getShortID(),
+		Resource:    "go-sendxmpp",
 		Password:    password,
 		// NoTLS doesn't mean that no TLS is used at all but that instead
 		// of using an encrypted connection to the server (direct TLS)
@@ -302,6 +302,7 @@ func main() {
 		TLSConfig: &tlsConfig,
 		Mechanism: *flagSCRAMPinning,
 		SSDP:      !*flagSSDPOff,
+		UserAgentSW: "go-sendxmpp",
 	}
 
 	// Read message from file.
