@@ -14,6 +14,8 @@ import (
 	"os"
 	"regexp"
 	"strings"
+
+	"github.com/google/uuid" // BSD-3-Clause
 )
 
 func validUTF8(s string) string {
@@ -64,12 +66,7 @@ func getRpad(messageLength int) string {
 }
 
 func getID() string {
-	id := make([]byte, defaultIDBytes)
-	_, err := rand.Read(id)
-	if err != nil {
-		log.Fatal(err)
-	}
-	return fmt.Sprintf("%x-%x-%x", id[0:4], id[4:8], id[8:])
+	return uuid.NewString()
 }
 
 func getShortID() string {
