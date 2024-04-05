@@ -60,7 +60,7 @@ github.com/pborman/getopt/v2
 # github.com/pkg/errors v0.9.1
 ## explicit
 github.com/pkg/errors
-# github.com/xmppo/go-xmpp v0.1.5-0.20240404090514-0324b31f56ee => /home/martin/build/go-xmpp
+# github.com/xmppo/go-xmpp v0.1.5 => /home/martin/build/go-xmpp
 ## explicit; go 1.21.5
 github.com/xmppo/go-xmpp
 # golang.org/x/crypto v0.22.0

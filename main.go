@@ -288,7 +288,7 @@ func main() {
 		Host:        server,
 		User:        user,
 		DialTimeout: timeout,
-		Resource:    "go-sendxmpp",
+		Resource:    "go-sendxmpp" + getShortID(),
 		Password:    password,
 		// NoTLS doesn't mean that no TLS is used at all but that instead
 		// of using an encrypted connection to the server (direct TLS)
@@ -296,12 +296,12 @@ func main() {
 		// set when NoTLS is set go-sendxmpp won't use unencrypted
 		// client-to-server connections.
 		// See https://pkg.go.dev/github.com/xmppo/go-xmpp#Options
-		NoTLS:     !*flagDirectTLS,
-		StartTLS:  !*flagDirectTLS,
-		Debug:     *flagDebug,
-		TLSConfig: &tlsConfig,
-		Mechanism: *flagSCRAMPinning,
-		SSDP:      !*flagSSDPOff,
+		NoTLS:       !*flagDirectTLS,
+		StartTLS:    !*flagDirectTLS,
+		Debug:       *flagDebug,
+		TLSConfig:   &tlsConfig,
+		Mechanism:   *flagSCRAMPinning,
+		SSDP:        !*flagSSDPOff,
 		UserAgentSW: "go-sendxmpp",
 	}
 
