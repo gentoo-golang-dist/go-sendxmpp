@@ -7,12 +7,14 @@ package main
 import (
 	"bytes"
 	"crypto/rand"
+	"errors"
 	"fmt"
 	"log"
 	"math/big"
 	"net/url"
 	"os"
 	"regexp"
+	"runtime"
 	"strings"
 
 	"github.com/google/uuid" // BSD-3-Clause
@@ -48,6 +50,70 @@ func readFile(path string) (*bytes.Buffer, error) {
 		fmt.Println("error while closing file:", err)
 	}
 	return buffer, nil
+}
+
+func getClientID() (string, error) {
+	var clientID string
+	clientIDLoc, err := getClientIDLoc()
+	if err != nil {
+		return "", err
+	}
+	buf, err := readFile(clientIDLoc)
+	if err != nil {
+		clientID = uuid.NewString()
+		file, err := os.Create(clientIDLoc)
+		if err != nil {
+			return "", fmt.Errorf("getClientID: failed to create clientid file: %w", err)
+		}
+		defer file.Close()
+		if runtime.GOOS != "windows" {
+			_ = file.Chmod(os.FileMode(defaultFileRights))
+		} else {
+			_ = file.Chmod(os.FileMode(defaultFileRightsWin))
+		}
+		_, err = file.Write([]byte(clientID))
+		if err != nil {
+			return "", fmt.Errorf("getClientID: failed to write client id file: %w", err)
+		}
+	} else {
+		clientID = buf.String()
+	}
+	return clientID, nil
+}
+
+// TODO: Dedup code by putting detection of dataDir in a separate function and
+// remove it from func oxGetPubKeyLoc oxGetPrivKeyLoc and getClientIDLoc
+func getClientIDLoc() (string, error) {
+	var err error
+	var homeDir, dataDir string
+	switch {
+	case os.Getenv("$XDG_DATA_HOME") != "":
+		dataDir = os.Getenv("$XDG_DATA_HOME")
+	case os.Getenv("$XDG_HOME") != "":
+		homeDir = os.Getenv("$XDG_HOME")
+		dataDir = homeDir + "/.local/share"
+	case os.Getenv("$HOME") != "":
+		homeDir = os.Getenv("$HOME")
+		dataDir = homeDir + "/.local/share"
+	default:
+		homeDir, err = os.UserHomeDir()
+		if err != nil {
+			return strError, fmt.Errorf("getClientIDLoc: failed to determine user dir: %w", err)
+		}
+		if homeDir == "" {
+			return strError, errors.New("getClientIDLoc: received empty string for home directory")
+		}
+		dataDir = homeDir + "/.local/share"
+	}
+	dataDir += "/go-sendxmpp/"
+	if _, err = os.Stat(dataDir); os.IsNotExist(err) {
+		err = os.MkdirAll(dataDir, defaultDirRights)
+		if err != nil {
+			return strError, fmt.Errorf("getClientIDLoc: could not create folder: %w", err)
+		}
+	}
+	dataFile := dataDir + "clientid"
+	return dataFile, nil
 }
 
 func getRpad(messageLength int) string {

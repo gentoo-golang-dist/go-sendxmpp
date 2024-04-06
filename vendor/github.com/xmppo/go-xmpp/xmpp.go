@@ -16,17 +16,20 @@ import (
 	"bufio"
 	"bytes"
 	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha1"
 	"crypto/sha256"
 	"crypto/sha512"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/xml"
 	"errors"
 	"fmt"
 	"hash"
 	"io"
+	"math/big"
 	"net"
 	"net/http"
 	"net/url"
@@ -38,7 +41,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/google/uuid"
 	"golang.org/x/crypto/pbkdf2"
 	"golang.org/x/net/proxy"
 )
@@ -61,6 +63,17 @@ var DefaultConfig = &tls.Config{}
 
 // DebugWriter is the writer used to write debugging output to.
 var DebugWriter io.Writer = os.Stderr
+
+// Cookie is a unique XMPP session identifier
+type Cookie uint64
+
+func getCookie() Cookie {
+	var buf [8]byte
+	if _, err := rand.Reader.Read(buf[:]); err != nil {
+		panic("Failed to read random bytes: " + err.Error())
+	}
+	return Cookie(binary.LittleEndian.Uint64(buf[:]))
+}
 
 // Client holds XMPP connection options
 type Client struct {
@@ -234,6 +247,10 @@ type Options struct {
 	// XEP-0388: XEP-0388: Extensible SASL Profile
 	// Value for device
 	UserAgentDev string
+
+	// XEP-0388: XEP-0388: Extensible SASL Profile
+	// Unique stable identifier for the client installation
+	UserAgentID string
 }
 
 // NewClient establishes a new Client connection based on a set of Options.
@@ -360,6 +377,16 @@ func (c *Client) Close() error {
 	return nil
 }
 
+func cnonce() string {
+	randSize := big.NewInt(0)
+	randSize.Lsh(big.NewInt(1), 64)
+	cn, err := rand.Int(rand.Reader, randSize)
+	if err != nil {
+		return ""
+	}
+	return fmt.Sprintf("%016x", cn)
+}
+
 func (c *Client) init(o *Options) error {
 	var domain string
 	var user string
@@ -409,7 +436,8 @@ func (c *Client) init(o *Options) error {
 	var cbsSlice, mechSlice []string
 	var tlsConn *tls.Conn
 	// Use SASL2 if available
-	if f.Authentication.Mechanism != nil && c.IsEncrypted() {
+	if f.Authentication.Mechanism != nil && c.IsEncrypted() &&
+		o.UserAgentID != "" {
 		sasl2 = true
 		mechSlice = f.Authentication.Mechanism
 		// Detect whether bind2 is available
@@ -542,7 +570,7 @@ func (c *Client) init(o *Options) error {
 			default:
 				return errors.New("unsupported auth mechanism")
 			}
-			clientNonce := uuid.NewString()
+			clientNonce := cnonce()
 			if scramPlus {
 				switch {
 				case tls13 && !serverEndPoint:
@@ -575,7 +603,7 @@ func (c *Client) init(o *Options) error {
 				}
 				fmt.Fprintf(c.stanzaWriter,
 					"<authenticate xmlns='%s' mechanism='%s'><initial-response>%s</initial-response><user-agent id='%s'>%s%s</user-agent>%s</authenticate>\n",
-					nsSASL2, mechanism, base64.StdEncoding.EncodeToString([]byte(clientFirstMessage)), uuid.NewString(), userAgentSW, userAgentDev, bind2Data)
+					nsSASL2, mechanism, base64.StdEncoding.EncodeToString([]byte(clientFirstMessage)), o.UserAgentID, userAgentSW, userAgentDev, bind2Data)
 			} else {
 				fmt.Fprintf(c.stanzaWriter, "<auth xmlns='%s' mechanism='%s'>%s</auth>\n",
 					nsSASL, mechanism, base64.StdEncoding.EncodeToString([]byte(clientFirstMessage)))
@@ -861,13 +889,13 @@ func (c *Client) init(o *Options) error {
 
 	if !bind2 {
 		// Generate a unique cookie
-		cookie := uuid.NewString()
+		cookie := getCookie()
 
 		// Send IQ message asking to bind to the local user name.
 		if o.Resource == "" {
-			fmt.Fprintf(c.stanzaWriter, "<iq type='set' id='%s'><bind xmlns='%s'></bind></iq>\n", cookie, nsBind)
+			fmt.Fprintf(c.stanzaWriter, "<iq type='set' id='%x'><bind xmlns='%s'></bind></iq>\n", cookie, nsBind)
 		} else {
-			fmt.Fprintf(c.stanzaWriter, "<iq type='set' id='%s'><bind xmlns='%s'><resource>%s</resource></bind></iq>\n", cookie, nsBind, o.Resource)
+			fmt.Fprintf(c.stanzaWriter, "<iq type='set' id='%x'><bind xmlns='%s'><resource>%s</resource></bind></iq>\n", cookie, nsBind, o.Resource)
 		}
 		_, val, err = c.next()
 		if err != nil {
@@ -893,8 +921,8 @@ func (c *Client) init(o *Options) error {
 	}
 	if o.Session {
 		// if server support session, open it
-		cookie := uuid.NewString() // generate new id value for session
-		fmt.Fprintf(c.stanzaWriter, "<iq to='%s' type='set' id='%s'><session xmlns='%s'/></iq>\n", xmlEscape(domain), cookie, nsSession)
+		cookie := getCookie() // generate new id value for session
+		fmt.Fprintf(c.stanzaWriter, "<iq to='%s' type='set' id='%x'><session xmlns='%s'/></iq>\n", xmlEscape(domain), cookie, nsSession)
 	}
 
 	// We're connected and can now receive and send messages.
@@ -1294,7 +1322,7 @@ func (c *Client) Send(chat Chat) (n int, err error) {
 
 	chat.Text = validUTF8(chat.Text)
 	stanza := fmt.Sprintf("<message to='%s' type='%s' id='%s' xml:lang='en'>"+subtext+"<body>%s</body>"+oobtext+thdtext+"</message>\n",
-		xmlEscape(chat.Remote), xmlEscape(chat.Type), uuid.NewString(), xmlEscape(chat.Text))
+		xmlEscape(chat.Remote), xmlEscape(chat.Type), cnonce(), xmlEscape(chat.Text))
 	if c.LimitMaxBytes != 0 && len(stanza) > c.LimitMaxBytes {
 		return 0, fmt.Errorf("stanza size (%v bytes) exceeds server limit (%v bytes)",
 			len(stanza), c.LimitMaxBytes)
@@ -1317,7 +1345,7 @@ func (c *Client) SendOOB(chat Chat) (n int, err error) {
 		oobtext += `</x>`
 	}
 	stanza := fmt.Sprintf("<message to='%s' type='%s' id='%s' xml:lang='en'>"+oobtext+thdtext+"</message>\n",
-		xmlEscape(chat.Remote), xmlEscape(chat.Type), uuid.NewString())
+		xmlEscape(chat.Remote), xmlEscape(chat.Type), cnonce())
 	if c.LimitMaxBytes != 0 && len(stanza) > c.LimitMaxBytes {
 		return 0, fmt.Errorf("stanza size (%v bytes) exceeds server limit (%v bytes)",
 			len(stanza), c.LimitMaxBytes)
