@@ -263,7 +263,7 @@ func main() {
 	// Timeout
 	timeout := time.Duration(*flagTimeout) * time.Second
 
-	clientID, err := getClientID()
+	clientID, err := getClientID(user)
 	if err != nil {
 		fmt.Println(err)
 	}

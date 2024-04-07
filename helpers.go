@@ -52,9 +52,10 @@ func readFile(path string) (*bytes.Buffer, error) {
 	return buffer, nil
 }
 
-func getClientID() (string, error) {
+func getClientID(jid string) (string, error) {
 	var clientID string
-	clientIDLoc, err := getClientIDLoc()
+	folder := strings.Replace(strings.Replace(jid, "@", "_at_", -1), ".", "_", -1)
+	clientIDLoc, err := getClientIDLoc(folder)
 	if err != nil {
 		return strError, err
 	}
@@ -116,8 +117,8 @@ func getDataPath(folder string) (string, error) {
 	return dataDir, nil
 }
 
-func getClientIDLoc() (string, error) {
-	dataDir, err := getDataPath("")
+func getClientIDLoc(folder string) (string, error) {
+	dataDir, err := getDataPath(folder)
 	if err != nil {
 		return strError, fmt.Errorf("getClientIDLoc: %w", err)
 	}
