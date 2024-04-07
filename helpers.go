@@ -56,14 +56,14 @@ func getClientID() (string, error) {
 	var clientID string
 	clientIDLoc, err := getClientIDLoc()
 	if err != nil {
-		return "", err
+		return strError, err
 	}
 	buf, err := readFile(clientIDLoc)
 	if err != nil {
 		clientID = uuid.NewString()
 		file, err := os.Create(clientIDLoc)
 		if err != nil {
-			return "", fmt.Errorf("getClientID: failed to create clientid file: %w", err)
+			return strError, fmt.Errorf("getClientID: failed to create clientid file: %w", err)
 		}
 		defer file.Close()
 		if runtime.GOOS != "windows" {
@@ -73,7 +73,7 @@ func getClientID() (string, error) {
 		}
 		_, err = file.Write([]byte(clientID))
 		if err != nil {
-			return "", fmt.Errorf("getClientID: failed to write client id file: %w", err)
+			return strError, fmt.Errorf("getClientID: failed to write client id file: %w", err)
 		}
 	} else {
 		clientID = buf.String()
@@ -81,9 +81,7 @@ func getClientID() (string, error) {
 	return clientID, nil
 }
 
-// TODO: Dedup code by putting detection of dataDir in a separate function and
-// remove it from func oxGetPubKeyLoc oxGetPrivKeyLoc and getClientIDLoc
-func getClientIDLoc() (string, error) {
+func getDataPath(folder string) (string, error) {
 	var err error
 	var homeDir, dataDir string
 	switch {
@@ -98,19 +96,30 @@ func getClientIDLoc() (string, error) {
 	default:
 		homeDir, err = os.UserHomeDir()
 		if err != nil {
-			return strError, fmt.Errorf("getClientIDLoc: failed to determine user dir: %w", err)
+			return strError, fmt.Errorf("getDataPath: failed to determine user dir: %w", err)
 		}
 		if homeDir == "" {
-			return strError, errors.New("getClientIDLoc: received empty string for home directory")
+			return strError, errors.New("getDataPath: received empty string for home directory")
 		}
 		dataDir = homeDir + "/.local/share"
 	}
-	dataDir += "/go-sendxmpp/"
+	if folder != "" && !strings.HasSuffix(folder, "/") {
+		folder = fmt.Sprintf("%s/", folder)
+	}
+	dataDir = fmt.Sprintf("%s/go-sendxmpp/%s", dataDir, folder)
 	if _, err = os.Stat(dataDir); os.IsNotExist(err) {
 		err = os.MkdirAll(dataDir, defaultDirRights)
 		if err != nil {
-			return strError, fmt.Errorf("getClientIDLoc: could not create folder: %w", err)
+			return strError, fmt.Errorf("getDataPath: could not create folder: %w", err)
 		}
+	}
+	return dataDir, nil
+}
+
+func getClientIDLoc() (string, error) {
+	dataDir, err := getDataPath("")
+	if err != nil {
+		return strError, fmt.Errorf("getClientIDLoc: %w", err)
 	}
 	dataFile := dataDir + "clientid"
 	return dataFile, nil
