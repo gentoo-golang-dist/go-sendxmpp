@@ -63,7 +63,7 @@ func getClientID() (string, error) {
 		clientID = uuid.NewString()
 		file, err := os.Create(clientIDLoc)
 		if err != nil {
-			return strError, fmt.Errorf("getClientID: failed to create clientid file: %w", err)
+			return strEmpty, fmt.Errorf("getClientID: failed to create clientid file: %w", err)
 		}
 		defer file.Close()
 		if runtime.GOOS != "windows" {
@@ -73,7 +73,7 @@ func getClientID() (string, error) {
 		}
 		_, err = file.Write([]byte(clientID))
 		if err != nil {
-			return strError, fmt.Errorf("getClientID: failed to write client id file: %w", err)
+			return strEmpty, fmt.Errorf("getClientID: failed to write client id file: %w", err)
 		}
 	} else {
 		clientID = buf.String()
