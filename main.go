@@ -263,11 +263,6 @@ func main() {
 	// Timeout
 	timeout := time.Duration(*flagTimeout) * time.Second
 
-	clientID, err := getClientID(user)
-	if err != nil {
-		fmt.Println(err)
-	}
-
 	// Use ALPN
 	var tlsConfig tls.Config
 	tlsConfig.ServerName = user[strings.Index(user, "@")+1:]
@@ -308,7 +303,6 @@ func main() {
 		Mechanism:   *flagSCRAMPinning,
 		SSDP:        !*flagSSDPOff,
 		UserAgentSW: "go-sendxmpp",
-		UserAgentID: clientID,
 	}
 
 	// Read message from file.
