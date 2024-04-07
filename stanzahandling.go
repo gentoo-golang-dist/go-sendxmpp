@@ -52,6 +52,7 @@ func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
 				closeAndExit(client, err)
 				return
 			}
+			closeAndExit(client, fmt.Errorf("rcvStanzas: server closed stream"))
 			return
 		}
 		switch v := received.(type) {
