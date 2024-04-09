@@ -7,6 +7,7 @@ package main
 import (
 	"bytes"
 	"crypto/rand"
+	"errors"
 	"fmt"
 	"log"
 	"math/big"
@@ -14,6 +15,8 @@ import (
 	"os"
 	"regexp"
 	"strings"
+
+	"github.com/google/uuid" // BSD-3-Clause
 )
 
 func validUTF8(s string) string {
@@ -48,6 +51,41 @@ func readFile(path string) (*bytes.Buffer, error) {
 	return buffer, nil
 }
 
+func getDataPath(folder string) (string, error) {
+	var err error
+	var homeDir, dataDir string
+	switch {
+	case os.Getenv("$XDG_DATA_HOME") != "":
+		dataDir = os.Getenv("$XDG_DATA_HOME")
+	case os.Getenv("$XDG_HOME") != "":
+		homeDir = os.Getenv("$XDG_HOME")
+		dataDir = homeDir + "/.local/share"
+	case os.Getenv("$HOME") != "":
+		homeDir = os.Getenv("$HOME")
+		dataDir = homeDir + "/.local/share"
+	default:
+		homeDir, err = os.UserHomeDir()
+		if err != nil {
+			return strError, fmt.Errorf("getDataPath: failed to determine user dir: %w", err)
+		}
+		if homeDir == "" {
+			return strError, errors.New("getDataPath: received empty string for home directory")
+		}
+		dataDir = homeDir + "/.local/share"
+	}
+	if folder != "" && !strings.HasSuffix(folder, "/") {
+		folder = fmt.Sprintf("%s/", folder)
+	}
+	dataDir = fmt.Sprintf("%s/go-sendxmpp/%s", dataDir, folder)
+	if _, err = os.Stat(dataDir); os.IsNotExist(err) {
+		err = os.MkdirAll(dataDir, defaultDirRights)
+		if err != nil {
+			return strError, fmt.Errorf("getDataPath: could not create folder: %w", err)
+		}
+	}
+	return dataDir, nil
+}
+
 func getRpad(messageLength int) string {
 	rpadRunes := []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
 	length := defaultRpadMultiple - messageLength%defaultRpadMultiple
@@ -64,12 +102,7 @@ func getRpad(messageLength int) string {
 }
 
 func getID() string {
-	id := make([]byte, defaultIDBytes)
-	_, err := rand.Read(id)
-	if err != nil {
-		log.Fatal(err)
-	}
-	return fmt.Sprintf("%x-%x-%x", id[0:4], id[4:8], id[8:])
+	return uuid.NewString()
 }
 
 func getShortID() string {

@@ -296,12 +296,13 @@ func main() {
 		// set when NoTLS is set go-sendxmpp won't use unencrypted
 		// client-to-server connections.
 		// See https://pkg.go.dev/github.com/xmppo/go-xmpp#Options
-		NoTLS:     !*flagDirectTLS,
-		StartTLS:  !*flagDirectTLS,
-		Debug:     *flagDebug,
-		TLSConfig: &tlsConfig,
-		Mechanism: *flagSCRAMPinning,
-		SSDP:      !*flagSSDPOff,
+		NoTLS:       !*flagDirectTLS,
+		StartTLS:    !*flagDirectTLS,
+		Debug:       *flagDebug,
+		TLSConfig:   &tlsConfig,
+		Mechanism:   *flagSCRAMPinning,
+		SSDP:        !*flagSSDPOff,
+		UserAgentSW: "go-sendxmpp",
 	}
 
 	// Read message from file.

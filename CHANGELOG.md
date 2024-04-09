@@ -6,6 +6,7 @@
 
 ### Added
 - Add a warning when run by the user *root*.
+- Add support for SASL2 and BIND2 (via go-xmpp > v0.1.5).
 
 ## [v0.9.0] 2024-03-28
 ### Changed
