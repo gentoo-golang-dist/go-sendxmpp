@@ -92,6 +92,7 @@ func main() {
 		message, user, server, password, alias string
 		oxPrivKey                              *crypto.Key
 		recipients                             []recipientsType
+		fast                                   xmpp.Fast
 	)
 
 	// Define command line flags.
@@ -268,6 +269,13 @@ func main() {
 		fmt.Println(err)
 	}
 
+	fast, _ = getFastData(user, password)
+	// Reset FAST token and mechanism if expired.
+	if time.Now().After(fast.Expiry) {
+		fast.Token = ""
+		fast.Mechanism = ""
+	}
+
 	// Use ALPN
 	var tlsConfig tls.Config
 	tlsConfig.ServerName = user[strings.Index(user, "@")+1:]
@@ -288,12 +296,14 @@ func main() {
 		os.Exit(0)
 	}
 
+	resource := "go-sendxmpp." + getShortID()
+
 	// Set XMPP connection options.
 	options := xmpp.Options{
 		Host:        server,
 		User:        user,
 		DialTimeout: timeout,
-		Resource:    "go-sendxmpp." + getShortID(),
+		Resource:    resource,
 		Password:    password,
 		// NoTLS doesn't mean that no TLS is used at all but that instead
 		// of using an encrypted connection to the server (direct TLS)
@@ -301,14 +311,16 @@ func main() {
 		// set when NoTLS is set go-sendxmpp won't use unencrypted
 		// client-to-server connections.
 		// See https://pkg.go.dev/github.com/xmppo/go-xmpp#Options
-		NoTLS:       !*flagDirectTLS,
-		StartTLS:    !*flagDirectTLS,
-		Debug:       *flagDebug,
-		TLSConfig:   &tlsConfig,
-		Mechanism:   *flagSCRAMPinning,
-		SSDP:        !*flagSSDPOff,
-		UserAgentSW: "go-sendxmpp",
-		UserAgentID: clientID,
+		NoTLS:         !*flagDirectTLS,
+		StartTLS:      !*flagDirectTLS,
+		Debug:         *flagDebug,
+		TLSConfig:     &tlsConfig,
+		Mechanism:     *flagSCRAMPinning,
+		SSDP:          !*flagSSDPOff,
+		UserAgentSW:   resource,
+		UserAgentID:   clientID,
+		FastToken:     fast.Token,
+		FastMechanism: fast.Mechanism,
 	}
 
 	// Read message from file.
@@ -354,6 +366,17 @@ func main() {
 	client, err := connect(options, *flagDirectTLS)
 	if err != nil {
 		log.Fatal(err)
+	}
+
+	// Store fast token if a new one is received.
+	if client.Fast.Token != "" && client.Fast.Token != fast.Token {
+		fast.Token = client.Fast.Token
+		fast.Mechanism = client.Fast.Mechanism
+		fast.Expiry = client.Fast.Expiry
+		err := writeFastData(user, password, fast)
+		if err != nil {
+			fmt.Println(err)
+		}
 	}
 
 	iqc := make(chan xmpp.IQ, defaultBufferSize)

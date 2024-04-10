@@ -6,6 +6,7 @@
 
 ### Added
 - Add support for SASL2 and BIND2 (via go-xmpp > v0.1.5).
+- Add support for FAST authentication (via go-xmpp > v0.1.5).
 - Add a warning when run by the user *root*.
 
 ## [v0.9.0] 2024-03-28
