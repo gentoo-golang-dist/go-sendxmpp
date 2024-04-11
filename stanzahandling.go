@@ -5,6 +5,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -44,15 +45,34 @@ func getIQ(id string, c chan xmpp.IQ, iqc chan xmpp.IQ) {
 	}
 }
 
-func rcvStanzas(client *xmpp.Client, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
+func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
+	var received interface{}
+	var err error
 	for {
-		received, err := client.Recv()
-		if err != nil {
-			if err != io.EOF {
-				closeAndExit(client, err)
+		r := make(chan interface{})
+		e := make(chan error)
+		go func() {
+			for {
+				rcv, err := client.Recv()
+				if err != nil {
+					e <- err
+				} else {
+					r <- rcv
+				}
+			}
+		}()
+		select {
+		case <-ctx.Done():
+			return
+		case err = <-e:
+			if err != nil {
+				if err != io.EOF {
+					closeAndExit(client, err)
+					return
+				}
 				return
 			}
-			return
+		case received = <-r:
 		}
 		switch v := received.(type) {
 		case xmpp.Chat:
