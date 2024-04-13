@@ -1,12 +1,12 @@
 # Changelog
 
-## UNRELEASED
+## [v0.10.0] 2024-04-13
 ### Changed
 - Fixed a race condition in receiving stanzas (requires go-xmpp >= v0.1.5).
 
 ### Added
-- Add support for SASL2 and BIND2 (via go-xmpp > v0.1.5).
-- Add support for FAST authentication (via go-xmpp > v0.1.5).
+- Add support for SASL2 and BIND2 (via go-xmpp >= v0.2.0).
+- Add support for FAST authentication (via go-xmpp >= v0.2.0).
 - Add a warning when run by the user *root*.
 
 ## [v0.9.0] 2024-03-28
