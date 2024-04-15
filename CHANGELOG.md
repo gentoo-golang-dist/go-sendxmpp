@@ -1,6 +1,8 @@
 # Changelog
 
 ## UNRELEASED
+### Changed
+- Move private Ox key into JID folder in ~/.local/share/go-sendxmpp.
 
 ## [v0.10.0] 2024-04-13
 ### Changed
