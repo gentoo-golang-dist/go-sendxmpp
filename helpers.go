@@ -243,5 +243,5 @@ func getID() string {
 }
 
 func getShortID() string {
-	return uuid.NewString()[:4]
+	return uuid.NewString()[:6]
 }
