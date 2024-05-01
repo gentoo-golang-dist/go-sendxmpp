@@ -4,6 +4,9 @@
 ### Changed
 - Move private Ox key into JID folder in ~/.local/share/go-sendxmpp.
 
+### Added
+- Add new parameter `--subject`.
+
 ## [v0.10.0] 2024-04-13
 ### Changed
 - Fixed a race condition in receiving stanzas (requires go-xmpp >= v0.1.5).

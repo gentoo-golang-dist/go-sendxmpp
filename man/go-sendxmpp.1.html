@@ -83,8 +83,8 @@
 
 <p><code>go-sendxmpp [-cdilnt] [-a value] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value]
 [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value]
-[--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--ssdp-off] [--timeout value] [--tls-version value] [-u value]
-[--version] [recipients…]</code></p>
+[--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--timeout value]
+[--tls-version value] [-u value] [--version] [recipients…]</code></p>
 
 <h2 id="DESCRIPTION">DESCRIPTION</h2>
 
@@ -195,6 +195,9 @@ to prevent downgrade attacks (needs server support).</dd>
 <dt><code>--ssdp-off</code></dt>
 <dd>Disable XEP-0474: SASL SCRAM Downgrade Protection.</dd>
 <dt>
+<code>-s</code>, <code>--subject</code>=[<var>value</var>]</dt>
+<dd>Set message subject.</dd>
+<dt>
 <code>--timeout=</code>[<var>value</var>]</dt>
 <dd>Connection timeout in seconds. (Default: 10)</dd>
 <dt>
@@ -279,7 +282,7 @@ License: BSD 2-clause License</p>
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>
-    <li class='tc'>April 2024</li>
+    <li class='tc'>May 2024</li>
     <li class='tr'>go-sendxmpp(1)</li>
   </ol>
 

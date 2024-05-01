@@ -5,8 +5,8 @@ go-sendxmpp(1) -- A tool to send messages to an XMPP contact or MUC.
 
 `go-sendxmpp [-cdilnt] [-a value] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value]
 [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value]
-[--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--ssdp-off] [--timeout value] [--tls-version value] [-u value]
-[--version] [recipients…]`
+[--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--timeout value]
+[--tls-version value] [-u value] [--version] [recipients…]`
 
 ## DESCRIPTION
 
@@ -119,6 +119,9 @@ to prevent downgrade attacks (needs server support).
 
 * `--ssdp-off`:
 Disable XEP-0474: SASL SCRAM Downgrade Protection.
+
+* `-s`, `--subject`=[<value>]:
+Set message subject.
 
 * `--timeout=`[<value>]:
 Connection timeout in seconds. (Default: 10)

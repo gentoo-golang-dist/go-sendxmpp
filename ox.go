@@ -669,7 +669,7 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string)
 	return pubKeyRing, nil
 }
 
-func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, keyRing *crypto.KeyRing, message string) (string, error) {
+func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, keyRing *crypto.KeyRing, message string, subject string) (string, error) {
 	if message == "" {
 		return "", nil
 	}
@@ -696,6 +696,10 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, key
 	oxCryptMessageScRpad := oxCryptMessageSc.CreateElement("rpad")
 	oxCryptMessageScRpad.CreateText(getRpad(len(message)))
 	oxCryptMessageScPayload := oxCryptMessageSc.CreateElement("payload")
+	if subject != "" {
+		oxCryptMessageScPayloadSub := oxCryptMessageScPayload.CreateElement("subject")
+		oxCryptMessageScPayloadSub.CreateText(subject)
+	}
 	oxCryptMessageScPayloadBody := oxCryptMessageScPayload.CreateElement("body")
 	oxCryptMessageScPayloadBody.CreateAttr("xmlns", nsJabberClient)
 	oxCryptMessageScPayloadBody.CreateText(message)

@@ -136,6 +136,7 @@ func main() {
 	flagHeadline := getopt.BoolLong("headline", 0, "Send message as type headline.")
 	flagSCRAMPinning := getopt.StringLong("scram-mech-pinning", 0, "", "Enforce the use of a certain SCRAM authentication mechanism.")
 	flagSSDPOff := getopt.BoolLong("ssdp-off", 0, "Disable XEP-0474: SASL SCRAM Downgrade Protection.")
+	flagSubject := getopt.StringLong("subject", 's', "", "Set message subject.")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -581,7 +582,7 @@ func main() {
 						continue
 					}
 					oxMessage, err := oxEncrypt(client, oxPrivKey,
-						recipient.Jid, recipient.OxKeyRing, message)
+						recipient.Jid, recipient.OxKeyRing, message, *flagSubject)
 					if err != nil {
 						fmt.Println("Ox: couldn't encrypt to",
 							recipient.Jid)
@@ -596,6 +597,7 @@ func main() {
 					_, err = client.Send(xmpp.Chat{
 						Remote: recipient.Jid,
 						Type:   msgType, Text: message,
+						Subject: *flagSubject,
 					})
 					if err != nil {
 						cancel()
@@ -692,6 +694,7 @@ func main() {
 				_, err = client.Send(xmpp.Chat{
 					Remote: recipient.Jid,
 					Type:   msgType, Ooburl: message, Text: message,
+					Subject: *flagSubject,
 				})
 				if err != nil {
 					fmt.Println("Couldn't send message to",
@@ -700,9 +703,15 @@ func main() {
 			// (Hopefully) temporary workaround due to go-xmpp choking on URL encoding.
 			// Once this is fixed in the lib the http-upload case above can be reused.
 			case *flagOOBFile != "":
-				_, err = client.SendOrg("<message to='" + recipient.Jid + "' type='" +
-					msgType + "'><body>" + message + "</body><x xmlns='jabber:x:oob'><url>" +
-					message + "</url></x></message>")
+				var msg string
+				if *flagSubject != "" {
+					msg = fmt.Sprintf("<message to='%s' type='%s'><subject>%s</subject><body>%s</body><x xmlns='jabber:x:oob'><url>%s</url></x></message>",
+						recipient.Jid, msgType, *flagSubject, message, message)
+				} else {
+					msg = fmt.Sprintf("<message to='%s' type='%s'><body>%s</body><x xmlns='jabber:x:oob'><url>%s</url></x></message>",
+						recipient.Jid, msgType, message, message)
+				}
+				_, err = client.SendOrg(msg)
 				if err != nil {
 					fmt.Println("Couldn't send message to",
 						recipient.Jid)
@@ -712,7 +721,7 @@ func main() {
 					continue
 				}
 				oxMessage, err := oxEncrypt(client, oxPrivKey,
-					recipient.Jid, recipient.OxKeyRing, message)
+					recipient.Jid, recipient.OxKeyRing, message, *flagSubject)
 				if err != nil {
 					fmt.Println("Ox: couldn't encrypt to", recipient.Jid)
 					continue
@@ -726,6 +735,7 @@ func main() {
 				_, err = client.Send(xmpp.Chat{
 					Remote: recipient.Jid,
 					Type:   msgType, Text: message,
+					Subject: *flagSubject,
 				})
 				if err != nil {
 					cancel()
