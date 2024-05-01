@@ -37,7 +37,10 @@ func validUTF8(s string) string {
 func validURI(s string) (*url.URL, error) {
 	// Check if URI is valid
 	uri, err := url.ParseRequestURI(s)
-	return uri, fmt.Errorf("validURI: %w", err)
+	if err != nil {
+		return uri, fmt.Errorf("validURI: %w", err)
+	}
+	return uri, nil
 }
 
 func readFile(path string) (*bytes.Buffer, error) {
