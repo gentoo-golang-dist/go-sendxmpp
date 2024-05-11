@@ -321,6 +321,7 @@ func main() {
 		SSDP:          !*flagSSDPOff,
 		UserAgentSW:   resource,
 		UserAgentID:   clientID,
+		Fast:          true,
 		FastToken:     fast.Token,
 		FastMechanism: fast.Mechanism,
 	}
