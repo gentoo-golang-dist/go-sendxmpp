@@ -8,7 +8,7 @@ require (
 	github.com/gabriel-vasile/mimetype v1.4.3
 	github.com/google/uuid v1.6.0
 	github.com/pborman/getopt/v2 v2.1.0
-	github.com/xmppo/go-xmpp v0.2.0
+	github.com/xmppo/go-xmpp v0.2.1-0.20240511130541-e9123cc4b3f1
 	golang.org/x/crypto v0.23.0
 	salsa.debian.org/mdosch/xmppsrv v0.2.6
 )
