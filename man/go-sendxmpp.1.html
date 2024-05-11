@@ -81,7 +81,7 @@
 </p>
 <h2 id="SYNOPSIS">SYNOPSIS</h2>
 
-<p><code>go-sendxmpp [-cdilnt] [-a value] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value]
+<p><code>go-sendxmpp [-cdilnt] [-a value] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value]
 [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value]
 [--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--timeout value]
 [--tls-version value] [-u value] [--version] [recipients…]</code></p>
@@ -108,6 +108,8 @@ file location is specified with <code>-f</code> or <code>--file</code>.</p>
 <code>-d</code>, <code>--debug</code>
 </dt>
 <dd>Show debugging info.</dd>
+<dt><code>--fast-off</code></dt>
+<dd>Disable XEP-0484: Fast Authentication Streamlining Tokens.</dd>
 <dt>
 <code>-f</code>, <code>--file</code>=[<var>value</var>]</dt>
 <dd>Set configuration file. (Default: ~/.config/go-sendxmpp/config)</dd>
