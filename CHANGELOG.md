@@ -6,7 +6,7 @@
 
 ### Added
 - Add new parameter `--subject`.
-- Added flag `--fast-off` to disable XEP-0484: Fast Authentication Streamlining Tokens (requires go-xmpp > 0.2.0).
+- Added flag `--fast-off` to disable XEP-0484: Fast Authentication Streamlining Tokens (requires go-xmpp >= 0.2.1).
 
 ## [v0.10.0] 2024-04-13
 ### Changed
