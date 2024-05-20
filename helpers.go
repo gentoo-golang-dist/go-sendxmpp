@@ -10,7 +10,6 @@ import (
 	"crypto/cipher"
 	"crypto/rand"
 	"encoding/gob"
-	"errors"
 	"fmt"
 	"log"
 	"math/big"
@@ -200,7 +199,7 @@ func getDataPath(folder string) (string, error) {
 			return strError, fmt.Errorf("getDataPath: failed to determine user dir: %w", err)
 		}
 		if homeDir == "" {
-			return strError, errors.New("getDataPath: received empty string for home directory")
+			return strError, fmt.Errorf("getDataPath: received empty string for home directory")
 		}
 		dataDir = homeDir + "/.local/share"
 	}

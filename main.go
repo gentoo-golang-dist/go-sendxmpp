@@ -8,7 +8,6 @@ import (
 	"bufio"
 	"context"
 	"crypto/tls"
-	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -568,7 +567,7 @@ func main() {
 				default:
 					if err != nil {
 						cancel()
-						closeAndExit(client, errors.New("failed to read from stdin"))
+						closeAndExit(client, fmt.Errorf("failed to read from stdin"))
 					}
 				}
 			}

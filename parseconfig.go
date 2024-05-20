@@ -6,7 +6,6 @@ package main
 
 import (
 	"bufio"
-	"errors"
 	"fmt"
 	"log"
 	"os"
@@ -26,7 +25,7 @@ func findConfig() (string, error) {
 	// Get home directory.
 	home := curUser.HomeDir
 	if home == "" {
-		return "", errors.New("no home directory found")
+		return "", fmt.Errorf("findConfig: no home directory found")
 	}
 	osConfigDir := os.Getenv("$XDG_CONFIG_HOME")
 	if osConfigDir == "" {
@@ -45,7 +44,7 @@ func findConfig() (string, error) {
 			return r, nil
 		}
 	}
-	return "", errors.New("no configuration file found")
+	return "", fmt.Errorf("findConfig: no configuration file found")
 }
 
 // Opens the config file and returns the specified values
@@ -77,8 +76,7 @@ func parseConfig(configPath string) (configuration, error) {
 		perm := info.Mode().Perm()
 		permissions := strconv.FormatInt(int64(perm), 8)
 		if permissions != "600" && permissions != "640" && permissions != "440" && permissions != "400" {
-			return output, errors.New("Wrong permissions for " + configPath + ": " +
-				permissions + " instead of 400, 440, 600 or 640.")
+			return output, fmt.Errorf("parseConfig: wrong permissions for %s: %s instead of 400, 440, 600 or 640.", configPath, permissions)
 		}
 	}
 
@@ -154,7 +152,7 @@ func parseConfig(configPath string) (configuration, error) {
 		// Check if the username is a valid JID now
 		output.username, err = MarshalJID(output.username)
 		if err != nil {
-			return output, errors.New("invalid username/JID: " + output.username)
+			return output, fmt.Errorf("parseConfig: invalid username/JID: %s", output.username)
 		}
 	}
 

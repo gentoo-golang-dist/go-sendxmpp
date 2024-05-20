@@ -6,7 +6,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -30,7 +29,7 @@ func sendIQ(client *xmpp.Client, iqc chan xmpp.IQ, target string, iQtype string,
 	select {
 	case iq = <-c:
 	case <-time.After(60 * time.Second):
-		return iq, errors.New("sendIQ: server didn't reply to IQ: " + content)
+		return iq, fmt.Errorf("sendIQ: server didn't reply to IQ: %s", content)
 	}
 	return iq, nil
 }
