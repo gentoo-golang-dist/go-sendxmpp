@@ -57,6 +57,7 @@ func readMessage(messageFilePath string) (string, error) {
 	if err != nil {
 		return output, fmt.Errorf("readMessage: %w", err)
 	}
+	defer file.Close()
 	scanner := bufio.NewScanner(file)
 	scanner.Split(bufio.ScanLines)
 	for scanner.Scan() {
@@ -71,11 +72,6 @@ func readMessage(messageFilePath string) (string, error) {
 		if err != io.EOF {
 			return "", fmt.Errorf("readMessage: %w", err)
 		}
-	}
-
-	err = file.Close()
-	if err != nil {
-		fmt.Println("error while closing file:", err)
 	}
 
 	return output, nil
