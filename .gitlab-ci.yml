@@ -55,7 +55,7 @@ compile:
     - env GOOS=linux GOARCH=arm64 go build -buildmode=pie -ldflags "-s -w -extldflags '-static'" -o $CI_PROJECT_DIR/linux-arm64/go-sendxmpp
     - upx $CI_PROJECT_DIR/linux-arm64/go-sendxmpp || true
     - env GOOS=windows GOARCH=amd64 go build -buildmode=pie -ldflags "-s -w -extldflags '-static'" -o $CI_PROJECT_DIR/win64/go-sendxmpp.exe
-    - upx $CI_PROJECT_DIR/win64/go-sendxmpp || true
+    - upx $CI_PROJECT_DIR/win64/go-sendxmpp.exe || true
   artifacts:
     paths:
       - linux-amd64/go-sendxmpp
