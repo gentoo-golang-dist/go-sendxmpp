@@ -1,6 +1,6 @@
 # Changelog
 
-## UNRELEASED
+## [v0.11.0] 2024-05-29
 ### Changed
 - Move private Ox key into JID folder in ~/.local/share/go-sendxmpp.
 - Use `fmt.Errorf()` instead of `errors.New()` to create new error messages.
