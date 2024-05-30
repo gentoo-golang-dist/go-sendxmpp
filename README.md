@@ -156,6 +156,11 @@ Send file changes to two groupchats (`-c`) using a configuration file.
 ```bash
 tail -f example.log | ./go-sendxmpp -cif ./sendxmpp chat1@conference.example.com chat2@conference.example.com
 ```
+Send a notification if a long running process finishes.
+
+```bash
+waitpid $(pidof -s rsync) && echo "Rsync finished successfully."|go-sendxmpp recipient@example.com || echo "Rsync failed."|go-sendxmpp recipient@example.com
+```
 
 ### shell completion
 
