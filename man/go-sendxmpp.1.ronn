@@ -103,9 +103,6 @@ Import an existing private OpenPGP key.
 * `--ox-passphrase`=[<value>]:
 Passphrase for locking and unlocking the private OpenPGP key.
 
-* `--tls-version`=[<value>]:
-Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2), 13 (TLSv1.3) (Default: 12)
-
 * `-p`, `--password`=[<value>]:
 Password for XMPP account.
 
@@ -131,6 +128,9 @@ Connection timeout in seconds. (Default: 10)
 
 * `-t`, `--tls`:
 Use direct TLS.
+
+* `--tls-version`=[<value>]:
+Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2), 13 (TLSv1.3) (Default: 12)
 
 * `-u`, `--username`=[<value>]:
 Username for XMPP account (JID).
