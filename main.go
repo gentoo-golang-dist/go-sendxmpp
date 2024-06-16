@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ProtonMail/gopenpgp/v2/crypto" // MIT License
+	"github.com/ProtonMail/gopenpgp/v3/crypto" // MIT License
 	"github.com/pborman/getopt/v2"             // BSD-3-Clause
 	"github.com/xmppo/go-xmpp"                 // BSD-3-Clause
 )

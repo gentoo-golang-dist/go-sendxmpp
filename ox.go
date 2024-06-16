@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ProtonMail/gopenpgp/v2/crypto" // MIT License
+	"github.com/ProtonMail/gopenpgp/v3/crypto" // MIT License
 	"github.com/beevik/etree"                  // BSD-2-clause
 	"github.com/xmppo/go-xmpp"                 // BSD-3-Clause
 )
@@ -92,7 +92,7 @@ func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user string, 
 	if err != nil {
 		return strError, time.Now(), err
 	}
-	decryptMsg, err := keyRing.Decrypt(oxMsg, senderKeyRing, crypto.GetUnixTime())
+	decryptMsg, err := keyRing.Decrypt(oxMsg, senderKeyRing, time.Now().Unix())
 	if err != nil {
 		return strError, time.Now(), err
 	}
@@ -390,7 +390,7 @@ func oxGetPrivKey(jid string, passphrase string) (*crypto.Key, error) {
 	if isLocked {
 		log.Fatal("Ox: private key is locked.")
 	}
-	if key.IsExpired() {
+	if key.IsExpired(time.Now().Unix()) {
 		return nil, fmt.Errorf("Ox: private key is expired: %s", key.GetFingerprint())
 	}
 	return key, nil
