@@ -1,6 +1,8 @@
 # Changelog
 
 ## UNRELEASED
+### Changed
+- Fix Ox encryption in interactive mode (do not add the same recipient key to the keyring over and over again).
 
 ## [v0.11.0] 2024-05-29
 ### Changed
