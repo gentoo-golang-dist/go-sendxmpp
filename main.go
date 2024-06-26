@@ -581,7 +581,7 @@ func main() {
 						continue
 					}
 					oxMessage, err := oxEncrypt(client, oxPrivKey,
-						recipient.Jid, recipient.OxKeyRing, message, *flagSubject)
+						recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
 					if err != nil {
 						fmt.Println("Ox: couldn't encrypt to",
 							recipient.Jid)
@@ -720,7 +720,7 @@ func main() {
 					continue
 				}
 				oxMessage, err := oxEncrypt(client, oxPrivKey,
-					recipient.Jid, recipient.OxKeyRing, message, *flagSubject)
+					recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
 				if err != nil {
 					fmt.Println("Ox: couldn't encrypt to", recipient.Jid)
 					continue
