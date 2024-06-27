@@ -13,9 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ProtonMail/gopenpgp/v3/crypto" // MIT License
-	"github.com/beevik/etree"                  // BSD-2-clause
-	"github.com/xmppo/go-xmpp"                 // BSD-3-Clause
+	"github.com/ProtonMail/gopenpgp/v3/crypto"  // MIT License
+	"github.com/ProtonMail/gopenpgp/v3/profile" // MIT License
+	"github.com/beevik/etree"                   // BSD-2-clause
+	"github.com/xmppo/go-xmpp"                  // BSD-3-Clause
 )
 
 func oxDeleteNodes(jid string, client *xmpp.Client, iqc chan xmpp.IQ) error {
@@ -92,12 +93,21 @@ func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user string, 
 	if err != nil {
 		return strError, time.Now(), err
 	}
-	decryptMsg, err := keyRing.Decrypt(oxMsg, senderKeyRing, time.Now().Unix())
+	pgp := crypto.PGP()
+	dhb := pgp.Decryption()
+	dhb.DecryptionKeys(keyRing)
+	dhb.VerificationKeys(senderKeyRing)
+	pgpDecrypt, err := dhb.New()
+	if err != nil {
+		return strError, time.Now(), err
+	}
+	decryptMsg, err := pgpDecrypt.Decrypt(oxMsg.Bytes(), crypto.Bytes)
+	// decryptMsg, err := keyRing.Decrypt(oxMsg, senderKeyRing, time.Now().Unix())
 	if err != nil {
 		return strError, time.Now(), err
 	}
 	// Remove invalid code points.
-	message := validUTF8(string(decryptMsg.Data))
+	message := validUTF8(string(decryptMsg.String()))
 	doc := etree.NewDocument()
 	err = doc.ReadFromString(message)
 	if err != nil {
@@ -422,15 +432,23 @@ func oxGenPrivKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ,
 	passphrase string, keyType string,
 ) error {
 	xmppURI := "xmpp:" + jid
-	key, err := crypto.GenerateKey(xmppURI, "", keyType, defaultRSABits)
+	pgp := crypto.PGP()
+	kg := pgp.KeyGeneration()
+	kg.AddUserId(xmppURI, "")
+	//key, err := crypto.GenerateKey(xmppURI, "", keyType, defaultRSABits)
+	//if err != nil {
+	//	return fmt.Errorf("oxGenPrivKey: failed to generate private key: %w", err)
+	//}
+	pgpKeyGen := kg.New()
+	//if passphrase != "" {
+	//	key, err = key.Lock([]byte(passphrase))
+	//	if err != nil {
+	//		return fmt.Errorf("oxGenPrivKey: failed to lock key with passphrase: %w", err)
+	//	}
+	//}
+	key, err := pgpKeyGen.GenerateKey()
 	if err != nil {
 		return fmt.Errorf("oxGenPrivKey: failed to generate private key: %w", err)
-	}
-	if passphrase != "" {
-		key, err = key.Lock([]byte(passphrase))
-		if err != nil {
-			return fmt.Errorf("oxGenPrivKey: failed to lock key with passphrase: %w", err)
-		}
 	}
 	keySerialized, err := key.Serialize()
 	if err != nil {
@@ -515,7 +533,7 @@ func oxRecvPublicKeys(client *xmpp.Client, iqc chan xmpp.IQ, recipient string, f
 		if err != nil {
 			return nil, fmt.Errorf("oxRecvPublicKeys: failed to decode public key: %w", err)
 		}
-		if key.IsExpired() {
+		if key.IsExpired(time.Now().Unix()) {
 			return nil, fmt.Errorf("Key is expired: %s", fingerprint)
 		}
 		err = keyring.AddKey(key)
@@ -630,14 +648,14 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string)
 					if err != nil {
 						return nil, fmt.Errorf("oxGetPublicKeyRing: failed to parse saved key: %w", err)
 					}
-					if !key.IsExpired() {
+					if !key.IsExpired(time.Now().Unix()) {
 						err = publicKeyRing.AddKey(key)
 						if err != nil {
 							return nil, fmt.Errorf("oxGetPublicKeyRing: failed to add key to public keyring: %w", err)
 						}
 					}
 				}
-				if publicKeyRing.CanEncrypt() {
+				if publicKeyRing.CanEncrypt(time.Now().Unix()) {
 					return publicKeyRing, nil
 				}
 			}
@@ -669,10 +687,6 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, key
 	if message == "" {
 		return "", nil
 	}
-	privKeyRing, err := crypto.NewKeyRing(oxPrivKey)
-	if err != nil {
-		return strError, fmt.Errorf("oxEncrypt: failed to create private keyring: %w", err)
-	}
 	ownJid := strings.Split(client.JID(), "/")[0]
 	if recipient != ownJid {
 		opk, err := oxPrivKey.GetPublicKey()
@@ -703,8 +717,15 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, key
 	if err != nil {
 		return strError, fmt.Errorf("oxEncrypt: failed to create xml for ox crypt message: %w", err)
 	}
-	plainMessage := crypto.NewPlainMessage([]byte(ocm))
-	pgpMessage, err := keyRing.Encrypt(plainMessage, privKeyRing)
+	pgp := crypto.PGPWithProfile(profile.Default())
+	pgpEncrypt, err := pgp.Encryption().
+		Recipients(&keyRing).
+		SigningKey(oxPrivKey).New()
+	if err != nil {
+		return strError, fmt.Errorf("oxEncrypt: failed to create pgp encryption interface: %w", err)
+	}
+	// plainMessage := crypto.NewPlainMessage([]byte(ocm))
+	pgpMessage, err := pgpEncrypt.Encrypt([]byte(ocm))
 	if err != nil {
 		return strError, fmt.Errorf("oxEncrypt: failed to create pgp message: %w", err)
 	}
@@ -720,7 +741,7 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, key
 	omMessageEme.CreateAttr("namespace", nsOx)
 	omMessageOpgp := omMessage.CreateElement("openpgp")
 	omMessageOpgp.CreateAttr("xmlns", nsOx)
-	omMessageOpgp.CreateText(base64.StdEncoding.EncodeToString(pgpMessage.Data))
+	omMessageOpgp.CreateText(base64.StdEncoding.EncodeToString(pgpMessage.Bytes()))
 	omMessageBody := omMessage.CreateElement("body")
 	omMessageBody.CreateText(oxAltBody)
 	oms, err := om.WriteToString()

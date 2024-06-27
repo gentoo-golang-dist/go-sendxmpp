@@ -1,7 +1,7 @@
 github.com/ProtonMail/go-crypto v1.1.0-alpha.2-proton h1:HKz85FwoXx86kVtTvFke7rgHvq/HoloSUvW5semjFWs=
 github.com/ProtonMail/go-crypto v1.1.0-alpha.2-proton/go.mod h1:rA3QumHc/FZ8pAHreoekgiAbzpNsfQAosU5td4SnOrE=
-github.com/ProtonMail/gopenpgp/v3 v3.0.0-alpha.2-proton h1:CcJxdUhdxlvzD3xjKvRn3TREiinpk/tmgNZPhfFZICc=
-github.com/ProtonMail/gopenpgp/v3 v3.0.0-alpha.2-proton/go.mod h1:/uqKgfkA7cmiorq3r3XOvJaY/yCMSygk3JQHlvdZtIg=
+github.com/ProtonMail/gopenpgp/v3 v3.0.0-alpha.3 h1:uwZ+csJjrIcdgtDjHpwhycIB6DmTnO+dvHjusXjgX8A=
+github.com/ProtonMail/gopenpgp/v3 v3.0.0-alpha.3/go.mod h1:zD+R0VOd1qM3TrRMKL5XKeD0rDdK9hlmruz0YNaKlj8=
 github.com/beevik/etree v1.4.0 h1:oz1UedHRepuY3p4N5OjE0nK1WLCqtzHf25bxplKOHLs=
 github.com/beevik/etree v1.4.0/go.mod h1:cyWiXwGoasx60gHvtnEh5x8+uIjUVnjWqBvEnhnqKDA=
 github.com/cloudflare/circl v1.3.9 h1:QFrlgFYf2Qpi8bSpVPK1HBvWpx16v/1TZivyo7pGuBE=
