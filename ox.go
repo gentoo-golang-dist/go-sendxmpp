@@ -13,10 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ProtonMail/gopenpgp/v3/crypto"  // MIT License
-	"github.com/ProtonMail/gopenpgp/v3/profile" // MIT License
-	"github.com/beevik/etree"                   // BSD-2-clause
-	"github.com/xmppo/go-xmpp"                  // BSD-3-Clause
+	"github.com/ProtonMail/gopenpgp/v3/crypto" // MIT License
+	"github.com/beevik/etree"                  // BSD-2-clause
+	"github.com/xmppo/go-xmpp"                 // BSD-3-Clause
 )
 
 func oxDeleteNodes(jid string, client *xmpp.Client, iqc chan xmpp.IQ) error {
@@ -714,7 +713,7 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, key
 	if err != nil {
 		return strError, fmt.Errorf("oxEncrypt: failed to create xml for ox crypt message: %w", err)
 	}
-	pgp := crypto.PGPWithProfile(profile.Default())
+	pgp := crypto.PGP()
 	// TODO: Only define pgpEncrypt once, not for each encrypted message.
 	pgpEncrypt, err := pgp.Encryption().
 		Recipients(&keyRing).

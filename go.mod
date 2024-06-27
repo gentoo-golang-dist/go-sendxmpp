@@ -14,7 +14,7 @@ require (
 )
 
 require (
-	github.com/ProtonMail/go-crypto v1.1.0-alpha.2-proton // indirect
+	github.com/ProtonMail/go-crypto v1.1.0-alpha.3 // indirect
 	github.com/cloudflare/circl v1.3.9 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	golang.org/x/net v0.26.0 // indirect
