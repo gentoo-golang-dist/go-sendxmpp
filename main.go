@@ -89,6 +89,10 @@ func main() {
 		oxPrivKey                              *crypto.Key
 		recipients                             []recipientsType
 		fast                                   xmpp.Fast
+		// There are some errors that we ignore as we do not want to
+		// stop the execution. Failure is used to track those to exit
+		// with a non-success return value.
+		failure int
 	)
 
 	// Define command line flags.
@@ -408,7 +412,8 @@ func main() {
 			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, r)
 			if err != nil {
 				re.OxKeyRing = nil
-				fmt.Println("ox: error fetching key for", r+":", err)
+				fmt.Printf("Ox: error fetching key for %s: %v", r, err)
+				failure++
 			}
 		}
 		recipients = append(recipients, re)
@@ -551,6 +556,10 @@ func main() {
 		go func() {
 			for range c {
 				cancel()
+				if failure != 0 {
+					err := fmt.Errorf("errors occurred, see above")
+					closeAndExit(client, err)
+				}
 				closeAndExit(client, nil)
 			}
 		}()
@@ -583,8 +592,9 @@ func main() {
 					oxMessage, err := oxEncrypt(client, oxPrivKey,
 						recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
 					if err != nil {
-						fmt.Println("Ox: couldn't encrypt to",
-							recipient.Jid)
+						fmt.Printf("Ox: couldn't encrypt to %s: %v",
+							recipient.Jid, err)
+						failure++
 						continue
 					}
 					_, err = client.SendOrg(oxMessage)
@@ -613,6 +623,10 @@ func main() {
 		go func() {
 			for range c {
 				cancel()
+				if failure != 0 {
+					err := fmt.Errorf("errors occurred, see above")
+					closeAndExit(client, err)
+				}
 				closeAndExit(client, nil)
 			}
 		}()
@@ -722,7 +736,9 @@ func main() {
 				oxMessage, err := oxEncrypt(client, oxPrivKey,
 					recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
 				if err != nil {
-					fmt.Println("Ox: couldn't encrypt to", recipient.Jid)
+					fmt.Printf("Ox: couldn't encrypt to %s: %v",
+						recipient.Jid, err)
+					failure++
 					continue
 				}
 				_, err = client.SendOrg(oxMessage)
@@ -744,5 +760,9 @@ func main() {
 		}
 	}
 	cancel()
+	if failure != 0 {
+		err := fmt.Errorf("errors occurred, see above")
+		closeAndExit(client, err)
+	}
 	closeAndExit(client, nil)
 }
