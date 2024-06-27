@@ -715,13 +715,13 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, key
 		return strError, fmt.Errorf("oxEncrypt: failed to create xml for ox crypt message: %w", err)
 	}
 	pgp := crypto.PGPWithProfile(profile.Default())
+	// TODO: Only define pgpEncrypt once, not for each encrypted message.
 	pgpEncrypt, err := pgp.Encryption().
 		Recipients(&keyRing).
 		SigningKey(oxPrivKey).New()
 	if err != nil {
 		return strError, fmt.Errorf("oxEncrypt: failed to create pgp encryption interface: %w", err)
 	}
-	// plainMessage := crypto.NewPlainMessage([]byte(ocm))
 	pgpMessage, err := pgpEncrypt.Encrypt([]byte(ocm))
 	if err != nil {
 		return strError, fmt.Errorf("oxEncrypt: failed to create pgp message: %w", err)
