@@ -436,7 +436,7 @@ func main() {
 			cancel()
 			closeAndExit(client, err)
 		}
-		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, "x25519")
+		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, crypto.KeyGenerationC25519)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
@@ -448,7 +448,7 @@ func main() {
 			cancel()
 			closeAndExit(client, err)
 		}
-		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, "rsa")
+		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, crypto.KeyGenerationRSA4096)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)

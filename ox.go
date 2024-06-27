@@ -102,7 +102,6 @@ func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user string, 
 		return strError, time.Now(), err
 	}
 	decryptMsg, err := pgpDecrypt.Decrypt(oxMsg.Bytes(), crypto.Bytes)
-	// decryptMsg, err := keyRing.Decrypt(oxMsg, senderKeyRing, time.Now().Unix())
 	if err != nil {
 		return strError, time.Now(), err
 	}
@@ -429,26 +428,24 @@ func oxStoreKey(location string, key string) error {
 }
 
 func oxGenPrivKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ,
-	passphrase string, keyType string,
+	passphrase string, keyType int,
 ) error {
 	xmppURI := "xmpp:" + jid
 	pgp := crypto.PGP()
-	kg := pgp.KeyGeneration()
-	kg.AddUserId(xmppURI, "")
-	//key, err := crypto.GenerateKey(xmppURI, "", keyType, defaultRSABits)
-	//if err != nil {
-	//	return fmt.Errorf("oxGenPrivKey: failed to generate private key: %w", err)
-	//}
-	pgpKeyGen := kg.New()
-	//if passphrase != "" {
-	//	key, err = key.Lock([]byte(passphrase))
-	//	if err != nil {
-	//		return fmt.Errorf("oxGenPrivKey: failed to lock key with passphrase: %w", err)
-	//	}
-	//}
-	key, err := pgpKeyGen.GenerateKey()
+	pgpKeyGen := pgp.KeyGeneration().
+		AddUserId(xmppURI, "").
+		OverrideProfileAlgorithm(keyType).
+		New()
+	privKey, err := pgpKeyGen.GenerateKey()
 	if err != nil {
 		return fmt.Errorf("oxGenPrivKey: failed to generate private key: %w", err)
+	}
+	key := privKey
+	if passphrase != "" {
+		key, err = pgp.LockKey(privKey, []byte(passphrase))
+		if err != nil {
+			return fmt.Errorf("oxGenPrivKey: failed to lock private key with passphrase: %w", err)
+		}
 	}
 	keySerialized, err := key.Serialize()
 	if err != nil {
