@@ -93,10 +93,10 @@ func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user string, 
 		return strError, time.Now(), err
 	}
 	pgp := crypto.PGP()
-	dhb := pgp.Decryption()
-	dhb.DecryptionKeys(keyRing)
-	dhb.VerificationKeys(senderKeyRing)
-	pgpDecrypt, err := dhb.New()
+	pgpDecrypt, err := pgp.Decryption().
+		DecryptionKeys(keyRing).
+		VerificationKeys(senderKeyRing).
+		New()
 	if err != nil {
 		return strError, time.Now(), err
 	}
@@ -105,7 +105,7 @@ func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user string, 
 		return strError, time.Now(), err
 	}
 	// Remove invalid code points.
-	message := validUTF8(string(decryptMsg.String()))
+	message := validUTF8(decryptMsg.String())
 	doc := etree.NewDocument()
 	err = doc.ReadFromString(message)
 	if err != nil {
