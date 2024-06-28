@@ -92,8 +92,7 @@ func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user string, 
 	if err != nil {
 		return strError, time.Now(), err
 	}
-	pgp := crypto.PGP()
-	pgpDecrypt, err := pgp.Decryption().
+	pgpDecrypt, err := crypto.PGP().Decryption().
 		DecryptionKeys(keyRing).
 		VerificationKeys(senderKeyRing).
 		New()
@@ -431,11 +430,10 @@ func oxGenPrivKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ,
 ) error {
 	xmppURI := "xmpp:" + jid
 	pgp := crypto.PGP()
-	pgpKeyGen := pgp.KeyGeneration().
+	privKey, err := pgp.KeyGeneration().
 		AddUserId(xmppURI, "").
 		OverrideProfileAlgorithm(keyType).
-		New()
-	privKey, err := pgpKeyGen.GenerateKey()
+		New().GenerateKey()
 	if err != nil {
 		return fmt.Errorf("oxGenPrivKey: failed to generate private key: %w", err)
 	}
@@ -713,9 +711,7 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, key
 	if err != nil {
 		return strError, fmt.Errorf("oxEncrypt: failed to create xml for ox crypt message: %w", err)
 	}
-	pgp := crypto.PGP()
-	// TODO: Only define pgpEncrypt once, not for each encrypted message.
-	pgpEncrypt, err := pgp.Encryption().
+	pgpEncrypt, err := crypto.PGP().Encryption().
 		Recipients(&keyRing).
 		SigningKey(oxPrivKey).New()
 	if err != nil {
