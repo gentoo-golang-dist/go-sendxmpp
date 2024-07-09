@@ -172,7 +172,7 @@ func oxImportPrivKey(jid string, privKeyLocation string, client *xmpp.Client, iq
 	}
 	entity := key.GetEntity()
 	if entity.Identities[xmppURI] == nil {
-		return fmt.Errorf("Key identity is not %s", xmppURI)
+		return fmt.Errorf("key identity is not %s", xmppURI)
 	}
 	pk, err := key.GetPublicKey()
 	if err != nil {
@@ -391,7 +391,7 @@ func oxGetPrivKey(jid string, passphrase string) (*crypto.Key, error) {
 		log.Fatal("Ox: private key is locked.")
 	}
 	if key.IsExpired() {
-		return nil, fmt.Errorf("Ox: private key is expired: %s", key.GetFingerprint())
+		return nil, fmt.Errorf("ox: private key is expired: %s", key.GetFingerprint())
 	}
 	return key, nil
 }
@@ -516,7 +516,7 @@ func oxRecvPublicKeys(client *xmpp.Client, iqc chan xmpp.IQ, recipient string, f
 			return nil, fmt.Errorf("oxRecvPublicKeys: failed to decode public key: %w", err)
 		}
 		if key.IsExpired() {
-			return nil, fmt.Errorf("Key is expired: %s", fingerprint)
+			return nil, fmt.Errorf("key is expired: %s", fingerprint)
 		}
 		err = keyring.AddKey(key)
 		if err != nil {
