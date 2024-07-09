@@ -52,7 +52,7 @@ func MarshalJID(input string) (string, error) {
 		domainpart = s
 	case sep == 0:
 		// The JID starts with an @ sign (invalid empty localpart)
-		err = fmt.Errorf("Invalid JID: %s", input)
+		err = fmt.Errorf("invalid JID: %s", input)
 		return input, err
 	default:
 		domainpart = s[sep+1:]

@@ -179,7 +179,7 @@ func oxImportPrivKey(jid string, privKeyLocation string, client *xmpp.Client, iq
 	}
 	entity := key.GetEntity()
 	if entity.Identities[xmppURI] == nil {
-		return fmt.Errorf("Key identity is not %s", xmppURI)
+		return fmt.Errorf("key identity is not %s", xmppURI)
 	}
 	pk, err := key.GetPublicKey()
 	if err != nil {

@@ -117,7 +117,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePath 
 		}
 	}
 	if uploadComponent == "" {
-		return "", fmt.Errorf("http-upload: no http upload component found.")
+		return "", fmt.Errorf("http-upload: no http upload component found")
 	}
 	iqDiscoInfoXMLX := iqDiscoInfoXMLQuery.SelectElements("x")
 	for _, r := range iqDiscoInfoXMLX {
@@ -142,7 +142,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePath 
 				if prevFieldVal.Text() == nsHTTPUpload {
 					maxFileSize, err = strconv.ParseInt(curFieldVal.Text(), 10, 64)
 					if err != nil {
-						return "", fmt.Errorf("http-upload: error while checking server maximum http upload file size.")
+						return "", fmt.Errorf("http-upload: error while checking server maximum http upload file size")
 					}
 				}
 			}
@@ -153,7 +153,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePath 
 	// the best.
 	if maxFileSize != 0 {
 		if fileSize > maxFileSize {
-			return "", fmt.Errorf("http-upload: file size %s MiB is larger than the maximum file size allowed (%s MiB).",
+			return "", fmt.Errorf("http-upload: file size %s MiB is larger than the maximum file size allowed (%s MiB)",
 				strconv.FormatInt(fileSize/1024/1024, 10), strconv.FormatInt(maxFileSize/1024/1024, 10))
 		}
 	}
@@ -176,7 +176,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePath 
 		return "", err
 	}
 	if uploadSlot.Type != strResult {
-		return "", fmt.Errorf("http-upload: error while requesting upload slot.")
+		return "", fmt.Errorf("http-upload: error while requesting upload slot")
 	}
 	iqHTTPUploadSlotXML := etree.NewDocument()
 	err = iqHTTPUploadSlotXML.ReadFromBytes(uploadSlot.Query)
@@ -235,7 +235,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePath 
 	}
 	// Test for http status code "200 OK" or "201 Created"
 	if resp.StatusCode != 200 && resp.StatusCode != 201 {
-		return "", fmt.Errorf("http-upload: upload failed.")
+		return "", fmt.Errorf("http-upload: upload failed")
 	}
 
 	// Return http link
