@@ -77,7 +77,6 @@ func parseConfig(configPath string) (configuration, error) {
 		permissions := strconv.FormatInt(int64(perm), 8)
 		if permissions != "600" && permissions != "640" && permissions != "440" && permissions != "400" {
 			return output, fmt.Errorf("parseConfig: wrong permissions for %s: %s instead of 400 (recommended), 440, 600 or 640", configPath, permissions)
-			return output, fmt.Errorf("parseConfig: wrong permissions for %s: %s instead of 400, 440, 600 or 640", configPath, permissions)
 		}
 	}
 
