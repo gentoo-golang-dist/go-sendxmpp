@@ -7,22 +7,22 @@ package main
 const (
 	version = "0.11.1-dev"
 	// defaults
-	defaultBufferSize    = 100
-	defaultConfigRowSep  = 2
-	defaultDirRights     = 0o700
-	defaultFileRights    = 0o600
-	defaultFileRightsWin = 0o200
-	defaultIDBytes       = 12
-	defaultLenServerConf = 2
-	defaultRpadMultiple  = 100
-	defaultRSABits       = 4096
-	defaultShortIDBytes  = 4
-	defaultTimeout       = 10
-	defaultTLSMinVersion = 12
-	defaultTLS10         = 10
-	defaultTLS11         = 11
-	defaultTLS12         = 12
-	defaultTLS13         = 13
+	defaultBufferSize      = 100
+	defaultConfigColumnSep = 2
+	defaultDirRights       = 0o700
+	defaultFileRights      = 0o600
+	defaultFileRightsWin   = 0o200
+	defaultIDBytes         = 12
+	defaultLenServerConf   = 2
+	defaultRpadMultiple    = 100
+	defaultRSABits         = 4096
+	defaultShortIDBytes    = 4
+	defaultTimeout         = 10
+	defaultTLSMinVersion   = 12
+	defaultTLS10           = 10
+	defaultTLS11           = 11
+	defaultTLS12           = 12
+	defaultTLS13           = 13
 	// namespace
 	nsDiscoInfo    = "http://jabber.org/protocol/disco#info"
 	nsDiscoItems   = "http://jabber.org/protocol/disco#items"
