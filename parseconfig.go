@@ -95,21 +95,21 @@ func parseConfig(configPath string) (configuration, error) {
 			continue
 		}
 
-		row := strings.SplitN(scanner.Text(), " ", defaultConfigRowSep)
+		column := strings.SplitN(scanner.Text(), " ", defaultConfigColumnSep)
 
-		switch row[0] {
+		switch column[0] {
 		case "username:":
-			output.username = row[1]
+			output.username = column[1]
 		case "jserver:":
-			output.jserver = row[1]
+			output.jserver = column[1]
 		case "password:":
-			output.password = row[1]
+			output.password = column[1]
 		case "eval_password:":
 			shell := os.Getenv("SHELL")
 			if shell == "" {
 				shell = "/bin/sh"
 			}
-			out, err := exec.Command(shell, "-c", row[1]).Output()
+			out, err := exec.Command(shell, "-c", column[1]).Output()
 			if err != nil {
 				log.Fatal(err)
 			}
@@ -118,24 +118,23 @@ func parseConfig(configPath string) (configuration, error) {
 				output.password = output.password[:len(output.password)-1]
 			}
 		case "port:":
-			output.port = row[1]
+			output.port = column[1]
 		case "alias:":
-			output.alias = row[1]
+			output.alias = column[1]
 		default:
-			if len(row) >= defaultConfigRowSep {
-				if strings.Contains(scanner.Text(), ";") {
-					output.username = strings.Split(row[0], ";")[0]
-					output.jserver = strings.Split(row[0], ";")[1]
-					output.password = row[1]
-				} else {
-					output.username = strings.Split(row[0], ":")[0]
-					jserver := strings.Split(row[0], "@")
-					if len(jserver) < defaultLenServerConf {
-						log.Fatal("Couldn't parse config: ", row[0])
-					}
-					output.jserver = jserver[0]
-					output.password = row[1]
+			// Try to parse legacy sendxmpp config files.
+			if strings.Contains(scanner.Text(), ";") {
+				output.username = strings.Split(column[0], ";")[0]
+				output.jserver = strings.Split(column[0], ";")[1]
+				output.password = column[1]
+			} else {
+				output.username = strings.Split(column[0], ":")[0]
+				jserver := strings.Split(column[0], "@")[1]
+				if len(jserver) < defaultLenServerConf {
+					log.Fatal("Couldn't parse config: ", column[0])
 				}
+				output.jserver = jserver
+				output.password = column[1]
 			}
 		}
 	}
