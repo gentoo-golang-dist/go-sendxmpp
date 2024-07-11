@@ -2,7 +2,7 @@
 ### Changed
 - Update to gopenpgp v3.
 
-## UNRELEASED
+## [v0.11.1] 2024-07-11
 ### Changed
 - Fix Ox encryption in interactive mode (do not add the same recipient key to the keyring over and over again).
 - Exit with error code if Ox encryption for one recipient fails.
