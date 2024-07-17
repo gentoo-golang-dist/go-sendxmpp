@@ -4,7 +4,7 @@ go 1.21.5
 
 require (
 	github.com/ProtonMail/gopenpgp/v2 v2.7.5
-	github.com/beevik/etree v1.4.0
+	github.com/beevik/etree v1.4.1
 	github.com/gabriel-vasile/mimetype v1.4.4
 	github.com/google/uuid v1.6.0
 	github.com/pborman/getopt/v2 v2.1.0
