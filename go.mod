@@ -10,7 +10,7 @@ require (
 	github.com/pborman/getopt/v2 v2.1.0
 	github.com/xmppo/go-xmpp v0.2.2-0.20240806190920-708ed0e8f17e
 	golang.org/x/crypto v0.26.0
-	salsa.debian.org/mdosch/xmppsrv v0.2.6
+	salsa.debian.org/mdosch/xmppsrv v0.3.1
 )
 
 require (
