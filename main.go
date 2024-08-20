@@ -19,9 +19,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ProtonMail/gopenpgp/v3/crypto" // MIT License
-	"github.com/pborman/getopt/v2"             // BSD-3-Clause
-	"github.com/xmppo/go-xmpp"                 // BSD-3-Clause
+	gopenpgpConst "github.com/ProtonMail/gopenpgp/v3/constants" // MIT License
+	"github.com/ProtonMail/gopenpgp/v3/crypto"                  // MIT License
+	"github.com/pborman/getopt/v2"                              // BSD-3-Clause
+	"github.com/xmppo/go-xmpp"                                  // BSD-3-Clause
+	"salsa.debian.org/mdosch/xmppsrv"                           // BSD-2-Clause
 )
 
 type configuration struct {
@@ -149,6 +151,8 @@ func main() {
 	case *flagVersion:
 		// If requested, show version and quit.
 		fmt.Println("Go-sendxmpp", version)
+		fmt.Println("Xmppsrv library version:", xmppsrv.Version)
+		fmt.Println("Gopenpgp library version:", gopenpgpConst.Version)
 		system := runtime.GOOS + "/" + runtime.GOARCH
 		fmt.Println("System:", system, runtime.Version())
 		fmt.Println("License: BSD-2-clause")
