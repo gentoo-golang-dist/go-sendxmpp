@@ -2,7 +2,7 @@
 
 ## UNRELEASED
 ### Changed
-- Ad Gopenpgp and Xmppsrv version to `--version` output (requires xmppsrv >= 0.3.2).
+- Add Gopenpgp and Xmppsrv version to `--version` output (requires xmppsrv >= 0.3.2).
 
 ## [v0.11.1] 2024-07-11
 ### Changed
