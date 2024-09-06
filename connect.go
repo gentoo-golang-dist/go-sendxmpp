@@ -25,14 +25,19 @@ func connect(options xmpp.Options, directTLS bool) (*xmpp.Client, error) {
 			srvMixed, err := xmppsrv.LookupClient(server)
 			if len(srvMixed) > 0 && err == nil {
 				for _, adr := range srvMixed {
-					if !directTLS && adr.Type != "xmpps-client" {
+					switch {
+					case directTLS && adr.Type == "xmpp-client":
+						continue
+					case adr.Type == "xmpp-client":
 						// Use StartTLS
 						options.NoTLS = true
 						options.StartTLS = true
-					} else if adr.Type == "xmpps-client" {
+					case adr.Type == "xmpps-client":
 						// Use direct TLS
 						options.NoTLS = false
 						options.StartTLS = false
+					default:
+						continue
 					}
 					options.Host = net.JoinHostPort(adr.Target, fmt.Sprint(adr.Port))
 					// Connect to server
