@@ -1,6 +1,6 @@
 # Changelog
 
-## UNRELEASED
+## [v0.11.2] 2024-09-17
 ### Changed
 - Add Gopenpgp and Xmppsrv version to `--version` output (requires xmppsrv >= 0.3.2).
 - Improve selection between StartTLS and DirectTLS.
