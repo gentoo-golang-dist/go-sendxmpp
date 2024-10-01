@@ -1,9 +1,8 @@
 # Changelog
 ## UNRELEASED
+
 ### Changed
 - Update to gopenpgp v3.
-
-## UNRELEASED
 
 ## [v0.11.2] 2024-09-17
 ### Changed
