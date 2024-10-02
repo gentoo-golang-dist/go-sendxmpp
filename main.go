@@ -151,6 +151,7 @@ func main() {
 	case *flagVersion:
 		// If requested, show version and quit.
 		fmt.Println("Go-sendxmpp", version)
+		fmt.Println("Go-xmpp library version:", xmpp.Version)
 		fmt.Println("Xmppsrv library version:", xmppsrv.Version)
 		fmt.Println("Gopenpgp library version:", gopenpgpConst.Version)
 		system := runtime.GOOS + "/" + runtime.GOARCH
