@@ -1,5 +1,7 @@
 # Changelog
 ## UNRELEASED
+## Added
+- Add go-xmpp library version to `--version` output (requires go-xmpp >= 0.2.2).
 
 ### Changed
 - Update to gopenpgp v3.
