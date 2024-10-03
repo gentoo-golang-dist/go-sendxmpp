@@ -57,7 +57,7 @@ func readFile(path string) (*bytes.Buffer, error) {
 }
 
 func getFastData(jid string, password string) (xmpp.Fast, error) {
-	folder := strings.Replace(strings.Replace(jid, "@", "_at_", -1), ".", "_", -1)
+	folder := fsFriendlyJid(jid)
 	var fast xmpp.Fast
 	fastPath, err := getDataPath(folder)
 	if err != nil {
@@ -100,7 +100,7 @@ func getFastData(jid string, password string) (xmpp.Fast, error) {
 
 func writeFastData(jid string, password string, fast xmpp.Fast) error {
 	var encBuf bytes.Buffer
-	folder := strings.Replace(strings.Replace(jid, "@", "_at_", -1), ".", "_", -1)
+	folder := fsFriendlyJid(jid)
 	fastPath, err := getDataPath(folder)
 	if err != nil {
 		return fmt.Errorf("writeFastData: failed to write fast cache file: %w", err)
@@ -150,7 +150,7 @@ func writeFastData(jid string, password string, fast xmpp.Fast) error {
 
 func getClientID(jid string) (string, error) {
 	var clientID string
-	folder := strings.Replace(strings.Replace(jid, "@", "_at_", -1), ".", "_", -1)
+	folder := fsFriendlyJid(jid)
 	clientIDLoc, err := getClientIDLoc(folder)
 	if err != nil {
 		return strError, err
@@ -243,4 +243,10 @@ func getID() string {
 
 func getShortID() string {
 	return uuid.NewString()[:6]
+}
+
+// Remove @ and dots
+func fsFriendlyJid(jid string) string {
+	jid = strings.ReplaceAll(jid, "@", "_at_")
+	return strings.ReplaceAll(jid, ".", "_")
 }

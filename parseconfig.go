@@ -85,7 +85,6 @@ func parseConfig(configPath string) (configuration, error) {
 	if err != nil {
 		return output, fmt.Errorf("parseConfig: failed to open config file: %w", err)
 	}
-	defer file.Close()
 	scanner := bufio.NewScanner(file)
 	scanner.Split(bufio.ScanLines)
 
@@ -111,6 +110,7 @@ func parseConfig(configPath string) (configuration, error) {
 			}
 			out, err := exec.Command(shell, "-c", column[1]).Output()
 			if err != nil {
+				file.Close()
 				log.Fatal(err)
 			}
 			output.password = string(out)
@@ -156,5 +156,6 @@ func parseConfig(configPath string) (configuration, error) {
 		}
 	}
 
+	file.Close()
 	return output, err
 }

@@ -315,7 +315,7 @@ func oxPublishPubKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ, pubKey *
 }
 
 func oxGetPrivKeyLoc(jid string) (string, error) {
-	dataDir, err := getDataPath(strings.Replace(strings.Replace(jid, "@", "_at_", -1), ".", "_", -1))
+	dataDir, err := getDataPath(fsFriendlyJid(jid))
 	if err != nil {
 		return strError, fmt.Errorf("oxGetPrivKeyLoc: %w", err)
 	}
@@ -326,8 +326,8 @@ func oxGetPrivKeyLoc(jid string) (string, error) {
 	// TODO: Remove handling of oldDataFile in a later version when it's very likely that there are no
 	// more versions in use using the oldDataFile (<0.8.3).
 	oldDataFile := oldDataDir + base64.StdEncoding.EncodeToString([]byte(jid))
-	oldDataFile2 := oldDataDir + strings.Replace(jid, "@", "_at_", -1)
-	oldDataFile3 := oldDataDir + strings.Replace(strings.Replace(jid, "@", "_at_", -1), ".", "_", -1)
+	oldDataFile2 := oldDataDir + strings.ReplaceAll(jid, "@", "_at_")
+	oldDataFile3 := oldDataDir + fsFriendlyJid(jid)
 	dataFile := dataDir + "oxprivkey"
 	if _, err := os.Stat(oldDataFile); err == nil {
 		err := os.Rename(oldDataFile, dataFile)
