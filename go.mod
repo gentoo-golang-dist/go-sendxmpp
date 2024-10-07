@@ -8,8 +8,8 @@ require (
 	github.com/gabriel-vasile/mimetype v1.4.5
 	github.com/google/uuid v1.6.0
 	github.com/pborman/getopt/v2 v2.1.0
-	github.com/xmppo/go-xmpp v0.2.3-0.20241003195723-6c123bcef32a
-	golang.org/x/crypto v0.27.0
+	github.com/xmppo/go-xmpp v0.2.3-0.20241003214215-fd42cf9a3479
+	golang.org/x/crypto v0.28.0
 	salsa.debian.org/mdosch/xmppsrv v0.3.2
 )
 
@@ -18,7 +18,7 @@ require (
 	github.com/ProtonMail/go-mime v0.0.0-20230322103455-7d82a3887f2f // indirect
 	github.com/cloudflare/circl v1.4.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	golang.org/x/net v0.29.0 // indirect
-	golang.org/x/sys v0.25.0 // indirect
-	golang.org/x/text v0.18.0 // indirect
+	golang.org/x/net v0.30.0 // indirect
+	golang.org/x/sys v0.26.0 // indirect
+	golang.org/x/text v0.19.0 // indirect
 )
