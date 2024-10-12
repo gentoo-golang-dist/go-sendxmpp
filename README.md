@@ -164,12 +164,21 @@ waitpid $(pidof -s rsync) && echo "Rsync finished."|go-sendxmpp recipient@exampl
 
 ### shell completion
 
-#### zsh
+There are no shell completions yet (contributions welcome) but for zsh it is possible to automatically create completions from `--help` and for fish it is possible to create completions from the man page.
+Those might work *good enough*.
 
-There are no shell completions yet (contributions welcome) but for zsh it is possible to automatically create completions from `--help` which might work *good enough*.
+#### zsh
 
 Just place the following in your `~/.zshrc` or `~/.zshrc.local`:
 
 ``` bash
 compdef _gnu_generic go-sendxmpp
+```
+
+#### fish
+
+Fish can generate them from the man page with following command:
+
+``` bash
+fish_update_completions
 ```
