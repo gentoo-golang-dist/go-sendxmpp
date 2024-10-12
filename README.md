@@ -136,25 +136,25 @@ Usage: go-sendxmpp [-cdilnt] [-a value] [--fast-off] [-f value] [--headline] [--
 Send a message to two recipients using a configuration file.
 
 ```bash
-cat message.txt | ./go-sendxmpp -f ./sendxmpp recipient1@example.com recipient2@example.com
+cat message.txt|go-sendxmpp -f ./sendxmpp recipient1@example.com recipient2@example.com
 ```
 
 Send a message to two recipients directly defining account credentials.
 
 ```bash
-cat message.txt | ./go-sendxmpp -u bob@example.com -p swordfish recipient1@example.com recipient2@example.com
+cat message.txt|go-sendxmpp -u bob@example.com -p swordfish recipient1@example.com recipient2@example.com
 ```
 
 Send a message to two groupchats (`-c`) using a configuration file.
 
 ```bash
-cat message.txt | ./go-sendxmpp -cf ./sendxmpp chat1@conference.example.com chat2@conference.example.com
+cat message.txt|go-sendxmpp -cf ./sendxmpp chat1@conference.example.com chat2@conference.example.com
 ```
 
 Send file changes to two groupchats (`-c`) using a configuration file.
 
 ```bash
-tail -f example.log | ./go-sendxmpp -cif ./sendxmpp chat1@conference.example.com chat2@conference.example.com
+tail -f example.log|go-sendxmpp -cif ./sendxmpp chat1@conference.example.com chat2@conference.example.com
 ```
 Send a notification if a long running process finishes.
 
