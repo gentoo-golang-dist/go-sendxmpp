@@ -4,6 +4,7 @@
 - Add go-xmpp library version to `--version` output (requires go-xmpp >= 0.2.2).
 
 ### Changed
+- Fix XEP-0474: SASL SCRAM Downgrade Protection hash calculation bug (via go-xmpp >= v0.2.3).
 - [gocritic]: Improve code quality.
 - Update to gopenpgp v3.
 
