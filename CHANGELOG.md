@@ -7,7 +7,7 @@
 
 ## [v0.11.4] 2024-10-26
 ### Changed
-- Fix bug in SCRAM-SHA-256-PLUS (via go-xmpp >= 0.2.4).
+- Fix bug in SCRAM-SHA-256-PLUS auth (via go-xmpp >= 0.2.4).
 
 ## [v0.11.3] 2024-10-25
 ### Added
