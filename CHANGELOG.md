@@ -3,7 +3,7 @@
 ### Changed
 - Update to gopenpgp v3.
 
-## UNRELEASED
+## [v0.11.4] 2024-10-26
 ### Changed
 - Fix bug in SCRAM-SHA-256-PLUS (via go-xmpp >= 0.2.4).
 
