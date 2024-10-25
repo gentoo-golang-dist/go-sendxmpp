@@ -1,6 +1,6 @@
 # Changelog
 
-## UNRELEASED
+## [v0.11.3] 2024-10-25
 ### Added
 - Add go-xmpp library version to `--version` output (requires go-xmpp >= 0.2.2).
 
