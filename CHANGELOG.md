@@ -1,13 +1,15 @@
 # Changelog
 
 ## UNRELEASED
+### Changed
+- Fix bug in SCRAM-SHA-256-PLUS (via go-xmpp >= 0.2.4).
 
 ## [v0.11.3] 2024-10-25
 ### Added
 - Add go-xmpp library version to `--version` output (requires go-xmpp >= 0.2.2).
 
 ### Changed
-- Fix XEP-0474: SASL SCRAM Downgrade Protection hash calculation bug (via go-xmpp >= v0.2.3).
+- Fix XEP-0474: SASL SCRAM Downgrade Protection hash calculation bug (via go-xmpp >= 0.2.3).
 - [gocritic]: Improve code quality.
 
 ## [v0.11.2] 2024-09-17
