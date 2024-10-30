@@ -24,6 +24,7 @@ const (
 	defaultTLS12           = 12
 	defaultTLS13           = 13
 	// namespace
+	nsC2SdTLS      = "urn:xmpp:alt-connections:tls"
 	nsDiscoInfo    = "http://jabber.org/protocol/disco#info"
 	nsDiscoItems   = "http://jabber.org/protocol/disco#items"
 	nsEme          = "urn:xmpp:eme:0"

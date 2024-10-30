@@ -1,6 +1,8 @@
 # Changelog
 
 ## UNRELEASED
+### Added
+- Add possibility to look up direct TLS connection endpoint via hostmeta2 (requires xmppsrv >= 0.3.3).
 
 ## [v0.11.4] 2024-10-26
 ### Changed
