@@ -17,9 +17,10 @@ import (
 func connect(options xmpp.Options, directTLS bool) (*xmpp.Client, error) {
 	proxy := os.Getenv("HTTP_PROXY")
 	server := options.User[strings.Index(options.User, "@")+1:]
-	// Look up SRV records if server is not specified manually.
+	// Look up SRV records or hostmeta2 if server is not specified manually.
 	if options.Host == "" {
-		// Don't do SRV look ups if proxy is set.
+		// Don't do SRV or hostmeta2 look ups if proxy is set.
+		// TODO: 20241030: Support hostmeta2 look ups using proxy.
 		if proxy == "" {
 			// Look up xmpp-client SRV records.
 			srvMixed, err := xmppsrv.LookupClient(server)
@@ -44,6 +45,22 @@ func connect(options xmpp.Options, directTLS bool) (*xmpp.Client, error) {
 					client, err := options.NewClient()
 					if err == nil {
 						return client, nil
+					}
+				}
+			}
+			// Look up hostmeta2 file.
+			hm2, httpStatus, err := xmppsrv.LookupHostmeta2(server)
+			if httpStatus != 404 && err != nil {
+				for _, link := range hm2.Links {
+					if link.Rel == nsC2SdTLS {
+						options.NoTLS = false
+						options.StartTLS = false
+						options.Host = net.JoinHostPort(link.Sni, fmt.Sprint(link.Port))
+						// Connect to server
+						client, err := options.NewClient()
+						if err == nil {
+							return client, nil
+						}
 					}
 				}
 			}

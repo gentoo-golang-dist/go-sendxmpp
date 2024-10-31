@@ -11,6 +11,14 @@
 
 ## [v0.11.3] 2024-10-25
 ### Added
+- Add possibility to look up direct TLS connection endpoint via hostmeta2 (requires xmppsrv >= 0.3.3).
+
+## [v0.11.4] 2024-10-26
+### Changed
+- Fix bug in SCRAM-SHA-256-PLUS auth (via go-xmpp >= 0.2.4).
+
+## [v0.11.3] 2024-10-25
+### Added
 - Add go-xmpp library version to `--version` output (requires go-xmpp >= 0.2.2).
 
 ### Changed
