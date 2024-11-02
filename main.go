@@ -308,7 +308,7 @@ func main() {
 
 	resource := "go-sendxmpp." + getShortID()
 
-	// Check whether an authentication mechanism is pinned.
+	// Check whether PLAIN authentication is disabled.
 	pinNoPLAIN, _ := parseAuthPinFile(user)
 
 	noPLAIN := pinNoPLAIN || !*flagPLAINAllow
