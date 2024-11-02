@@ -139,6 +139,7 @@ func main() {
 	flagSSDPOff := getopt.BoolLong("ssdp-off", 0, "Disable XEP-0474: SASL SCRAM Downgrade Protection.")
 	flagSubject := getopt.StringLong("subject", 's', "", "Set message subject.")
 	flagFastOff := getopt.BoolLong("fast-off", 0, "Disable XEP-0484: Fast Authentication Streamlining Tokens.")
+	flagPLAINOff := getopt.BoolLong("plain-off", 0, "Disable PLAIN authentication.")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -307,6 +308,11 @@ func main() {
 
 	resource := "go-sendxmpp." + getShortID()
 
+	// Check whether an authentication mechanism is pinned.
+	pinNoPLAIN, _ := parseAuthPinFile(user)
+
+	noPLAIN := pinNoPLAIN || *flagPLAINOff
+
 	// Set XMPP connection options.
 	options := xmpp.Options{
 		Host:        server,
@@ -331,6 +337,7 @@ func main() {
 		Fast:          !*flagFastOff,
 		FastToken:     fast.Token,
 		FastMechanism: fast.Mechanism,
+		NoPLAIN:       noPLAIN,
 	}
 
 	// Read message from file.
@@ -404,6 +411,15 @@ func main() {
 		err := writeFastData(user, password, fast)
 		if err != nil {
 			fmt.Println(err)
+		}
+	}
+	// If authentication is not yet pinned to not use PLAIN and a SCRAM mechanism is
+	// used, write the auth pin file.
+	if !pinNoPLAIN && (strings.HasPrefix(client.Mechanism, "SCRAM") ||
+		strings.HasPrefix(client.Mechanism, "HT")) {
+		err = writeAuthPinFile(user)
+		if err != nil {
+			log.Println("could not write authentication mechanism pin file:", err)
 		}
 	}
 	iqc := make(chan xmpp.IQ, defaultBufferSize)

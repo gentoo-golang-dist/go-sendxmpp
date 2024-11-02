@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta http-equiv='content-type' content='text/html;charset=utf8'>
-  <meta name='generator' content='Ronn-NG/v0.9.1 (http://github.com/apjanke/ronn-ng/tree/0.9.1)'>
+  <meta http-equiv='content-type' content='text/html;charset=utf-8'>
+  <meta name='generator' content='Ronn-NG/v0.10.1 (http://github.com/apjanke/ronn-ng/tree/0.10.1)'>
   <title>go-sendxmpp(1) - A tool to send messages to an XMPP contact or MUC.</title>
   <style type='text/css' media='all'>
   /* style: man */
@@ -83,7 +83,7 @@
 
 <p><code>go-sendxmpp [-cdilnt] [-a value] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value]
 [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value]
-[--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--timeout value]
+[--ox-passphrase value] [-p value]  [--plain-off] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--timeout value]
 [--tls-version value] [-u value] [--version] [recipients…]</code></p>
 
 <h2 id="DESCRIPTION">DESCRIPTION</h2>
@@ -182,6 +182,8 @@ it might be imported using <code>--ox-import-privkey</code>.</dd>
 <dt>
 <code>-p</code>, <code>--password</code>=[<var>value</var>]</dt>
 <dd>Password for XMPP account.</dd>
+<dt><code>--plain-off</code></dt>
+<dd>Disable PLAIN authentication.</dd>
 <dt><code>--raw</code></dt>
 <dd>Send raw XML. To send raw XML to a contact as normal chat message no contact must be specified.
 To send raw XML to a MUC you have to specify the MUC via <code>-c</code> and go-sendxmpp will join the MUC.</dd>
@@ -221,9 +223,8 @@ to prevent downgrade attacks (needs server support).</dd>
 and there is no guarantee that there won't be any connections not using the proxy although it didn't happen during
 testing.</p>
 
-<p><code>
-HTTP_PROXY="socks5://127.0.0.1:9050" go-sendxmpp --http-upload file.txt user@example.org
-</code></p>
+<pre><code>HTTP_PROXY="socks5://127.0.0.1:9050" go-sendxmpp --http-upload file.txt user@example.org
+</code></pre>
 
 <h2 id="TIPS">TIPS</h2>
 
@@ -235,9 +236,8 @@ root sudo can be used.</p>
 
 <p>In this example there is a user <strong>sendxmpp</strong> with a go-sendxmpp config in its <code>$HOME</code>:</p>
 
-<p><code>
-# command-that-requires-root|sudo -H -u sendxmpp go-sendxmpp me@example.org
-</code></p>
+<pre><code># command-that-requires-root|sudo -H -u sendxmpp go-sendxmpp me@example.org
+</code></pre>
 
 <h2 id="SHELL-COMPLETIONS">SHELL COMPLETIONS</h2>
 
@@ -249,17 +249,15 @@ good enough.</p>
 
 <p>Just place the following in your <code>~/.zshrc</code> or <code>~/.zshrc.local</code>:</p>
 
-<p><code>
-compdef _gnu_generic go-sendxmpp
-</code></p>
+<pre><code>compdef _gnu_generic go-sendxmpp
+</code></pre>
 
 <h3 id="FISH">FISH</h3>
 
 <p>There are no shell completions yet, but FISH can generate them from the man page with following command:</p>
 
-<p><code>
-fish_update_completions
-</code></p>
+<pre><code>fish_update_completions
+</code></pre>
 
 <h2 id="CHAT">CHAT</h2>
 
@@ -284,7 +282,7 @@ License: BSD 2-clause License</p>
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>
-    <li class='tc'>June 2024</li>
+    <li class='tc'>November 2024</li>
     <li class='tr'>go-sendxmpp(1)</li>
   </ol>
 
