@@ -12,10 +12,11 @@
 ## [v0.11.3] 2024-10-25
 ### Added
 - Add possibility to look up direct TLS connection endpoint via hostmeta2 (requires xmppsrv >= 0.3.3).
-- Add flag `--plain-off` to disable PLAIN authentication (requires go-xmpp >= 0.2.5).
+- Add flag `--allow-plain` to allow PLAIN authentication (requires go-xmpp >= 0.2.5).
 
 ### Changed
-- Disable PLAIN authentication after first use of a SCRAM auth mechanism (requires go-xmpp >= 0.2.5).
+- Disable PLAIN authentication per default.
+- Disable PLAIN authentication after first use of a SCRAM auth mechanism (overrides `--allow-plain`) (requires go-xmpp >= 0.2.5).
 
 ## [v0.11.4] 2024-10-26
 ### Changed

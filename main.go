@@ -139,7 +139,7 @@ func main() {
 	flagSSDPOff := getopt.BoolLong("ssdp-off", 0, "Disable XEP-0474: SASL SCRAM Downgrade Protection.")
 	flagSubject := getopt.StringLong("subject", 's', "", "Set message subject.")
 	flagFastOff := getopt.BoolLong("fast-off", 0, "Disable XEP-0484: Fast Authentication Streamlining Tokens.")
-	flagPLAINOff := getopt.BoolLong("plain-off", 0, "Disable PLAIN authentication.")
+	flagPLAINAllow := getopt.BoolLong("allow-plain", 0, "Allow PLAIN authentication.")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -311,7 +311,7 @@ func main() {
 	// Check whether an authentication mechanism is pinned.
 	pinNoPLAIN, _ := parseAuthPinFile(user)
 
-	noPLAIN := pinNoPLAIN || *flagPLAINOff
+	noPLAIN := pinNoPLAIN || !*flagPLAINAllow
 
 	// Set XMPP connection options.
 	options := xmpp.Options{

@@ -83,7 +83,7 @@
 
 <p><code>go-sendxmpp [-cdilnt] [-a value] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value]
 [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value]
-[--ox-passphrase value] [-p value]  [--plain-off] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--timeout value]
+[--ox-passphrase value] [-p value]  [--allow-plain] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--timeout value]
 [--tls-version value] [-u value] [--version] [recipients…]</code></p>
 
 <h2 id="DESCRIPTION">DESCRIPTION</h2>
@@ -182,8 +182,10 @@ it might be imported using <code>--ox-import-privkey</code>.</dd>
 <dt>
 <code>-p</code>, <code>--password</code>=[<var>value</var>]</dt>
 <dd>Password for XMPP account.</dd>
-<dt><code>--plain-off</code></dt>
-<dd>Disable PLAIN authentication.</dd>
+<dt><code>--allow-plain</code></dt>
+<dd>Allow PLAIN authentication. Note that this setting has no effect if there was a successful
+connection using a SCRAM authentication mechanism before. In that case PLAIN is not allowed
+to prevent downgrades by a man-in-the-middle attack.</dd>
 <dt><code>--raw</code></dt>
 <dd>Send raw XML. To send raw XML to a contact as normal chat message no contact must be specified.
 To send raw XML to a MUC you have to specify the MUC via <code>-c</code> and go-sendxmpp will join the MUC.</dd>

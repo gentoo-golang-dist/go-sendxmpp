@@ -5,7 +5,7 @@ go-sendxmpp(1) -- A tool to send messages to an XMPP contact or MUC.
 
 `go-sendxmpp [-cdilnt] [-a value] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value]
 [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value]
-[--ox-passphrase value] [-p value]  [--plain-off] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--timeout value]
+[--ox-passphrase value] [-p value]  [--allow-plain] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--timeout value]
 [--tls-version value] [-u value] [--version] [recipients…]`
 
 ## DESCRIPTION
@@ -106,8 +106,10 @@ Passphrase for locking and unlocking the private OpenPGP key.
 * `-p`, `--password`=[<value>]:
 Password for XMPP account.
 
-* `--plain-off`:
-Disable PLAIN authentication.
+* `--allow-plain`:
+Allow PLAIN authentication. Note that this setting has no effect if there was a successful
+connection using a SCRAM authentication mechanism before. In that case PLAIN is not allowed
+to prevent downgrades by a man-in-the-middle attack.
 
 * `--raw`:
 Send raw XML. To send raw XML to a contact as normal chat message no contact must be specified.
