@@ -310,7 +310,6 @@ func main() {
 
 	// Check whether PLAIN authentication is disabled.
 	pinNoPLAIN, _ := parseAuthPinFile(user)
-
 	noPLAIN := pinNoPLAIN || !*flagPLAINAllow
 
 	// Set XMPP connection options.
