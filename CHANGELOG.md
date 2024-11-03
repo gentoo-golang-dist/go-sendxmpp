@@ -3,6 +3,8 @@
 ### Changed
 - Update to gopenpgp v3.
 
+## UNRELEASED
+
 ## [v0.12.0] 2024-11-03
 ### Added
 - Add possibility to look up direct TLS connection endpoint via hostmeta2 (requires xmppsrv >= 0.3.3).
