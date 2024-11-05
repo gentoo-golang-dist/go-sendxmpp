@@ -194,7 +194,7 @@ To send raw XML to a MUC you have to specify the MUC via <code>-c</code> and go-
 <strong>SCRAM-SHA-1</strong>, <strong>SCRAM-SHA-1-PLUS</strong>, <strong>SCRAM-SHA-256</strong>, <strong>SCRAM-SHA-256-PLUS</strong>, <strong>SCRAM-SHA-512</strong>
 and <strong>SCRAM-SHA-512-PLUS</strong>. You should know what you are doing when using this setting and 
 make sure the chosen mechanism is supported by the server. If not set, go-sendxmpp will use XEP-0474
-to prevent downgrade attacks (needs server support).</dd>
+to prevent downgrade attacks (needs server support and requires a SCRAM authentication mechanism).</dd>
 <dt><code>--ssdp-off</code></dt>
 <dd>Disable XEP-0474: SASL SCRAM Downgrade Protection.</dd>
 <dt>
