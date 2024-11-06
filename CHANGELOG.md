@@ -4,6 +4,8 @@
 - Update to gopenpgp v3.
 
 ## UNRELEASED
+### Changed
+- Print error instead of quitting if a message of type error is received.
 
 ## [v0.12.0] 2024-11-03
 ### Added

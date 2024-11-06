@@ -70,10 +70,12 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 		case err := <-e:
 			if err != nil {
 				if err != io.EOF {
-					closeAndExit(client, err)
-					return
+					fmt.Printf("rcvStanzas: %v\n", err)
+					// TODO: Check whether there are errors
+					// where it makes sense to quit the program.
+					// closeAndExit(client, err)
+					// return
 				}
-				return
 			}
 		case received = <-r:
 		}
