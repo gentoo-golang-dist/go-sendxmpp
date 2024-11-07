@@ -5,7 +5,7 @@ go 1.22.0
 toolchain go1.22.7
 
 require (
-	github.com/ProtonMail/gopenpgp/v3 v3.0.0-beta.0
+	github.com/ProtonMail/gopenpgp/v3 v3.0.0
 	github.com/beevik/etree v1.4.1
 	github.com/gabriel-vasile/mimetype v1.4.6
 	github.com/google/uuid v1.6.0
