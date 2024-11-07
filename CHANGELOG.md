@@ -2,6 +2,7 @@
 ## UNRELEASED
 ### Changed
 - Update to gopenpgp v3.
+- Print error instead of quitting if a message of type error is received.
 
 ## UNRELEASED
 ### Changed
