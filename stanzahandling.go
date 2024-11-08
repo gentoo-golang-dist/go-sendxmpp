@@ -71,14 +71,13 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 			switch err {
 			case io.EOF:
 				return
+			case xmpp.StreamError:
+				closeAndExit(client, err)
+				return
 			case nil:
 				continue
 			default:
 				fmt.Printf("rcvStanzas: %v\n", err)
-				// TODO: Check whether there are errors
-				// where it makes sense to quit the program.
-				// closeAndExit(client, err)
-				// return
 			}
 		case received = <-r:
 		}
