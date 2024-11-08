@@ -457,7 +457,11 @@ func main() {
 			cancel()
 			closeAndExit(client, err)
 		}
-		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, crypto.KeyGenerationC25519)
+		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase,
+			crypto.KeyGenerationCurve25519Legacy)
+		// crypto.KeyGenerationCurve25519)
+		// TODO: Clarify whether RFC9580 can also be used instead of RFC4880bis
+		// for OX keys.
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
