@@ -83,8 +83,8 @@
 
 <p><code>go-sendxmpp [-cdilnt] [-a value] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value]
 [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value]
-[--ox-passphrase value] [-p value]  [--allow-plain] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--timeout value]
-[--tls-version value] [-u value] [--version] [recipients…]</code></p>
+[--ox-passphrase value] [-p value]  [--allow-plain] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning]
+[--timeout value] [--tls-version value] [-u value] [--version] [recipients…]</code></p>
 
 <h2 id="DESCRIPTION">DESCRIPTION</h2>
 
@@ -200,6 +200,8 @@ to prevent downgrade attacks (needs server support and requires a SCRAM authenti
 <dt>
 <code>-s</code>, <code>--subject</code>=[<var>value</var>]</dt>
 <dd>Set message subject.</dd>
+<dt><code>--suppress-root-warning</code></dt>
+<dd>Suppress warning when run as root.</dd>
 <dt>
 <code>--timeout=</code>[<var>value</var>]</dt>
 <dd>Connection timeout in seconds. (Default: 10)</dd>

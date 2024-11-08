@@ -75,8 +75,9 @@ If no configuration file is present or if the values should be overridden it is 
 the account details via command line options:
 
 ```plain
-Usage: go-sendxmpp [-cdilnt] [-a value] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--allow-plain] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]
+Usage: go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]
  -a, --alias=value  Set alias/nicknamefor chatrooms.
+     --allow-plain  Allow PLAIN authentication.
  -c, --chatroom     Send message to a chatroom.
  -d, --debug        Show debugging info.
      --fast-off     Disable XEP-0484: Fast Authentication Streamlining Tokens.
@@ -114,13 +115,14 @@ Usage: go-sendxmpp [-cdilnt] [-a value] [--fast-off] [-f value] [--headline] [--
                     key.
  -p, --password=value
                     Password for XMPP account.
-     --allow-plain  Allow PLAIN authentication.
      --raw          Send raw XML.
      --scram-mech-pinning=value
                     Enforce the use of a certain SCRAM authentication mechanism.
      --ssdp-off     Disable XEP-0474: SASL SCRAM Downgrade Protection.
  -s, --subject=value
                     Set message subject.
+     --suppress-root-warning
+                    Suppress warning when run as root.
      --timeout=value
                     Connection timeout in seconds. [10]
  -t, --tls          Use direct TLS.

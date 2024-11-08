@@ -4,6 +4,9 @@
 ### Changed
 - Print error instead of quitting if a message of type error is received.
 
+### Added
+- Add flag `--suppress-root-warning` to suppress the warning when go-sendxmpp is used by the root user.
+
 ## [v0.12.0] 2024-11-03
 ### Added
 - Add possibility to look up direct TLS connection endpoint via hostmeta2 (requires xmppsrv >= 0.3.3).
