@@ -140,6 +140,7 @@ func main() {
 	flagSubject := getopt.StringLong("subject", 's', "", "Set message subject.")
 	flagFastOff := getopt.BoolLong("fast-off", 0, "Disable XEP-0484: Fast Authentication Streamlining Tokens.")
 	flagPLAINAllow := getopt.BoolLong("allow-plain", 0, "Allow PLAIN authentication.")
+	flagNoRootWarning := getopt.BoolLong("suppress-root-warning", 0, "Suppress warning when run as root.")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -180,7 +181,7 @@ func main() {
 	}
 
 	// Print a warning if go-sendxmpp is run by the user root on non-windows systems.
-	if runtime.GOOS != "windows" {
+	if runtime.GOOS != "windows" && !*flagNoRootWarning {
 		// Get the current user.
 		currUser, err := osUser.Current()
 		if err != nil {
