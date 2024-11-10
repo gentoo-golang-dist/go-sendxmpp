@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta http-equiv='content-type' content='text/html;charset=utf-8'>
-  <meta name='generator' content='Ronn-NG/v0.10.1 (http://github.com/apjanke/ronn-ng/tree/0.10.1)'>
+  <meta http-equiv='content-type' content='text/html;charset=utf8'>
+  <meta name='generator' content='Ronn-NG/v0.9.1 (http://github.com/apjanke/ronn-ng/tree/0.9.1)'>
   <title>go-sendxmpp(1) - A tool to send messages to an XMPP contact or MUC.</title>
   <style type='text/css' media='all'>
   /* style: man */
@@ -119,7 +119,7 @@ file location is specified with <code>-f</code> or <code>--file</code>.</p>
 <dd>Show help.</dd>
 <dt>
 <code>-h</code>, <code>--http-upload=</code>[<var>value</var>]</dt>
-<dd>Send a file via http-upload.</dd>
+<dd>Send a file via http-upload. Can be invoked several times to upload multiple files.</dd>
 <dt>
 <code>-i</code>, <code>--interactive</code>
 </dt>
@@ -227,8 +227,9 @@ to prevent downgrade attacks (needs server support and requires a SCRAM authenti
 and there is no guarantee that there won't be any connections not using the proxy although it didn't happen during
 testing.</p>
 
-<pre><code>HTTP_PROXY="socks5://127.0.0.1:9050" go-sendxmpp --http-upload file.txt user@example.org
-</code></pre>
+<p><code>
+HTTP_PROXY="socks5://127.0.0.1:9050" go-sendxmpp --http-upload file.txt user@example.org
+</code></p>
 
 <h2 id="TIPS">TIPS</h2>
 
@@ -240,8 +241,9 @@ root sudo can be used.</p>
 
 <p>In this example there is a user <strong>sendxmpp</strong> with a go-sendxmpp config in its <code>$HOME</code>:</p>
 
-<pre><code># command-that-requires-root|sudo -H -u sendxmpp go-sendxmpp me@example.org
-</code></pre>
+<p><code>
+# command-that-requires-root|sudo -H -u sendxmpp go-sendxmpp me@example.org
+</code></p>
 
 <h2 id="SHELL-COMPLETIONS">SHELL COMPLETIONS</h2>
 
@@ -253,15 +255,17 @@ good enough.</p>
 
 <p>Just place the following in your <code>~/.zshrc</code> or <code>~/.zshrc.local</code>:</p>
 
-<pre><code>compdef _gnu_generic go-sendxmpp
-</code></pre>
+<p><code>
+compdef _gnu_generic go-sendxmpp
+</code></p>
 
 <h3 id="FISH">FISH</h3>
 
 <p>There are no shell completions yet, but FISH can generate them from the man page with following command:</p>
 
-<pre><code>fish_update_completions
-</code></pre>
+<p><code>
+fish_update_completions
+</code></p>
 
 <h2 id="CHAT">CHAT</h2>
 

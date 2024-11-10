@@ -99,7 +99,7 @@ func main() {
 
 	// Define command line flags.
 	flagHelp := getopt.BoolLong("help", 0, "Show help.")
-	flagHTTPUpload := getopt.ListLong("http-upload", 'h', "", "Send a file via http-upload.")
+	flagHTTPUpload := getopt.ListLong("http-upload", 'h', "", "Send a file via http-upload. Can be invoked several times to upload multiple files.")
 	flagDebug := getopt.BoolLong("debug", 'd', "Show debugging info.")
 	flagServer := getopt.StringLong("jserver", 'j', "", "XMPP server address.")
 	flagUser := getopt.StringLong("username", 'u', "", "Username for XMPP account.")
