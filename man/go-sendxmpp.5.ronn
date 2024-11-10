@@ -22,6 +22,7 @@ If all necessary settings are supplied as command line arguments no config file 
 Setting `jserver` and `port` might not be necessary depending on the used server.    
 You should either use a password manager and the setting `eval_password` or add
 your password in plaintext to the config file with the setting `password`.
+Please be careful with `eval_password` as any command put there will be executed.
 
 ## AUTHOR
 
