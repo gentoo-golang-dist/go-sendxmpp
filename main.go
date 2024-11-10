@@ -515,18 +515,11 @@ func main() {
 
 	var uploadMessages []string
 	if len(*flagHTTPUpload) != 0 {
-		for _, file := range *flagHTTPUpload {
-			// TODO: 2024-11-10
-			// Make httpUpload use []string and return []string
-			// so that the upload component is only discovered
-			// one time when uploading multiple files.
-			um, err := httpUpload(client, iqc, tlsConfig.ServerName,
-				file, timeout)
-			if err != nil {
-				cancel()
-				closeAndExit(client, err)
-			}
-			uploadMessages = append(uploadMessages, um)
+		uploadMessages, err = httpUpload(client, iqc,
+			tlsConfig.ServerName, *flagHTTPUpload, timeout)
+		if err != nil {
+			cancel()
+			closeAndExit(client, err)
 		}
 	}
 
