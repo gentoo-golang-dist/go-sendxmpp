@@ -94,6 +94,35 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePaths
 	if uploadComponent == "" {
 		return urls, fmt.Errorf("http-upload: no http upload component found")
 	}
+	iqDiscoInfoXMLX := iqDiscoInfoXMLQuery.SelectElements("x")
+	for _, r := range iqDiscoInfoXMLX {
+		field := r.SelectElements("field")
+		for i, t := range field {
+			varAttr := t.SelectAttr("var")
+			if varAttr == nil {
+				continue
+			}
+			curFieldVal := t.SelectElement("value")
+			if curFieldVal == nil {
+				continue
+			}
+			if varAttr.Value == "max-file-size" {
+				var prevFieldVal *etree.Element
+				if i > 0 {
+					prevFieldVal = field[i-1].SelectElement("value")
+					if prevFieldVal == nil {
+						continue
+					}
+				}
+				if prevFieldVal.Text() == nsHTTPUpload {
+					maxFileSize, err = strconv.ParseInt(curFieldVal.Text(), 10, 64)
+					if err != nil {
+						return urls, fmt.Errorf("http-upload: error while checking server maximum http upload file size")
+					}
+				}
+			}
+		}
+	}
 
 	for _, filePath := range filePaths {
 		// Get file size
@@ -121,100 +150,6 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePaths
 		reg := regexp.MustCompile(`[^a-zA-Z0-9\+\-\_\.]+`)
 		fileNameEscaped := reg.ReplaceAllString(fileName, "_")
 
-		// Query server for disco#items
-		iqContent, err := sendIQ(client, iqc, jserver, "get",
-			"<query xmlns='http://jabber.org/protocol/disco#items'/>")
-		if err != nil {
-			return urls, err
-		}
-		iqDiscoItemsXML := etree.NewDocument()
-		err = iqDiscoItemsXML.ReadFromBytes(iqContent.Query)
-		if err != nil {
-			return urls, err
-		}
-		iqDiscoItemsXMLQuery = iqDiscoItemsXML.SelectElement("query")
-		if iqDiscoItemsXMLQuery == nil {
-			return urls, fmt.Errorf("http-upload: no query element in disco items reply")
-		}
-		iqDiscoItemsXMLItems := iqDiscoItemsXMLQuery.SelectElements("item")
-
-		// Check the services reported by disco#items for the http upload service
-		for _, r := range iqDiscoItemsXMLItems {
-			jid := r.SelectAttr("jid")
-			iqDiscoInfoReqXML := etree.NewDocument()
-			iqDiscoInfoReqXML.WriteSettings.AttrSingleQuote = true
-			iqDiscoInfoReqXMLQuery := iqDiscoInfoReqXML.CreateElement("query")
-			iqDiscoInfoReqXMLQuery.CreateAttr("xmlns", nsDiscoInfo)
-			iqdi, err := iqDiscoInfoReqXML.WriteToString()
-			if err != nil {
-				return urls, err
-			}
-			iqDiscoInfo, err := sendIQ(client, iqc, jid.Value, "get", iqdi)
-			if err != nil {
-				return urls, err
-			}
-			if iqDiscoInfo.Type != strResult {
-				continue
-			}
-			iqDiscoInfoXML := etree.NewDocument()
-			err = iqDiscoInfoXML.ReadFromBytes(iqDiscoInfo.Query)
-			if err != nil {
-				return urls, err
-			}
-			iqDiscoInfoXMLQuery = iqDiscoInfoXML.SelectElement("query")
-			if iqDiscoInfoXMLQuery == nil {
-				continue
-			}
-			iqDiscoInfoXMLIdentity := iqDiscoInfoXMLQuery.SelectElement("identity")
-			if iqDiscoInfoXMLIdentity == nil {
-				continue
-			}
-			iqDiscoInfoXMLType := iqDiscoInfoXMLIdentity.SelectAttr("type")
-			if iqDiscoInfoXMLType == nil {
-				continue
-			}
-			iqDiscoInfoXMLCategory := iqDiscoInfoXMLIdentity.SelectAttr("category")
-			if iqDiscoInfoXMLCategory == nil {
-				continue
-			}
-			if iqDiscoInfoXMLType.Value == "file" &&
-				iqDiscoInfoXMLCategory.Value == "store" {
-				uploadComponent = jid.Value
-				break
-			}
-		}
-		if uploadComponent == "" {
-			return urls, fmt.Errorf("http-upload: no http upload component found")
-		}
-		iqDiscoInfoXMLX := iqDiscoInfoXMLQuery.SelectElements("x")
-		for _, r := range iqDiscoInfoXMLX {
-			field := r.SelectElements("field")
-			for i, t := range field {
-				varAttr := t.SelectAttr("var")
-				if varAttr == nil {
-					continue
-				}
-				curFieldVal := t.SelectElement("value")
-				if curFieldVal == nil {
-					continue
-				}
-				if varAttr.Value == "max-file-size" {
-					var prevFieldVal *etree.Element
-					if i > 0 {
-						prevFieldVal = field[i-1].SelectElement("value")
-						if prevFieldVal == nil {
-							continue
-						}
-					}
-					if prevFieldVal.Text() == nsHTTPUpload {
-						maxFileSize, err = strconv.ParseInt(curFieldVal.Text(), 10, 64)
-						if err != nil {
-							return urls, fmt.Errorf("http-upload: error while checking server maximum http upload file size")
-						}
-					}
-				}
-			}
-		}
 		// Check if the file size doesn't exceed the maximum file size of the http upload
 		// component if a maximum file size is reported, if not just continue and hope for
 		// the best.
