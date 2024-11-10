@@ -79,7 +79,7 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 					fmt.Printf("rcvStanzas: %v\n", err)
 					continue
 				}
-				closeAndExit(client, fmt.Errorf("rcvStanzas: %v\n", err))
+				closeAndExit(client, fmt.Errorf("rcvStanzas: %v", err))
 				return
 			}
 		case received = <-r:
