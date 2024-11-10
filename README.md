@@ -86,7 +86,7 @@ Usage: go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--fast-off] [-f value] 
      --headline     Send message as type headline.
      --help         Show help.
  -h, --http-upload=value
-                    Send a file via http-upload.
+                    Send a file via http-upload. Can be invoked several times to upload multiple files.
  -i, --interactive  Interactive mode (for use with e.g. 'tail -f').
  -j, --jserver=value
                     XMPP server address.

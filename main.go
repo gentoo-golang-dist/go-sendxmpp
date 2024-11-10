@@ -99,7 +99,7 @@ func main() {
 
 	// Define command line flags.
 	flagHelp := getopt.BoolLong("help", 0, "Show help.")
-	flagHTTPUpload := getopt.StringLong("http-upload", 'h', "", "Send a file via http-upload.")
+	flagHTTPUpload := getopt.ListLong("http-upload", 'h', "", "Send a file via http-upload. Can be invoked several times to upload multiple files.")
 	flagDebug := getopt.BoolLong("debug", 'd', "Show debugging info.")
 	flagServer := getopt.StringLong("jserver", 'j', "", "XMPP server address.")
 	flagUser := getopt.StringLong("username", 'u', "", "Username for XMPP account.")
@@ -162,14 +162,14 @@ func main() {
 		os.Exit(0)
 		// Quit if Ox (OpenPGP for XMPP) is requested for unsupported operations like
 		// groupchat, http-upload or listening.
-	case *flagOx && *flagHTTPUpload != "":
+	case *flagOx && len(*flagHTTPUpload) != 0:
 		log.Fatal("No Ox support for http-upload available.")
 	case *flagOx && *flagChatroom:
 		log.Fatal("No Ox support for chat rooms available.")
-	case *flagHTTPUpload != "" && *flagInteractive:
+	case len(*flagHTTPUpload) != 0 && *flagInteractive:
 		log.Fatal("Interactive mode and http upload can't" +
 			" be used at the same time.")
-	case *flagHTTPUpload != "" && *flagMessageFile != "":
+	case len(*flagHTTPUpload) != 0 && *flagMessageFile != "":
 		log.Fatal("You can't send a message while using" +
 			" http upload.")
 	case *flagOx && *flagOOBFile != "":
@@ -350,7 +350,7 @@ func main() {
 
 	// Skip reading message if '-i' or '--interactive' is set to work with e.g. 'tail -f'.
 	// Also for listening mode and Ox key handling.
-	if !*flagInteractive && !*flagListen && *flagHTTPUpload == "" &&
+	if !*flagInteractive && !*flagListen && len(*flagHTTPUpload) == 0 &&
 		!*flagOxDeleteNodes && *flagOxImportPrivKey == "" &&
 		!*flagOxGenPrivKeyX25519 && !*flagOxGenPrivKeyRSA && *flagOOBFile == "" &&
 		message == "" {
@@ -375,7 +375,7 @@ func main() {
 	// Exit if message is empty.
 	if message == "" && !*flagInteractive && !*flagListen && !*flagOxGenPrivKeyRSA &&
 		!*flagOxGenPrivKeyX25519 && *flagOxImportPrivKey == "" &&
-		!*flagOxDeleteNodes && *flagHTTPUpload == "" && *flagOOBFile == "" {
+		!*flagOxDeleteNodes && len(*flagHTTPUpload) == 0 && *flagOOBFile == "" {
 		os.Exit(0)
 	}
 
@@ -517,9 +517,10 @@ func main() {
 		}
 	}
 
-	if *flagHTTPUpload != "" {
-		message, err = httpUpload(client, iqc, tlsConfig.ServerName,
-			*flagHTTPUpload, timeout)
+	var uploadMessages []string
+	if len(*flagHTTPUpload) != 0 {
+		uploadMessages, err = httpUpload(client, iqc,
+			tlsConfig.ServerName, *flagHTTPUpload, timeout)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
@@ -722,19 +723,21 @@ func main() {
 		}
 	default:
 		for _, recipient := range recipients {
-			if message == "" {
+			if message == "" && len(uploadMessages) == 0 {
 				break
 			}
 			switch {
-			case *flagHTTPUpload != "":
-				_, err = client.Send(xmpp.Chat{
-					Remote: recipient.Jid,
-					Type:   msgType, Ooburl: message, Text: message,
-					Subject: *flagSubject,
-				})
-				if err != nil {
-					fmt.Println("Couldn't send message to",
-						recipient.Jid)
+			case len(*flagHTTPUpload) != 0:
+				for _, message = range uploadMessages {
+					_, err = client.Send(xmpp.Chat{
+						Remote: recipient.Jid,
+						Type:   msgType, Ooburl: message, Text: message,
+						Subject: *flagSubject,
+					})
+					if err != nil {
+						fmt.Println("Couldn't send message to",
+							recipient.Jid)
+					}
 				}
 			// (Hopefully) temporary workaround due to go-xmpp choking on URL encoding.
 			// Once this is fixed in the lib the http-upload case above can be reused.
