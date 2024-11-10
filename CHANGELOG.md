@@ -3,6 +3,7 @@
 ## UNRELEASED
 ### Changed
 - Print error instead of quitting if a message of type error is received (requires go-xmpp >= 0.2.6).
+- Allow upload of multiple files.
 
 ### Added
 - Add flag `--suppress-root-warning` to suppress the warning when go-sendxmpp is used by the root user.
