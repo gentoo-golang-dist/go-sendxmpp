@@ -6,6 +6,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -69,15 +70,17 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 			return
 		case err := <-e:
 			switch err {
-			case io.EOF:
-				return
-			case xmpp.StreamError:
-				closeAndExit(client, err)
+			case io.EOF, io.ErrUnexpectedEOF:
 				return
 			case nil:
 				continue
 			default:
-				fmt.Printf("rcvStanzas: %v\n", err)
+				if errors.Is(err, xmpp.MessageError) {
+					fmt.Printf("rcvStanzas: %v\n", err)
+					continue
+				}
+				closeAndExit(client, fmt.Errorf("rcvStanzas: %v", err))
+				return
 			}
 		case received = <-r:
 		}

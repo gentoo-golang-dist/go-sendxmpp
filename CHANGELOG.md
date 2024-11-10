@@ -2,7 +2,7 @@
 ## UNRELEASED
 ### Changed
 - Update to gopenpgp v3.
-- Print error instead of quitting if a message of type error is received.
+- Print error instead of quitting if a message of type error is received (requires go-xmpp >= 0.2.6).
 
 ### Added
 - Add flag `--suppress-root-warning` to suppress the warning when go-sendxmpp is used by the root user.
