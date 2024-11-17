@@ -2,7 +2,10 @@
 ## UNRELEASED
 ### Changed
 - Update to gopenpgp v3.
-- Print error instead of quitting if a message of type error is received (requires go-xmpp >= 0.2.6).
+
+## [v0.12.1] 2024-11-17
+### Changed
+- Print error instead of quitting if a message of type error is received.
 - Allow upload of multiple files.
 
 ### Added
