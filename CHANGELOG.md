@@ -1,6 +1,6 @@
 # Changelog
 
-## UNRELEASED
+## [v0.12.1] 2024-11-17
 ### Changed
 - Print error instead of quitting if a message of type error is received.
 - Allow upload of multiple files.
