@@ -2,7 +2,7 @@
 
 ## UNRELEASED
 ### Changed
-- Print error instead of quitting if a message of type error is received (requires go-xmpp >= 0.2.6).
+- Print error instead of quitting if a message of type error is received.
 - Allow upload of multiple files.
 
 ### Added

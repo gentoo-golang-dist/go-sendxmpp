@@ -6,7 +6,7 @@ package main
 
 import (
 	"context"
-	"errors"
+	"encoding/xml"
 	"fmt"
 	"io"
 	"log"
@@ -46,6 +46,11 @@ func getIQ(id string, c chan xmpp.IQ, iqc chan xmpp.IQ) {
 }
 
 func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
+	type messageError struct {
+		XMLName xml.Name `xml:"message-error"`
+		Text    string   `xml:"text"`
+	}
+	var me messageError
 	var received interface{}
 	r := make(chan interface{}, defaultBufferSize)
 	e := make(chan error, defaultBufferSize)
@@ -75,10 +80,6 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 			case nil:
 				continue
 			default:
-				if errors.Is(err, xmpp.MessageError) {
-					fmt.Printf("rcvStanzas: %v\n", err)
-					continue
-				}
 				closeAndExit(client, fmt.Errorf("rcvStanzas: %v", err))
 				return
 			}
@@ -86,7 +87,15 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 		}
 		switch v := received.(type) {
 		case xmpp.Chat:
-
+			if v.Type == "error" {
+				for _, oe := range v.OtherElem {
+					err := xml.Unmarshal([]byte("<message-error>"+
+						oe.InnerXML+"</message-error>"), &me)
+					if err == nil {
+						fmt.Printf("%s: %s\n", v.Remote, me.Text)
+					}
+				}
+			}
 			msgc <- v
 		case xmpp.IQ:
 			switch v.Type {
