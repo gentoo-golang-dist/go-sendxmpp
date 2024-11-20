@@ -847,13 +847,18 @@ func (c *Client) init(o *Options) error {
 							dgProtect = dgProtect + "," + cb
 						}
 					}
+					fmt.Println("SSDP Raw:", dgProtect)
 					dgh := shaNewFn()
 					dgh.Write([]byte(dgProtect))
 					dHash := dgh.Sum(nil)
 					dHashb64 := base64.StdEncoding.EncodeToString(dHash)
+					fmt.Println("SSDP Calc:", dHashb64)
+					fmt.Println("SSDP Recv:", serverDgProtectHash)
 					if dHashb64 != serverDgProtectHash {
+						fmt.Println("SSDP FAIL")
 						return errors.New("SCRAM: downgrade protection hash mismatch")
 					}
+					fmt.Println("SSDP SUCCESS")
 					dgh.Reset()
 				case strings.HasPrefix(serverReply, "m="):
 					return errors.New("scram: server sent reserved 'm' attribute")
