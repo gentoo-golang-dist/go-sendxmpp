@@ -152,7 +152,7 @@ func main() {
 		os.Exit(0)
 	case *flagVersion:
 		// If requested, show version and quit.
-		fmt.Println("Go-sendxmpp", version)
+		fmt.Println("Go-sendxmpp SSDP test edition", version)
 		fmt.Println("Go-xmpp library version:", xmpp.Version)
 		fmt.Println("Xmppsrv library version:", xmppsrv.Version)
 		fmt.Println("Gopenpgp library version:", gopenpgpConst.Version)
