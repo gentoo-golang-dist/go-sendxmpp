@@ -1,6 +1,8 @@
 # Changelog
 
 ## UNRELEASED
+### Changed
+- Don't automatically try other auth mechanisms if FAST authentication fails.
 
 ## [v0.12.1] 2024-11-17
 ### Changed

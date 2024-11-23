@@ -383,20 +383,7 @@ func main() {
 	client, err := connect(options, *flagDirectTLS)
 	if err != nil {
 		if fast.Token != "" {
-			// Reset FAST token and mechanism if FAST login failed.
-			fast.Token = ""
-			fast.Mechanism = ""
-			fast.Expiry = time.Now()
-			err := writeFastData(user, password, fast)
-			if err != nil {
-				fmt.Println(err)
-			}
-			options.FastToken = ""
-			// Try to connect to server without FAST.
-			client, err = connect(options, *flagDirectTLS)
-			if err != nil {
-				log.Fatal(err)
-			}
+			log.Fatal(fmt.Errorf("could not connect using FAST authentication: %v", err))
 		} else {
 			log.Fatal(err)
 		}
