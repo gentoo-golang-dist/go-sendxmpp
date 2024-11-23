@@ -141,6 +141,7 @@ func main() {
 	flagFastOff := getopt.BoolLong("fast-off", 0, "Disable XEP-0484: Fast Authentication Streamlining Tokens.")
 	flagPLAINAllow := getopt.BoolLong("allow-plain", 0, "Allow PLAIN authentication.")
 	flagNoRootWarning := getopt.BoolLong("suppress-root-warning", 0, "Suppress warning when run as root.")
+	flagAnon := getopt.BoolLong("anonymous", 0, "Use anonymous athentication.")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -178,6 +179,8 @@ func main() {
 		log.Fatal("No Ox support for headline messages.")
 	case *flagHeadline && *flagChatroom:
 		log.Fatal("Can't use message type headline for groupchat messages.")
+	case *flagAnon && *flagUser == "":
+		log.Fatal("Specifying a username is required when using anonymous authentication.")
 	}
 
 	// Print a warning if go-sendxmpp is run by the user root on non-windows systems.
@@ -213,8 +216,9 @@ func main() {
 		log.Fatal("No recipient specified.")
 	}
 
-	// Read configuration file if user or password is not specified.
-	if *flagUser == "" || *flagPassword == "" {
+	// Read configuration file if no user or password is specified and anonymous
+	// authentication is not used.
+	if (*flagUser == "" || *flagPassword == "") && !*flagAnon {
 		// Read configuration from file.
 		config, err := parseConfig(*flagFile)
 		if err != nil {
@@ -241,14 +245,14 @@ func main() {
 	}
 
 	// Overwrite password if specified via command line flag.
-	if *flagPassword != "" {
+	if *flagPassword != "" && !*flagAnon {
 		password = *flagPassword
 	}
 	// If no server part is specified in the username but a server is specified
 	// just assume the server is identical to the server part and hope for the
 	// best. This is for compatibility with the old perl sendxmpp config files.
 	var serverpart string
-	if !strings.Contains(user, "@") && server != "" {
+	if !strings.Contains(user, "@") && server != "" && !*flagAnon {
 		// Remove port if server contains it.
 		if strings.Contains(server, ":") {
 			serverpart, _, err = net.SplitHostPort(server)
@@ -289,7 +293,12 @@ func main() {
 
 	// Use ALPN
 	var tlsConfig tls.Config
+	if !*flagAnon {
 	tlsConfig.ServerName = user[strings.Index(user, "@")+1:]
+} else {
+	tlsConfig.ServerName = *flagUser
+	*flagSCRAMPinning = "ANONYMOUS"
+}
 	tlsConfig.NextProtos = append(tlsConfig.NextProtos, "xmpp-client")
 	tlsConfig.InsecureSkipVerify = *flagSkipVerify
 	tlsConfig.Renegotiation = tls.RenegotiateNever
@@ -380,7 +389,7 @@ func main() {
 	}
 
 	// Connect to server.
-	client, err := connect(options, *flagDirectTLS)
+	client, err := connect(options, *flagDirectTLS, *flagAnon)
 	if err != nil {
 		if fast.Token != "" {
 			log.Fatal(fmt.Errorf("could not connect using FAST authentication: %v", err))

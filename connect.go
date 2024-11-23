@@ -14,11 +14,17 @@ import (
 	"salsa.debian.org/mdosch/xmppsrv" // BSD-2-Clause
 )
 
-func connect(options xmpp.Options, directTLS bool) (*xmpp.Client, error) {
+func connect(options xmpp.Options, directTLS bool, anon bool) (*xmpp.Client, error) {
+	var server string
 	proxy := os.Getenv("HTTP_PROXY")
-	server := options.User[strings.Index(options.User, "@")+1:]
-	// Look up SRV records or hostmeta2 if server is not specified manually.
-	if options.Host == "" {
+	if !anon {
+	server = options.User[strings.Index(options.User, "@")+1:]
+} else {
+	server = options.User
+}
+	// Look up SRV records or hostmeta2 if server is not specified manually
+	// or if anon authentication is used.
+	if options.Host == "" || anon {
 		// Don't do SRV or hostmeta2 look ups if proxy is set.
 		// TODO: 2024-10-30: Support hostmeta2 look ups using proxy.
 		if proxy == "" {
