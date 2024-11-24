@@ -141,7 +141,7 @@ func main() {
 	flagFastOff := getopt.BoolLong("fast-off", 0, "Disable XEP-0484: Fast Authentication Streamlining Tokens.")
 	flagPLAINAllow := getopt.BoolLong("allow-plain", 0, "Allow PLAIN authentication.")
 	flagNoRootWarning := getopt.BoolLong("suppress-root-warning", 0, "Suppress warning when run as root.")
-	flagAnon := getopt.BoolLong("anonymous", 0, "Use anonymous athentication.")
+	flagAnon := getopt.BoolLong("anonymous", 0, "Use anonymous athentication (specify the target anon service as username.")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -294,11 +294,11 @@ func main() {
 	// Use ALPN
 	var tlsConfig tls.Config
 	if !*flagAnon {
-	tlsConfig.ServerName = user[strings.Index(user, "@")+1:]
-} else {
-	tlsConfig.ServerName = *flagUser
-	*flagSCRAMPinning = "ANONYMOUS"
-}
+		tlsConfig.ServerName = user[strings.Index(user, "@")+1:]
+	} else {
+		tlsConfig.ServerName = *flagUser
+		*flagSCRAMPinning = "ANONYMOUS"
+	}
 	tlsConfig.NextProtos = append(tlsConfig.NextProtos, "xmpp-client")
 	tlsConfig.InsecureSkipVerify = *flagSkipVerify
 	tlsConfig.Renegotiation = tls.RenegotiateNever

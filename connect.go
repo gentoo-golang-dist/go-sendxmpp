@@ -18,10 +18,10 @@ func connect(options xmpp.Options, directTLS bool, anon bool) (*xmpp.Client, err
 	var server string
 	proxy := os.Getenv("HTTP_PROXY")
 	if !anon {
-	server = options.User[strings.Index(options.User, "@")+1:]
-} else {
-	server = options.User
-}
+		server = options.User[strings.Index(options.User, "@")+1:]
+	} else {
+		server = options.User
+	}
 	// Look up SRV records or hostmeta2 if server is not specified manually
 	// or if anon authentication is used.
 	if options.Host == "" || anon {
