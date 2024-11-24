@@ -1,6 +1,9 @@
 # Changelog
 
 ## UNRELEASED
+### Added
+- Add `--anonymous` to support anonymous authentication.
+
 ### Changed
 - Don't automatically try other auth mechanisms if FAST authentication fails.
 
