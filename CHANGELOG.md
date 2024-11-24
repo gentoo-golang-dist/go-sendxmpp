@@ -1,7 +1,7 @@
 # Changelog
 ## UNRELEASED
 ### Added
-- Add `--anonymous` to support anonymous authentication.
+- Add `--anonymous` to support anonymous authentication (requires go-xmpp >= 0.2.8).
 
 ### Changed
 - Update to gopenpgp v3.
