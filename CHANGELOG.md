@@ -2,7 +2,7 @@
 
 ## UNRELEASED
 ### Added
-- Add `--anonymous` to support anonymous authentication.
+- Add `--anonymous` to support anonymous authentication (requires go-xmpp >= 0.2.8).
 
 ### Changed
 - Don't automatically try other auth mechanisms if FAST authentication fails.
