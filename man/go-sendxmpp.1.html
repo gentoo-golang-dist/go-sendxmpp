@@ -81,10 +81,7 @@
 </p>
 <h2 id="SYNOPSIS">SYNOPSIS</h2>
 
-<p><code>go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value]
-[--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value]
-[--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning]
-[--timeout value] [--tls-version value] [-u value] [--version] [recipients…]</code></p>
+<p><code>go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]</code></p>
 
 <h2 id="DESCRIPTION">DESCRIPTION</h2>
 
@@ -144,6 +141,8 @@ are shown. If no JIDs are specified all received messages will be shown.</dd>
 <dt>
 <code>--muc-password</code>=[<var>value</var>]</dt>
 <dd>Password for password protected MUCs.</dd>
+<dt><code>--no-sasl-upgrade</code></dt>
+<dd>Disable XEP-0480: SASL Upgrade Tasks.</dd>
 <dt>
 <code>-n</code>, <code>--no-tls-verify</code>
 </dt>
@@ -292,7 +291,7 @@ License: BSD 2-clause License</p>
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>
-    <li class='tc'>November 2024</li>
+    <li class='tc'>December 2024</li>
     <li class='tr'>go-sendxmpp(1)</li>
   </ol>
 
