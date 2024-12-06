@@ -1,5 +1,5 @@
-.\" generated with Ronn-NG/v0.9.1
-.\" http://github.com/apjanke/ronn-ng/tree/0.9.1
+.\" generated with Ronn-NG/v0.10.1
+.\" http://github.com/apjanke/ronn-ng/tree/0.10.1
 .TH "GO\-SENDXMPP" "1" "December 2024" ""
 .SH "NAME"
 \fBgo\-sendxmpp\fR \- A tool to send messages to an XMPP contact or MUC\.
@@ -124,26 +124,38 @@ Show version information\.
 .SH "ENVIRONMENT VARIABLES"
 .SS "HTTP_PROXY"
 A SOCKS5 proxy can be used by setting the environment variable \fBHTTP_PROXY\fR\. This feature is considered experimental and there is no guarantee that there won't be any connections not using the proxy although it didn't happen during testing\.
-.P
-\fBHTTP_PROXY="socks5://127\.0\.0\.1:9050" go\-sendxmpp \-\-http\-upload file\.txt user@example\.org\fR
+.IP "" 4
+.nf
+HTTP_PROXY="socks5://127\.0\.0\.1:9050" go\-sendxmpp \-\-http\-upload file\.txt user@example\.org
+.fi
+.IP "" 0
 .SH "TIPS"
 .SS "USAGE BY ROOT"
 In general it's a good advice to only perform commands as root when it is strictly necessary\. To be able to send the output from commands, that need to be performed as root, with go\-sendxmpp without invoking go\-sendxmpp by root sudo can be used\.
 .P
 In this example there is a user \fBsendxmpp\fR with a go\-sendxmpp config in its \fB$HOME\fR:
-.P
-\fB# command\-that\-requires\-root|sudo \-H \-u sendxmpp go\-sendxmpp me@example\.org\fR
+.IP "" 4
+.nf
+# command\-that\-requires\-root|sudo \-H \-u sendxmpp go\-sendxmpp me@example\.org
+.fi
+.IP "" 0
 .SH "SHELL COMPLETIONS"
 .SS "ZSH"
 There are no shell completions yet (contributions welcome) but for zsh it is possible to automatically create completions from \fB\-\-help\fR which might work good enough\.
 .P
 Just place the following in your \fB~/\.zshrc\fR or \fB~/\.zshrc\.local\fR:
-.P
-\fBcompdef _gnu_generic go\-sendxmpp\fR
+.IP "" 4
+.nf
+compdef _gnu_generic go\-sendxmpp
+.fi
+.IP "" 0
 .SS "FISH"
 There are no shell completions yet, but FISH can generate them from the man page with following command:
-.P
-\fBfish_update_completions\fR
+.IP "" 4
+.nf
+fish_update_completions
+.fi
+.IP "" 0
 .SH "CHAT"
 Feel free to join \fIhttps://join\.jabber\.network/#go\-sendxmpp@chat\.mdosch\.de?join\fR\.
 .SH "AUTHOR"
@@ -153,4 +165,4 @@ Report bugs at \fIhttps://salsa\.debian\.org/mdosch/go\-sendxmpp/issues\fR\.
 .SH "COPYRIGHT"
 Copyright (c) Martin Dosch License: BSD 2\-clause License
 .SH "SEE ALSO"
-go\-sendxmpp(5), sendxmpp(1)
+go\-sendxmpp(5), xmppc(1), sendxmpp(1)

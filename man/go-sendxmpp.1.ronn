@@ -217,4 +217,4 @@ License: BSD 2-clause License
 
 ## SEE ALSO
 
-go-sendxmpp(5), sendxmpp(1)
+go-sendxmpp(5), xmppc(1), sendxmpp(1)
