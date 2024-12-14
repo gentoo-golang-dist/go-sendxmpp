@@ -1,6 +1,6 @@
 # Changelog
 
-## UNRELEASED
+## [v0.13.0] 2024-12-14
 ### Added
 - Add `--anonymous` to support anonymous authentication (requires go-xmpp >= 0.2.8).
 - Add `XEP-0480: SASL Upgrade Tasks` support (requires go-xmpp >= 0.2.8).
