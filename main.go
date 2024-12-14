@@ -142,6 +142,7 @@ func main() {
 	flagPLAINAllow := getopt.BoolLong("allow-plain", 0, "Allow PLAIN authentication.")
 	flagNoRootWarning := getopt.BoolLong("suppress-root-warning", 0, "Suppress warning when run as root.")
 	flagAnon := getopt.BoolLong("anonymous", 0, "Use anonymous athentication (specify the target anon service as username.")
+	flagNoSASLUpgrade := getopt.BoolLong("no-sasl-upgrade", 0, "Disable XEP-0480: SASL Upgrade Tasks.")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -347,6 +348,7 @@ func main() {
 		FastToken:     fast.Token,
 		FastMechanism: fast.Mechanism,
 		NoPLAIN:       noPLAIN,
+		NoSASLUpgrade: *flagNoSASLUpgrade,
 	}
 
 	// Read message from file.

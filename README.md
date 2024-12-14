@@ -75,7 +75,7 @@ If no configuration file is present or if the values should be overridden it is 
 the account details via command line options:
 
 ```plain
-Usage: go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]
+Usage: go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]
  -a, --alias=value  Set alias/nicknamefor chatrooms.
      --allow-plain  Allow PLAIN authentication.
      --anonymous    Use anonymous athentication.
@@ -96,6 +96,8 @@ Usage: go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-of
                     Set file including the message.
      --muc-password=value
                     Password for password protected MUCs.
+     --no-sasl-upgrade
+                    Disable XEP-0480: SASL Upgrade Tasks.
  -n, --no-tls-verify
                     Skip verification of TLS certificates (not recommended).
      --oob-file=value
