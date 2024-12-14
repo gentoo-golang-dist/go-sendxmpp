@@ -1,5 +1,7 @@
 # Changelog
 
+## UNRELEASED
+
 ## [v0.13.0] 2024-12-14
 ### Added
 - Add `--anonymous` to support anonymous authentication (requires go-xmpp >= 0.2.8).
