@@ -22,8 +22,6 @@ github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZb
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/stretchr/testify v1.7.0 h1:nwc3DEeHmmLAfoZucVR881uASk0Mfjw8xYJ99tb5CcY=
 github.com/stretchr/testify v1.7.0/go.mod h1:6Fq8oRcR53rry900zMqJjRRixrwX3KX962/h/Wwjteg=
-github.com/xmppo/go-xmpp v0.2.8-0.20241211184451-92c5f9e449aa h1:cdOcigC9uNpqe2mYLwGEDnXD8MQnyq5mGx9GtvvYBsU=
-github.com/xmppo/go-xmpp v0.2.8-0.20241211184451-92c5f9e449aa/go.mod h1:jYd0LiK1vwCpO8boRVqOk8Yn2pnDIjs5K7g7ryEeQdI=
 github.com/xmppo/go-xmpp v0.2.8 h1:IYSZFahfwsC9RJPsiZuLFQnOri2I5iacv+sswsqaSDk=
 github.com/xmppo/go-xmpp v0.2.8/go.mod h1:jYd0LiK1vwCpO8boRVqOk8Yn2pnDIjs5K7g7ryEeQdI=
 github.com/yuin/goldmark v1.4.13/go.mod h1:6yULJ656Px+3vBD8DxQVa3kxgyrAnzto9xy5taEt/CY=
