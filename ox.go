@@ -315,11 +315,11 @@ func oxPublishPubKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ, pubKey *
 }
 
 func oxGetPrivKeyLoc(jid string) (string, error) {
-	dataDir, err := getDataPath(fsFriendlyJid(jid))
+	dataDir, err := getDataPath(fsFriendlyJid(jid), true)
 	if err != nil {
 		return strError, fmt.Errorf("oxGetPrivKeyLoc: %w", err)
 	}
-	oldDataDir, err := getDataPath("oxprivkeys/")
+	oldDataDir, err := getDataPath("oxprivkeys/", false)
 	if err != nil {
 		return strError, fmt.Errorf("oxGetPrivKeyLoc: %w", err)
 	}
@@ -351,7 +351,7 @@ func oxGetPrivKeyLoc(jid string) (string, error) {
 }
 
 func oxGetPubKeyLoc(fingerprint string) (string, error) {
-	dataDir, err := getDataPath("oxpubkeys/")
+	dataDir, err := getDataPath("oxpubkeys/", true)
 	if err != nil {
 		return strError, fmt.Errorf("oxGetPubKeyLoc: %w", err)
 	}

@@ -1,6 +1,8 @@
 # Changelog
 
 ## UNRELEASED
+### Changed
+- Don't create legacy Ox private key directory in `~/.local/share/go-sendxmpp/oxprivkeys`.
 
 ## [v0.13.0] 2024-12-14
 ### Added

@@ -59,7 +59,7 @@ func readFile(path string) (*bytes.Buffer, error) {
 func getFastData(jid string, password string) (xmpp.Fast, error) {
 	folder := fsFriendlyJid(jid)
 	var fast xmpp.Fast
-	fastPath, err := getDataPath(folder)
+	fastPath, err := getDataPath(folder, true)
 	if err != nil {
 		return xmpp.Fast{}, fmt.Errorf("getFastData: failed to read fast cache folder: %w", err)
 	}
@@ -101,7 +101,7 @@ func getFastData(jid string, password string) (xmpp.Fast, error) {
 func writeFastData(jid string, password string, fast xmpp.Fast) error {
 	var encBuf bytes.Buffer
 	folder := fsFriendlyJid(jid)
-	fastPath, err := getDataPath(folder)
+	fastPath, err := getDataPath(folder, true)
 	if err != nil {
 		return fmt.Errorf("writeFastData: failed to write fast cache file: %w", err)
 	}
@@ -178,7 +178,7 @@ func getClientID(jid string) (string, error) {
 	return clientID, nil
 }
 
-func getDataPath(folder string) (string, error) {
+func getDataPath(folder string, create bool) (string, error) {
 	var err error
 	var homeDir, dataDir string
 	switch {
@@ -204,7 +204,8 @@ func getDataPath(folder string) (string, error) {
 		folder = fmt.Sprintf("%s/", folder)
 	}
 	dataDir = fmt.Sprintf("%s/go-sendxmpp/%s", dataDir, folder)
-	if _, err = os.Stat(dataDir); os.IsNotExist(err) {
+	_, err = os.Stat(dataDir)
+	if create && os.IsNotExist(err) {
 		err = os.MkdirAll(dataDir, defaultDirRights)
 		if err != nil {
 			return strError, fmt.Errorf("getDataPath: could not create folder: %w", err)
@@ -214,7 +215,7 @@ func getDataPath(folder string) (string, error) {
 }
 
 func getClientIDLoc(folder string) (string, error) {
-	dataDir, err := getDataPath(folder)
+	dataDir, err := getDataPath(folder, true)
 	if err != nil {
 		return strError, fmt.Errorf("getClientIDLoc: %w", err)
 	}
