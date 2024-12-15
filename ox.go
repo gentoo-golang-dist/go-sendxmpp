@@ -7,6 +7,7 @@ package main
 import (
 	"encoding/base64"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"runtime"
@@ -345,6 +346,17 @@ func oxGetPrivKeyLoc(jid string) (string, error) {
 		err := os.Rename(oldDataFile3, dataFile)
 		if err != nil {
 			return dataFile, err
+		}
+	}
+	dir, err := os.Open(oldDataDir)
+	if err == nil {
+		_, err = dir.ReadDir(1)
+		// Delete old data dir if empty.
+		if err == io.EOF {
+			err = os.Remove(oldDataDir)
+			if err != nil {
+				fmt.Printf("oxGetPrivKeyLoc: failed to delete old private key location: %v\n", err)
+			}
 		}
 	}
 	return dataFile, nil
