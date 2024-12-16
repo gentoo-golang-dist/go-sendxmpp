@@ -141,6 +141,7 @@ func main() {
 	flagSSDPOff := getopt.BoolLong("ssdp-off", 0, "Disable XEP-0474: SASL SCRAM Downgrade Protection.")
 	flagSubject := getopt.StringLong("subject", 's', "", "Set message subject.")
 	flagFastOff := getopt.BoolLong("fast-off", 0, "Disable XEP-0484: Fast Authentication Streamlining Tokens.")
+	flagFastInvalidate := getopt.BoolLong("fast-invalidate", 0, "Invalidate XEP-0484: Fast Authentication Streamlining Tokens.")
 	flagPLAINAllow := getopt.BoolLong("allow-plain", 0, "Allow PLAIN authentication.")
 	flagNoRootWarning := getopt.BoolLong("suppress-root-warning", 0, "Suppress warning when run as root.")
 	flagAnon := getopt.BoolLong("anonymous", 0, "Use anonymous athentication (specify the target anon service as username.")
@@ -184,6 +185,8 @@ func main() {
 		log.Fatal("Can't use message type headline for groupchat messages.")
 	case *flagAnon && *flagUser == "":
 		log.Fatal("Specifying a username is required when using anonymous authentication.")
+	case *flagFastInvalidate && *flagFastOff:
+		log.Fatal("FAST must not be disabled to be able to invalidate the FAST token.")
 	}
 
 	// Print a warning if go-sendxmpp is run by the user root on non-windows systems.
@@ -355,19 +358,20 @@ func main() {
 		// set when NoTLS is set go-sendxmpp won't use unencrypted
 		// client-to-server connections.
 		// See https://pkg.go.dev/github.com/xmppo/go-xmpp#Options
-		NoTLS:         !*flagDirectTLS,
-		StartTLS:      !*flagDirectTLS,
-		Debug:         *flagDebug,
-		TLSConfig:     &tlsConfig,
-		Mechanism:     *flagSCRAMPinning,
-		SSDP:          !*flagSSDPOff,
-		UserAgentSW:   resource,
-		UserAgentID:   clientID,
-		Fast:          !*flagFastOff,
-		FastToken:     fast.Token,
-		FastMechanism: fast.Mechanism,
-		NoPLAIN:       noPLAIN,
-		NoSASLUpgrade: *flagNoSASLUpgrade,
+		NoTLS:          !*flagDirectTLS,
+		StartTLS:       !*flagDirectTLS,
+		Debug:          *flagDebug,
+		TLSConfig:      &tlsConfig,
+		Mechanism:      *flagSCRAMPinning,
+		SSDP:           !*flagSSDPOff,
+		UserAgentSW:    resource,
+		UserAgentID:    clientID,
+		Fast:           !*flagFastOff,
+		FastToken:      fast.Token,
+		FastMechanism:  fast.Mechanism,
+		FastInvalidate: *flagFastInvalidate,
+		NoPLAIN:        noPLAIN,
+		NoSASLUpgrade:  *flagNoSASLUpgrade,
 	}
 
 	// Read message from file.
