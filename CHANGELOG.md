@@ -1,6 +1,9 @@
 # Changelog
 
 ## UNRELEASED
+### Added
+- Add `--fast-invalidate` to allow invalidating the FAST token.
+
 ### Changed
 - Don't create legacy Ox private key directory in `~/.local/share/go-sendxmpp/oxprivkeys`.
 - Delete legacy Ox private key directory if it's empty.
