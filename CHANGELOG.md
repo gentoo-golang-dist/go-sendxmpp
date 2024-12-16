@@ -8,6 +8,7 @@
 - Don't create legacy Ox private key directory in `~/.local/share/go-sendxmpp/oxprivkeys`.
 - Delete legacy Ox private key directory if it's empty.
 - Show proper error if saved FAST mechanism isn't usable with current TLS version (requires go-xmpp >= 0.2.9).
+- Print debug output to stdout, not stderr (requires go-xmpp >= 0.2.9).
 - Show `RECV:` and `SEND:` prefix for debug output (requires go-xmpp >= 0.2.9).
 
 ## [v0.13.0] 2024-12-14
