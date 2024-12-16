@@ -5,7 +5,7 @@
 package main
 
 const (
-	version = "0.13.1-dev"
+	version = "0.13.1-menel-dev"
 	// defaults
 	defaultBufferSize      = 100
 	defaultConfigColumnSep = 2
@@ -19,6 +19,7 @@ const (
 	defaultShortIDBytes    = 4
 	defaultTimeout         = 10
 	defaultTLSMinVersion   = 12
+	defaultTLSMaxVersion   = 13
 	defaultTLS10           = 10
 	defaultTLS11           = 11
 	defaultTLS12           = 12

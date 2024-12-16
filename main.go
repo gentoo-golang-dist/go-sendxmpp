@@ -117,8 +117,10 @@ func main() {
 	flagRaw := getopt.BoolLong("raw", 0, "Send raw XML.")
 	flagListen := getopt.BoolLong("listen", 'l', "Listen for messages and print them to stdout.")
 	flagTimeout := getopt.IntLong("timeout", 0, defaultTimeout, "Connection timeout in seconds.")
-	flagTLSMinVersion := getopt.IntLong("tls-version", 0, defaultTLSMinVersion,
+	flagTLSMinVersion := getopt.IntLong("tls-min-version", 0, defaultTLSMinVersion,
 		"Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2) or 13 (TLSv1.3).")
+	flagTLSMaxVersion := getopt.IntLong("tls-max-version", 0, defaultTLSMaxVersion,
+		"Maximal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2) or 13 (TLSv1.3).")
 	flagVersion := getopt.BoolLong("version", 0, "Show version information.")
 	flagMUCPassword := getopt.StringLong("muc-password", 0, "", "Password for password protected MUCs.")
 	flagOx := getopt.BoolLong("ox", 0, "Use \"OpenPGP for XMPP\" encryption (experimental).")
@@ -303,6 +305,10 @@ func main() {
 	tlsConfig.NextProtos = append(tlsConfig.NextProtos, "xmpp-client")
 	tlsConfig.InsecureSkipVerify = *flagSkipVerify
 	tlsConfig.Renegotiation = tls.RenegotiateNever
+	if *flagTLSMinVersion > *flagTLSMaxVersion {
+		fmt.Println("tls: min version greater than max version")
+		os.Exit(0)
+	}
 	switch *flagTLSMinVersion {
 	case defaultTLS10:
 		tlsConfig.MinVersion = tls.VersionTLS10
@@ -313,7 +319,20 @@ func main() {
 	case defaultTLS13:
 		tlsConfig.MinVersion = tls.VersionTLS13
 	default:
-		fmt.Println("Unknown TLS version.")
+		fmt.Println("Unknown TLS min version.")
+		os.Exit(0)
+	}
+	switch *flagTLSMaxVersion {
+	case defaultTLS10:
+		tlsConfig.MaxVersion = tls.VersionTLS10
+	case defaultTLS11:
+		tlsConfig.MaxVersion = tls.VersionTLS11
+	case defaultTLS12:
+		tlsConfig.MaxVersion = tls.VersionTLS12
+	case defaultTLS13:
+		tlsConfig.MaxVersion = tls.VersionTLS13
+	default:
+		fmt.Println("Unknown TLS max version.")
 		os.Exit(0)
 	}
 
