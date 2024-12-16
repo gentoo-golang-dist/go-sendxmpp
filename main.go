@@ -359,6 +359,7 @@ func main() {
 		NoTLS:          !*flagDirectTLS,
 		StartTLS:       !*flagDirectTLS,
 		Debug:          *flagDebug,
+		DebugWriter:	os.Stdout,
 		TLSConfig:      &tlsConfig,
 		Mechanism:      *flagSCRAMPinning,
 		SSDP:           !*flagSSDPOff,

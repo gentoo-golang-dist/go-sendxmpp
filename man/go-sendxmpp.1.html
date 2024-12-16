@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta http-equiv='content-type' content='text/html;charset=utf-8'>
-  <meta name='generator' content='Ronn-NG/v0.10.1 (http://github.com/apjanke/ronn-ng/tree/0.10.1)'>
+  <meta http-equiv='content-type' content='text/html;charset=utf8'>
+  <meta name='generator' content='Ronn-NG/v0.9.1 (http://github.com/apjanke/ronn-ng/tree/0.9.1)'>
   <title>go-sendxmpp(1) - A tool to send messages to an XMPP contact or MUC.</title>
   <style type='text/css' media='all'>
   /* style: man */
@@ -81,7 +81,7 @@
 </p>
 <h2 id="SYNOPSIS">SYNOPSIS</h2>
 
-<p><code>go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]</code></p>
+<p><code>go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-invalidate] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]</code></p>
 
 <h2 id="DESCRIPTION">DESCRIPTION</h2>
 
@@ -111,6 +111,8 @@ to prevent downgrades by a man-in-the-middle attack.</dd>
 <code>-d</code>, <code>--debug</code>
 </dt>
 <dd>Show debugging info.</dd>
+<dt><code>--fast-invalidate</code></dt>
+<dd>Invalidate XEP-0484: Fast Authentication Streamlining Tokens.</dd>
 <dt><code>--fast-off</code></dt>
 <dd>Disable XEP-0484: Fast Authentication Streamlining Tokens.</dd>
 <dt>
@@ -228,8 +230,9 @@ to prevent downgrade attacks (needs server support and requires a SCRAM authenti
 and there is no guarantee that there won't be any connections not using the proxy although it didn't happen during
 testing.</p>
 
-<pre><code>HTTP_PROXY="socks5://127.0.0.1:9050" go-sendxmpp --http-upload file.txt user@example.org
-</code></pre>
+<p><code>
+HTTP_PROXY="socks5://127.0.0.1:9050" go-sendxmpp --http-upload file.txt user@example.org
+</code></p>
 
 <h2 id="TIPS">TIPS</h2>
 
@@ -241,8 +244,9 @@ root sudo can be used.</p>
 
 <p>In this example there is a user <strong>sendxmpp</strong> with a go-sendxmpp config in its <code>$HOME</code>:</p>
 
-<pre><code># command-that-requires-root|sudo -H -u sendxmpp go-sendxmpp me@example.org
-</code></pre>
+<p><code>
+# command-that-requires-root|sudo -H -u sendxmpp go-sendxmpp me@example.org
+</code></p>
 
 <h2 id="SHELL-COMPLETIONS">SHELL COMPLETIONS</h2>
 
@@ -254,15 +258,17 @@ good enough.</p>
 
 <p>Just place the following in your <code>~/.zshrc</code> or <code>~/.zshrc.local</code>:</p>
 
-<pre><code>compdef _gnu_generic go-sendxmpp
-</code></pre>
+<p><code>
+compdef _gnu_generic go-sendxmpp
+</code></p>
 
 <h3 id="FISH">FISH</h3>
 
 <p>There are no shell completions yet, but FISH can generate them from the man page with following command:</p>
 
-<pre><code>fish_update_completions
-</code></pre>
+<p><code>
+fish_update_completions
+</code></p>
 
 <h2 id="CHAT">CHAT</h2>
 
