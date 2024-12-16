@@ -183,8 +183,6 @@ func main() {
 		log.Fatal("Can't use message type headline for groupchat messages.")
 	case *flagAnon && *flagUser == "":
 		log.Fatal("Specifying a username is required when using anonymous authentication.")
-	case *flagFastInvalidate && *flagFastOff:
-		log.Fatal("FAST must not be disabled to be able to invalidate the FAST token.")
 	}
 
 	// Print a warning if go-sendxmpp is run by the user root on non-windows systems.
@@ -286,10 +284,10 @@ func main() {
 		fmt.Println(err)
 	}
 
-	if !*flagFastOff {
+	if !*flagFastOff && !*flagFastInvalidate {
 		fast, _ = getFastData(user, password)
 		// Reset FAST token and mechanism if expired.
-		if time.Now().After(fast.Expiry) {
+		if time.Now().After(fast.Expiry) && !*flagFastInvalidate {
 			fast.Token = ""
 			fast.Mechanism = ""
 		}
