@@ -3,7 +3,7 @@ go-sendxmpp(1) -- A tool to send messages to an XMPP contact or MUC.
 
 ## SYNOPSIS
 
-`go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]`
+`go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-invalidate] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]`
 
 ## DESCRIPTION
 
@@ -32,6 +32,9 @@ Send message to a chatroom.
 
 * `-d`, `--debug`:
 Show debugging info.
+
+* `--fast-invalidate`:
+Invalidate XEP-0484: Fast Authentication Streamlining Tokens.
 
 * `--fast-off`:
 Disable XEP-0484: Fast Authentication Streamlining Tokens.
