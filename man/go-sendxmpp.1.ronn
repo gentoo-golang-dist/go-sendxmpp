@@ -25,7 +25,7 @@ connection using a SCRAM authentication mechanism before. In that case PLAIN is 
 to prevent downgrades by a man-in-the-middle attack.
 
 * `--anonymous`:
-Use anonymous athentication. Specify the the target server by using the flag `-u` or `--username`. Username is used to specify the server to be able to override the server by using `-j` or `--jserver` in cases where the service (e.g. anon.example.org) is served by another server (e.g. xmpp.example.org) but no SRV records are set up.
+Use anonymous authentication. Specify the the target server by using the flag `-u` or `--username`. Username is used to specify the server to be able to override the server by using `-j` or `--jserver` in cases where the service (e.g. anon.example.org) is served by another server (e.g. xmpp.example.org) but no SRV records are set up.
 
 * `-c`, `--chatroom`=[<value>]:
 Send message to a chatroom.

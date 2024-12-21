@@ -142,7 +142,7 @@ func main() {
 	flagFastInvalidate := getopt.BoolLong("fast-invalidate", 0, "Invalidate XEP-0484: Fast Authentication Streamlining Tokens.")
 	flagPLAINAllow := getopt.BoolLong("allow-plain", 0, "Allow PLAIN authentication.")
 	flagNoRootWarning := getopt.BoolLong("suppress-root-warning", 0, "Suppress warning when run as root.")
-	flagAnon := getopt.BoolLong("anonymous", 0, "Use anonymous athentication (specify the target anon service as username.")
+	flagAnon := getopt.BoolLong("anonymous", 0, "Use anonymous authentication (specify the target anon service as username.")
 	flagNoSASLUpgrade := getopt.BoolLong("no-sasl-upgrade", 0, "Disable XEP-0480: SASL Upgrade Tasks.")
 
 	// Parse command line flags.
@@ -340,7 +340,7 @@ func main() {
 		NoTLS:          !*flagDirectTLS,
 		StartTLS:       !*flagDirectTLS,
 		Debug:          *flagDebug,
-		DebugWriter:	os.Stdout,
+		DebugWriter:    os.Stdout,
 		TLSConfig:      &tlsConfig,
 		Mechanism:      *flagSCRAMPinning,
 		SSDP:           !*flagSSDPOff,
