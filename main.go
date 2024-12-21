@@ -213,8 +213,8 @@ func main() {
 	// when sending raw messages to MUCs (go-sendxmpp will join the MUC automatically).
 	recipientsList := getopt.Args()
 	if (len(recipientsList) == 0 && !*flagRaw && !*flagListen && !*flagOxGenPrivKeyX25519 &&
-		!*flagOxGenPrivKeyRSA && *flagOxImportPrivKey == "") && !*flagOxDeleteNodes ||
-		(len(recipientsList) == 0 && *flagChatroom) {
+		!*flagOxGenPrivKeyRSA && *flagOxImportPrivKey == "" && !*flagFastInvalidate) &&
+		!*flagOxDeleteNodes || (len(recipientsList) == 0 && *flagChatroom) {
 		log.Fatal("No recipient specified.")
 	}
 
@@ -368,7 +368,7 @@ func main() {
 	if !*flagInteractive && !*flagListen && len(*flagHTTPUpload) == 0 &&
 		!*flagOxDeleteNodes && *flagOxImportPrivKey == "" &&
 		!*flagOxGenPrivKeyX25519 && !*flagOxGenPrivKeyRSA && *flagOOBFile == "" &&
-		message == "" {
+		!*flagFastInvalidate && message == "" {
 		scanner := bufio.NewScanner(os.Stdin)
 		for scanner.Scan() {
 			if message == "" {
@@ -390,7 +390,8 @@ func main() {
 	// Exit if message is empty.
 	if message == "" && !*flagInteractive && !*flagListen && !*flagOxGenPrivKeyRSA &&
 		!*flagOxGenPrivKeyX25519 && *flagOxImportPrivKey == "" &&
-		!*flagOxDeleteNodes && len(*flagHTTPUpload) == 0 && *flagOOBFile == "" {
+		!*flagOxDeleteNodes && len(*flagHTTPUpload) == 0 && *flagOOBFile == "" &&
+		!*flagFastInvalidate {
 		os.Exit(0)
 	}
 
