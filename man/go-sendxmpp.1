@@ -27,10 +27,10 @@ Send message to a chatroom\.
 Show debugging info\.
 .TP
 \fB\-\-fast\-invalidate\fR
-Invalidate XEP\-0484: Fast Authentication Streamlining Tokens\.
+Invalidate XEP\-0484: Fast Authentication Streamlining Tokens\. The current FAST token will be invalidated and a new one will be requested\. If used together with \fB\-\-fast\-off\fR the FAST token will be invalidated and the stored FAST token deleted\.
 .TP
 \fB\-\-fast\-off\fR
-Disable XEP\-0484: Fast Authentication Streamlining Tokens\.
+Disable XEP\-0484: Fast Authentication Streamlining Tokens\. Deletes the stored FAST token when used together with \fB\-\-fast\-invalidate\fR\.
 .TP
 \fB\-f\fR, \fB\-\-file\fR=[\fIvalue\fR]
 Set configuration file\. (Default: ~/\.config/go\-sendxmpp/config)

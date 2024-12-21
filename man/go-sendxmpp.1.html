@@ -112,9 +112,9 @@ to prevent downgrades by a man-in-the-middle attack.</dd>
 </dt>
 <dd>Show debugging info.</dd>
 <dt><code>--fast-invalidate</code></dt>
-<dd>Invalidate XEP-0484: Fast Authentication Streamlining Tokens.</dd>
+<dd>Invalidate XEP-0484: Fast Authentication Streamlining Tokens. The current FAST token will be invalidated and a new one will be requested. If used together with <code>--fast-off</code> the FAST token will be invalidated and the stored FAST token deleted.</dd>
 <dt><code>--fast-off</code></dt>
-<dd>Disable XEP-0484: Fast Authentication Streamlining Tokens.</dd>
+<dd>Disable XEP-0484: Fast Authentication Streamlining Tokens. Deletes the stored FAST token when used together with <code>--fast-invalidate</code>.</dd>
 <dt>
 <code>-f</code>, <code>--file</code>=[<var>value</var>]</dt>
 <dd>Set configuration file. (Default: ~/.config/go-sendxmpp/config)</dd>

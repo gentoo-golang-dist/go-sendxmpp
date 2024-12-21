@@ -98,6 +98,16 @@ func getFastData(jid string, password string) (xmpp.Fast, error) {
 	return fast, nil
 }
 
+func deleteFastData(jid string) error {
+	folder := fsFriendlyJid(jid)
+	fastPath, err := getDataPath(folder, true)
+	if err != nil {
+		return fmt.Errorf("writeFastData: failed to write fast cache file: %w", err)
+	}
+	fastFileLoc := fastPath + "fast.bin"
+	return os.Remove(fastFileLoc)
+}
+
 func writeFastData(jid string, password string, fast xmpp.Fast) error {
 	var encBuf bytes.Buffer
 	folder := fsFriendlyJid(jid)

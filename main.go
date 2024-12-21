@@ -284,10 +284,11 @@ func main() {
 		fmt.Println(err)
 	}
 
-	if !*flagFastOff && !*flagFastInvalidate {
+	if !*flagFastOff {
 		fast, _ = getFastData(user, password)
-		// Reset FAST token and mechanism if expired.
-		if time.Now().After(fast.Expiry) && !*flagFastInvalidate {
+		// Reset FAST token and mechanism if expired or
+		// FastInvalidate is set.
+		if time.Now().After(fast.Expiry) || *flagFastInvalidate {
 			fast.Token = ""
 			fast.Mechanism = ""
 		}
@@ -410,6 +411,13 @@ func main() {
 		fast.Mechanism = client.Fast.Mechanism
 		fast.Expiry = client.Fast.Expiry
 		err := writeFastData(user, password, fast)
+		if err != nil {
+			fmt.Println(err)
+		}
+	}
+	// Delete stored fast data when FastInvalidate is set.
+	if *flagFastInvalidate && *flagFastOff {
+		err := deleteFastData(user)
 		if err != nil {
 			fmt.Println(err)
 		}
