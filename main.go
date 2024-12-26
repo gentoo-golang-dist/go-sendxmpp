@@ -293,6 +293,9 @@ func main() {
 			fast.Mechanism = ""
 		}
 	}
+	if fast.Mechanism != "" && *flagSCRAMPinning != "" {
+		log.Fatalf(("FAST: %s is requested, but we have a token for %s."), *flagSCRAMPinning, fast.Mechanism)
+	}
 
 	// Use ALPN
 	var tlsConfig tls.Config
