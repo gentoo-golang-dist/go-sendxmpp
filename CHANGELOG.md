@@ -11,6 +11,7 @@
 - Print debug output to stdout, not stderr (requires go-xmpp >= 0.2.9).
 - Show `RECV:` and `SEND:` prefix for debug output (requires go-xmpp >= 0.2.9).
 - Delete stored fast token if `--fast-invalidate` and `--fast-off` are set.
+- Show error when FAST creds are stored but non-FAST mechanism is requested.
 
 ## [v0.13.0] 2024-12-14
 ### Added
