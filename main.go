@@ -139,9 +139,10 @@ func main() {
 	flagSSDPOff := getopt.BoolLong("ssdp-off", 0, "Disable XEP-0474: SASL SCRAM Downgrade Protection.")
 	flagSubject := getopt.StringLong("subject", 's', "", "Set message subject.")
 	flagFastOff := getopt.BoolLong("fast-off", 0, "Disable XEP-0484: Fast Authentication Streamlining Tokens.")
+	flagFastInvalidate := getopt.BoolLong("fast-invalidate", 0, "Invalidate XEP-0484: Fast Authentication Streamlining Tokens.")
 	flagPLAINAllow := getopt.BoolLong("allow-plain", 0, "Allow PLAIN authentication.")
 	flagNoRootWarning := getopt.BoolLong("suppress-root-warning", 0, "Suppress warning when run as root.")
-	flagAnon := getopt.BoolLong("anonymous", 0, "Use anonymous athentication (specify the target anon service as username.")
+	flagAnon := getopt.BoolLong("anonymous", 0, "Use anonymous authentication (specify the target anon service as username.")
 	flagNoSASLUpgrade := getopt.BoolLong("no-sasl-upgrade", 0, "Disable XEP-0480: SASL Upgrade Tasks.")
 
 	// Parse command line flags.
@@ -212,8 +213,8 @@ func main() {
 	// when sending raw messages to MUCs (go-sendxmpp will join the MUC automatically).
 	recipientsList := getopt.Args()
 	if (len(recipientsList) == 0 && !*flagRaw && !*flagListen && !*flagOxGenPrivKeyX25519 &&
-		!*flagOxGenPrivKeyRSA && *flagOxImportPrivKey == "") && !*flagOxDeleteNodes ||
-		(len(recipientsList) == 0 && *flagChatroom) {
+		!*flagOxGenPrivKeyRSA && *flagOxImportPrivKey == "" && !*flagFastInvalidate) &&
+		!*flagOxDeleteNodes || (len(recipientsList) == 0 && *flagChatroom) {
 		log.Fatal("No recipient specified.")
 	}
 
@@ -285,11 +286,15 @@ func main() {
 
 	if !*flagFastOff {
 		fast, _ = getFastData(user, password)
-		// Reset FAST token and mechanism if expired.
-		if time.Now().After(fast.Expiry) {
+		// Reset FAST token and mechanism if expired or
+		// FastInvalidate is set.
+		if time.Now().After(fast.Expiry) || *flagFastInvalidate {
 			fast.Token = ""
 			fast.Mechanism = ""
 		}
+	}
+	if fast.Mechanism != "" && *flagSCRAMPinning != "" {
+		log.Fatalf(("FAST: %s is requested, but we have a token for %s."), *flagSCRAMPinning, fast.Mechanism)
 	}
 
 	// Use ALPN
@@ -336,19 +341,21 @@ func main() {
 		// set when NoTLS is set go-sendxmpp won't use unencrypted
 		// client-to-server connections.
 		// See https://pkg.go.dev/github.com/xmppo/go-xmpp#Options
-		NoTLS:         !*flagDirectTLS,
-		StartTLS:      !*flagDirectTLS,
-		Debug:         *flagDebug,
-		TLSConfig:     &tlsConfig,
-		Mechanism:     *flagSCRAMPinning,
-		SSDP:          !*flagSSDPOff,
-		UserAgentSW:   resource,
-		UserAgentID:   clientID,
-		Fast:          !*flagFastOff,
-		FastToken:     fast.Token,
-		FastMechanism: fast.Mechanism,
-		NoPLAIN:       noPLAIN,
-		NoSASLUpgrade: *flagNoSASLUpgrade,
+		NoTLS:          !*flagDirectTLS,
+		StartTLS:       !*flagDirectTLS,
+		Debug:          *flagDebug,
+		DebugWriter:    os.Stdout,
+		TLSConfig:      &tlsConfig,
+		Mechanism:      *flagSCRAMPinning,
+		SSDP:           !*flagSSDPOff,
+		UserAgentSW:    resource,
+		UserAgentID:    clientID,
+		Fast:           !*flagFastOff,
+		FastToken:      fast.Token,
+		FastMechanism:  fast.Mechanism,
+		FastInvalidate: *flagFastInvalidate,
+		NoPLAIN:        noPLAIN,
+		NoSASLUpgrade:  *flagNoSASLUpgrade,
 	}
 
 	// Read message from file.
@@ -364,7 +371,7 @@ func main() {
 	if !*flagInteractive && !*flagListen && len(*flagHTTPUpload) == 0 &&
 		!*flagOxDeleteNodes && *flagOxImportPrivKey == "" &&
 		!*flagOxGenPrivKeyX25519 && !*flagOxGenPrivKeyRSA && *flagOOBFile == "" &&
-		message == "" {
+		!*flagFastInvalidate && message == "" {
 		scanner := bufio.NewScanner(os.Stdin)
 		for scanner.Scan() {
 			if message == "" {
@@ -386,7 +393,8 @@ func main() {
 	// Exit if message is empty.
 	if message == "" && !*flagInteractive && !*flagListen && !*flagOxGenPrivKeyRSA &&
 		!*flagOxGenPrivKeyX25519 && *flagOxImportPrivKey == "" &&
-		!*flagOxDeleteNodes && len(*flagHTTPUpload) == 0 && *flagOOBFile == "" {
+		!*flagOxDeleteNodes && len(*flagHTTPUpload) == 0 && *flagOOBFile == "" &&
+		!*flagFastInvalidate {
 		os.Exit(0)
 	}
 
@@ -407,6 +415,13 @@ func main() {
 		fast.Mechanism = client.Fast.Mechanism
 		fast.Expiry = client.Fast.Expiry
 		err := writeFastData(user, password, fast)
+		if err != nil {
+			fmt.Println(err)
+		}
+	}
+	// Delete stored fast data when FastInvalidate is set.
+	if *flagFastInvalidate && *flagFastOff {
+		err := deleteFastData(user)
 		if err != nil {
 			fmt.Println(err)
 		}

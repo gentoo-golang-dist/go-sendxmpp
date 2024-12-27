@@ -7,7 +7,7 @@ import (
 )
 
 func findAuthPinFilePath(username string) (string, error) {
-	dataPath, err := getDataPath(fsFriendlyJid(username))
+	dataPath, err := getDataPath(fsFriendlyJid(username), true)
 	if err != nil {
 		return strEmpty, fmt.Errorf("findAuthPinFilePath: %v", err)
 	}
