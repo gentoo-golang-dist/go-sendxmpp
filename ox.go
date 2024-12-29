@@ -26,24 +26,24 @@ func oxDeleteNodes(jid string, client *xmpp.Client, iqc chan xmpp.IQ) error {
 	query.CreateAttr("xmlns", nsDiscoItems)
 	nlr, err := nodeListRequest.WriteToString()
 	if err != nil {
-		return fmt.Errorf("oxDeleteNodes: failed to create node list request %w", err)
+		return fmt.Errorf("ox: delete nodes: failed to create node list request %w", err)
 	}
 	iqReply, err := sendIQ(client, iqc, jid, "get", nlr)
 	if err != nil {
-		return fmt.Errorf("oxDeleteNodes: failure with node list request iq: %w", err)
+		return fmt.Errorf("ox: delete nodes: failure with node list request iq: %w", err)
 	}
 	nodeListReply := etree.NewDocument()
 	err = nodeListReply.ReadFromBytes(iqReply.Query)
 	if err != nil {
-		return fmt.Errorf("oxDeleteNodes: failed to read node list reply iq: %w", err)
+		return fmt.Errorf("ox: delete nodes: failed to read node list reply iq: %w", err)
 	}
 	query = nodeListReply.SelectElement("query")
 	if query == nil {
-		return fmt.Errorf("error parsing iq reply")
+		return fmt.Errorf("ox: error parsing iq reply")
 	}
 	items := query.SelectElements("item")
 	if items == nil {
-		return fmt.Errorf("error parsing iq reply")
+		return fmt.Errorf("ox: error parsing iq reply")
 	}
 	for _, item := range items {
 		node := item.SelectAttr("node")
@@ -170,41 +170,41 @@ func oxImportPrivKey(jid string, privKeyLocation string, client *xmpp.Client, iq
 		if err != nil {
 			keyDecoded, err := base64.StdEncoding.DecodeString(buffer.String())
 			if err != nil {
-				return fmt.Errorf("oxImportPrivKey: failed to import private key: %w", err)
+				return fmt.Errorf("ox: import privkey: failed to import private key: %w", err)
 			}
 			key, err = crypto.NewKey(keyDecoded)
 			if err != nil {
-				return fmt.Errorf("oxImportPrivKey: failed to import private key: %w", err)
+				return fmt.Errorf("ox: import privkey: failed to import private key: %w", err)
 			}
 		}
 	}
 	entity := key.GetEntity()
 	if entity.Identities[xmppURI] == nil {
-		return fmt.Errorf("key identity is not %s", xmppURI)
+		return fmt.Errorf("ox: key identity is not %s", xmppURI)
 	}
 	pk, err := key.GetPublicKey()
 	if err != nil {
-		return fmt.Errorf("oxImportPrivKey: failed to get public key associated to private key: %w", err)
+		return fmt.Errorf("ox: import privkey: failed to get public key associated to private key: %w", err)
 	}
 	pubKey, err := crypto.NewKey(pk)
 	if err != nil {
-		return fmt.Errorf("oxImportPrivKey: failed to get public key associated to private key: %w", err)
+		return fmt.Errorf("ox: import privkey: failed to get public key associated to private key: %w", err)
 	}
 	fingerprint := strings.ToUpper(pubKey.GetFingerprint())
 	_, err = oxRecvPublicKeys(client, iqc, jid, fingerprint)
 	if err != nil {
 		err = oxPublishPubKey(jid, client, iqc, pubKey)
 		if err != nil {
-			return fmt.Errorf("oxImportPrivKey: failed to publish public key: %w", err)
+			return fmt.Errorf("ox: import privkey: failed to publish public key: %w", err)
 		}
 	}
 	location, err := oxGetPrivKeyLoc(jid)
 	if err != nil {
-		return fmt.Errorf("oxImportPrivKey: failed to determine private key location: %w", err)
+		return fmt.Errorf("ox: import privkey: failed to determine private key location: %w", err)
 	}
 	keySerialized, err := key.Serialize()
 	if err != nil {
-		return fmt.Errorf("oxImportPrivKey: failed to serialize private key: %w", err)
+		return fmt.Errorf("ox: import privkey: failed to serialize private key: %w", err)
 	}
 	err = oxStoreKey(location,
 		base64.StdEncoding.EncodeToString(keySerialized))
@@ -222,7 +222,7 @@ func oxImportPrivKey(jid string, privKeyLocation string, client *xmpp.Client, iq
 	}
 	err = oxPublishPubKey(jid, client, iqc, pubKey)
 	if err != nil {
-		return fmt.Errorf("oxImportPrivKey: failed to publish public key: %w", err)
+		return fmt.Errorf("ox: import privkey: failed to publish public key: %w", err)
 	}
 	return nil
 }
@@ -232,7 +232,7 @@ func oxPublishPubKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ, pubKey *
 	fingerprint := strings.ToUpper(pubKey.GetFingerprint())
 	keySerialized, err := pubKey.Serialize()
 	if err != nil {
-		return fmt.Errorf("oxPublishPubKey: failed to serialize pubkey: %w", err)
+		return fmt.Errorf("ox: publish pubkey: failed to serialize pubkey: %w", err)
 	}
 	pubKeyBase64 := base64.StdEncoding.EncodeToString(keySerialized)
 	root := etree.NewDocument()
@@ -262,26 +262,26 @@ func oxPublishPubKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ, pubKey *
 	value.CreateText("open")
 	xmlstring, err := root.WriteToString()
 	if err != nil {
-		return fmt.Errorf("oxPublishPubKey: failed to create publish public key iq xml: %w", err)
+		return fmt.Errorf("ox: publish pubkey: failed to create publish public key iq xml: %w", err)
 	}
 	iqReply, err := sendIQ(client, iqc, jid, "set", xmlstring)
 	if err != nil {
-		return fmt.Errorf("oxPublishPubKey: iq failure publishing public key: %w", err)
+		return fmt.Errorf("ox: publish pubkey: iq failure publishing public key: %w", err)
 	}
 	if iqReply.Type != strResult {
-		return fmt.Errorf("error while publishing public key")
+		return fmt.Errorf("ox: error while publishing public key")
 	}
 	ownPubKeyRingFromPubsub, err := oxRecvPublicKeys(client, iqc, jid, fingerprint)
 	if err != nil {
-		return fmt.Errorf("couldn't successfully verify public key upload")
+		return fmt.Errorf("ox: couldn't successfully verify public key upload")
 	}
 	ownPubKeyFromPubsub := ownPubKeyRingFromPubsub.GetKeys()[0]
 	ownPubKeyFromPubsubSerialized, err := ownPubKeyFromPubsub.Serialize()
 	if err != nil {
-		return fmt.Errorf("couldn't successfully verify public key upload")
+		return fmt.Errorf("ox: couldn't successfully verify public key upload")
 	}
 	if pubKeyBase64 != base64.StdEncoding.EncodeToString(ownPubKeyFromPubsubSerialized) {
-		return fmt.Errorf("couldn't successfully verify public key upload")
+		return fmt.Errorf("ox: couldn't successfully verify public key upload")
 	}
 	root = etree.NewDocument()
 	root.WriteSettings.AttrSingleQuote = true
@@ -310,14 +310,14 @@ func oxPublishPubKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ, pubKey *
 	value.CreateText("open")
 	xmlstring, err = root.WriteToString()
 	if err != nil {
-		return fmt.Errorf("oxPublishPubKey: failed to create xml for iq to publish public key list: %w", err)
+		return fmt.Errorf("ox: publish pubkey: failed to create xml for iq to publish public key list: %w", err)
 	}
 	iqReply, err = sendIQ(client, iqc, jid, "set", xmlstring)
 	if err != nil {
-		return fmt.Errorf("oxPublishPubKey: iq failure publishing public key list: %w", err)
+		return fmt.Errorf("ox: publish pubkey: iq failure publishing public key list: %w", err)
 	}
 	if iqReply.Type != strResult {
-		return fmt.Errorf("couldn't publish public key list")
+		return fmt.Errorf("ox: couldn't publish public key list")
 	}
 	return nil
 }
@@ -325,11 +325,11 @@ func oxPublishPubKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ, pubKey *
 func oxGetPrivKeyLoc(jid string) (string, error) {
 	dataDir, err := getDataPath(fsFriendlyJid(jid), true)
 	if err != nil {
-		return strError, fmt.Errorf("oxGetPrivKeyLoc: %w", err)
+		return strError, fmt.Errorf("ox: get privkey location: %w", err)
 	}
 	oldDataDir, err := getDataPath("oxprivkeys/", false)
 	if err != nil {
-		return strError, fmt.Errorf("oxGetPrivKeyLoc: %w", err)
+		return strError, fmt.Errorf("ox: get privkey location: %w", err)
 	}
 	// TODO: Remove handling of oldDataFile in a later version when it's very likely that there are no
 	// more versions in use using the oldDataFile (<0.8.3).
@@ -372,7 +372,7 @@ func oxGetPrivKeyLoc(jid string) (string, error) {
 func oxGetPubKeyLoc(fingerprint string) (string, error) {
 	dataDir, err := getDataPath("oxpubkeys/", true)
 	if err != nil {
-		return strError, fmt.Errorf("oxGetPubKeyLoc: %w", err)
+		return strError, fmt.Errorf("ox: get pubkey location: %w", err)
 	}
 	dataFile := dataDir + fingerprint
 	return dataFile, nil
@@ -390,24 +390,24 @@ func oxGetPrivKey(jid string, passphrase string) (*crypto.Key, error) {
 	keyString := keyBuffer.String()
 	decodedPrivKey, err := base64.StdEncoding.DecodeString(keyString)
 	if err != nil {
-		return nil, fmt.Errorf("oxGetPrivKey: failed to decode private key: %w", err)
+		return nil, fmt.Errorf("ox: get privkey: failed to decode private key: %w", err)
 	}
 	key, err := crypto.NewKey(decodedPrivKey)
 	if err != nil {
-		return nil, fmt.Errorf("oxGetPrivKey: failed to decode private key: %w", err)
+		return nil, fmt.Errorf("ox: get privkey: failed to decode private key: %w", err)
 	}
 	if passphrase != "" {
 		key, err = key.Unlock([]byte(passphrase))
 		if err != nil {
-			log.Fatal("Ox: couldn't unlock private key.")
+			log.Fatal("ox: couldn't unlock private key.")
 		}
 	}
 	isLocked, err := key.IsLocked()
 	if err != nil {
-		return nil, fmt.Errorf("oxGetPrivKey: failed to check whether private key is locked: %w", err)
+		return nil, fmt.Errorf("ox: get privkey: failed to check whether private key is locked: %w", err)
 	}
 	if isLocked {
-		log.Fatal("Ox: private key is locked.")
+		log.Fatal("ox: private key is locked.")
 	}
 	if key.IsExpired(time.Now().Unix()) {
 		return nil, fmt.Errorf("ox: private key is expired: %s", key.GetFingerprint())
@@ -419,7 +419,7 @@ func oxStoreKey(location string, key string) error {
 	var file *os.File
 	file, err := os.Create(location)
 	if err != nil {
-		return fmt.Errorf("oxStoreKey: failed to create key location: %w", err)
+		return fmt.Errorf("ox: store key: failed to create key location: %w", err)
 	}
 	if runtime.GOOS != "windows" {
 		_ = file.Chmod(os.FileMode(defaultFileRights))
@@ -428,7 +428,7 @@ func oxStoreKey(location string, key string) error {
 	}
 	_, err = file.Write([]byte(key))
 	if err != nil {
-		return fmt.Errorf("oxStoreKey: failed to write key to file: %w", err)
+		return fmt.Errorf("ox: store key: failed to write key to file: %w", err)
 	}
 	err = file.Close()
 	if err != nil {
@@ -447,22 +447,22 @@ func oxGenPrivKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ,
 		OverrideProfileAlgorithm(keyType).
 		New().GenerateKey()
 	if err != nil {
-		return fmt.Errorf("oxGenPrivKey: failed to generate private key: %w", err)
+		return fmt.Errorf("ox: generate privkey: failed to generate private key: %w", err)
 	}
 	key := privKey
 	if passphrase != "" {
 		key, err = pgp.LockKey(privKey, []byte(passphrase))
 		if err != nil {
-			return fmt.Errorf("oxGenPrivKey: failed to lock private key with passphrase: %w", err)
+			return fmt.Errorf("ox: generate privkey: failed to lock private key with passphrase: %w", err)
 		}
 	}
 	keySerialized, err := key.Serialize()
 	if err != nil {
-		return fmt.Errorf("oxGenPrivKey: failed to serialize private key: %w", err)
+		return fmt.Errorf("ox: generate privkey: failed to serialize private key: %w", err)
 	}
 	location, err := oxGetPrivKeyLoc(jid)
 	if err != nil {
-		return fmt.Errorf("oxGenPrivKey: failed to get private key location: %w", err)
+		return fmt.Errorf("ox: generate privkey: failed to get private key location: %w", err)
 	}
 	err = oxStoreKey(location,
 		base64.StdEncoding.EncodeToString(keySerialized))
@@ -471,15 +471,15 @@ func oxGenPrivKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ,
 	}
 	decodedPubKey, err := key.GetPublicKey()
 	if err != nil {
-		return fmt.Errorf("oxGenPrivKey: failed to decode public key: %w", err)
+		return fmt.Errorf("ox: generate privkey: failed to decode public key: %w", err)
 	}
 	pubKey, err := crypto.NewKey(decodedPubKey)
 	if err != nil {
-		return fmt.Errorf("oxGenPrivKey: failed to decode public key: %w", err)
+		return fmt.Errorf("ox: generate privkey: failed to decode public key: %w", err)
 	}
 	err = oxPublishPubKey(jid, client, iqc, pubKey)
 	if err != nil {
-		return fmt.Errorf("oxGenPrivKey: failed to publish public key: %w", err)
+		return fmt.Errorf("ox: generate privkey: failed to publish public key: %w", err)
 	}
 	return nil
 }
@@ -494,24 +494,24 @@ func oxRecvPublicKeys(client *xmpp.Client, iqc chan xmpp.IQ, recipient string, f
 	opkrPsItems.CreateAttr("max_items", "1")
 	opkrString, err := opkr.WriteToString()
 	if err != nil {
-		return nil, fmt.Errorf("oxRecvPublicKeys: failed to generate xml for public key request: %w", err)
+		return nil, fmt.Errorf("ox: receive public keys: failed to generate xml for public key request: %w", err)
 	}
 	oxPublicKey, err := sendIQ(client, iqc, recipient, "get", opkrString)
 	if err != nil {
-		return nil, fmt.Errorf("oxRecvPublicKeys: iq error requesting public keys: %w", err)
+		return nil, fmt.Errorf("ox: receive public keys: iq error requesting public keys: %w", err)
 	}
 	if oxPublicKey.Type != strResult {
-		return nil, fmt.Errorf("error while requesting public key for %s",
+		return nil, fmt.Errorf("ox: error while requesting public key for %s",
 			recipient)
 	}
 	oxPublicKeyXML := etree.NewDocument()
 	err = oxPublicKeyXML.ReadFromBytes(oxPublicKey.Query)
 	if err != nil {
-		return nil, fmt.Errorf("oxRecvPublicKeys: failed parsing iq reply to public key request: %w", err)
+		return nil, fmt.Errorf("ox: receive public keys: failed parsing iq reply to public key request: %w", err)
 	}
 	keyring, err := crypto.NewKeyRing(nil)
 	if err != nil {
-		return nil, fmt.Errorf("oxRecvPublicKeys: failed reading public key: %w", err)
+		return nil, fmt.Errorf("ox: receive public keys: failed reading public key: %w", err)
 	}
 	oxPublicKeyXMLPubsub := oxPublicKeyXML.SelectElement("pubsub")
 	if oxPublicKeyXMLPubsub == nil {
@@ -533,18 +533,18 @@ func oxRecvPublicKeys(client *xmpp.Client, iqc chan xmpp.IQ, recipient string, f
 		}
 		decodedPubKey, err := base64.StdEncoding.DecodeString(data.Text())
 		if err != nil {
-			return nil, fmt.Errorf("oxRecvPublicKeys: failed to decode public key: %w", err)
+			return nil, fmt.Errorf("ox: receive public keys: failed to decode public key: %w", err)
 		}
 		key, err := crypto.NewKey(decodedPubKey)
 		if err != nil {
-			return nil, fmt.Errorf("oxRecvPublicKeys: failed to decode public key: %w", err)
+			return nil, fmt.Errorf("ox: receive public keys: failed to decode public key: %w", err)
 		}
 		if key.IsExpired(time.Now().Unix()) {
-			return nil, fmt.Errorf("key is expired: %s", fingerprint)
+			return nil, fmt.Errorf("ox: key is expired: %s", fingerprint)
 		}
 		err = keyring.AddKey(key)
 		if err != nil {
-			return nil, fmt.Errorf("oxRecvPublicKeys: failed adding public key to keyring: %w", err)
+			return nil, fmt.Errorf("ox: receive public keys: failed adding public key to keyring: %w", err)
 		}
 	}
 	return keyring, nil
@@ -553,7 +553,7 @@ func oxRecvPublicKeys(client *xmpp.Client, iqc chan xmpp.IQ, recipient string, f
 func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string) (*crypto.KeyRing, error) {
 	publicKeyRing, err := crypto.NewKeyRing(nil)
 	if err != nil {
-		return nil, fmt.Errorf("oxGetPublicKeyRing: failed to create a new keyring: %w", err)
+		return nil, fmt.Errorf("ox: get public keyring: failed to create a new keyring: %w", err)
 	}
 
 	oxPubKeyListReq := etree.NewDocument()
@@ -572,19 +572,19 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string)
 		log.Fatal(err)
 	}
 	if oxPublicKeyList.Type != strResult {
-		return nil, fmt.Errorf("error while requesting public openpgp keys for %s",
+		return nil, fmt.Errorf("ox: error while requesting public openpgp keys for %s",
 			recipient)
 	}
 	oxPubKeyListXML := etree.NewDocument()
 	err = oxPubKeyListXML.ReadFromBytes(oxPublicKeyList.Query)
 	if err != nil {
-		return nil, fmt.Errorf("oxGetPublicKeyRing: failed to parse answer to public key list request: %w", err)
+		return nil, fmt.Errorf("ox: get public keyring: failed to parse answer to public key list request: %w", err)
 	}
 
 	pubKeyRingID := "none"
 	newestKey, err := time.Parse(time.RFC3339, "1900-01-01T00:00:00Z")
 	if err != nil {
-		return nil, fmt.Errorf("oxGetPublicKeyRing: failed to set time for newest key to 1900-01-01: %w", err)
+		return nil, fmt.Errorf("ox: get public keyring: failed to set time for newest key to 1900-01-01: %w", err)
 	}
 
 	oxPubKeyListXMLPubsub := oxPubKeyListXML.SelectElement("pubsub")
@@ -615,7 +615,7 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string)
 		}
 		keyDate, err := time.Parse(time.RFC3339, date.Value)
 		if err != nil {
-			return nil, fmt.Errorf("oxGetPublicKeyRing: failed to parse time stamp for key: %w", err)
+			return nil, fmt.Errorf("ox: get public keyring: failed to parse time stamp for key: %w", err)
 		}
 		if keyDate.After(newestKey) {
 			newestKey = keyDate
@@ -623,12 +623,12 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string)
 		}
 	}
 	if pubKeyRingID == "none" {
-		return nil, fmt.Errorf("server didn't provide public key fingerprints for %s", recipient)
+		return nil, fmt.Errorf("ox: server didn't provide public key fingerprints for %s", recipient)
 	}
 
 	pubKeyRingLocation, err := oxGetPubKeyLoc(pubKeyRingID)
 	if err != nil {
-		return nil, fmt.Errorf("oxGetPublicKeyRing: failed to get public key ring location: %w", err)
+		return nil, fmt.Errorf("ox: get public keyring: failed to get public key ring location: %w", err)
 	}
 
 	pubKeyReadXML := etree.NewDocument()
@@ -638,26 +638,26 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string)
 		if date != nil {
 			savedKeysDate, err := time.Parse(time.RFC3339, date.Text())
 			if err != nil {
-				return nil, fmt.Errorf("oxGetPublicKeyRing: failed to parse time for saved key: %w", err)
+				return nil, fmt.Errorf("ox: get public keyring: failed to parse time for saved key: %w", err)
 			}
 			if !savedKeysDate.Before(newestKey) {
 				pubKeys := pubKeyReadXML.SelectElements("pubkey")
 				if pubKeys == nil {
-					return nil, fmt.Errorf("couldn't read public keys from cache")
+					return nil, fmt.Errorf("ox: couldn't read public keys from cache")
 				}
 				for _, r := range pubKeys {
 					keyByte, err := base64.StdEncoding.DecodeString(r.Text())
 					if err != nil {
-						return nil, fmt.Errorf("oxGetPublicKeyRing: failed to decode saved key: %w", err)
+						return nil, fmt.Errorf("ox: get public keyring: failed to decode saved key: %w", err)
 					}
 					key, err := crypto.NewKey(keyByte)
 					if err != nil {
-						return nil, fmt.Errorf("oxGetPublicKeyRing: failed to parse saved key: %w", err)
+						return nil, fmt.Errorf("ox: get public keyring: failed to parse saved key: %w", err)
 					}
 					if !key.IsExpired(time.Now().Unix()) {
 						err = publicKeyRing.AddKey(key)
 						if err != nil {
-							return nil, fmt.Errorf("oxGetPublicKeyRing: failed to add key to public keyring: %w", err)
+							return nil, fmt.Errorf("ox: get public keyring: failed to add key to public keyring: %w", err)
 						}
 					}
 				}
@@ -669,7 +669,7 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string)
 	}
 	pubKeyRing, err := oxRecvPublicKeys(client, iqc, recipient, pubKeyRingID)
 	if err != nil {
-		return nil, fmt.Errorf("oxGetPublicKeyRing: failed to get public keyring: %w", err)
+		return nil, fmt.Errorf("ox: get public keyring: failed to get public keyring: %w", err)
 	}
 	pubKeySaveXML := etree.NewDocument()
 	date := pubKeySaveXML.CreateElement("date")
@@ -677,14 +677,14 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string)
 	for _, key := range pubKeyRing.GetKeys() {
 		keySerialized, err := key.Serialize()
 		if err != nil {
-			return nil, fmt.Errorf("oxGetPublicKeyRing: failed to serialize key: %w", err)
+			return nil, fmt.Errorf("ox: get public keyring: failed to serialize key: %w", err)
 		}
 		saveKey := pubKeySaveXML.CreateElement("pubkey")
 		saveKey.SetText(base64.StdEncoding.EncodeToString(keySerialized))
 	}
 	err = pubKeySaveXML.WriteToFile(pubKeyRingLocation)
 	if err != nil {
-		return nil, fmt.Errorf("oxGetPublicKeyRing: failed to create xml for saving public key: %w", err)
+		return nil, fmt.Errorf("ox: get public keyring: failed to create xml for saving public key: %w", err)
 	}
 	return pubKeyRing, nil
 }
@@ -721,7 +721,7 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, key
 	oxCryptMessageScPayloadBody.CreateText(message)
 	ocm, err := oxCryptMessage.WriteToString()
 	if err != nil {
-		return strError, fmt.Errorf("oxEncrypt: failed to create xml for ox crypt message: %w", err)
+		return strError, fmt.Errorf("ox: encrypt: failed to create xml for ox crypt message: %w", err)
 	}
 	pgpEncrypt, err := crypto.PGP().Encryption().
 		Recipients(&keyRing).
@@ -731,7 +731,7 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, key
 	}
 	pgpMessage, err := pgpEncrypt.Encrypt([]byte(ocm))
 	if err != nil {
-		return strError, fmt.Errorf("oxEncrypt: failed to create pgp message: %w", err)
+		return strError, fmt.Errorf("ox: encrypt: failed to create pgp message: %w", err)
 	}
 	om := etree.NewDocument()
 	om.WriteSettings.AttrSingleQuote = true
@@ -750,7 +750,7 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, key
 	omMessageBody.CreateText(oxAltBody)
 	oms, err := om.WriteToString()
 	if err != nil {
-		return strError, fmt.Errorf("oxEncrypt: failed to create xml for ox message: %w", err)
+		return strError, fmt.Errorf("ox: encrypt: failed to create xml for ox message: %w", err)
 	}
 
 	return oms, nil

@@ -37,7 +37,7 @@ func validURI(s string) (*url.URL, error) {
 	// Check if URI is valid
 	uri, err := url.ParseRequestURI(s)
 	if err != nil {
-		return uri, fmt.Errorf("validURI: %w", err)
+		return uri, fmt.Errorf("valid uri: %w", err)
 	}
 	return uri, nil
 }
@@ -45,13 +45,13 @@ func validURI(s string) (*url.URL, error) {
 func readFile(path string) (*bytes.Buffer, error) {
 	file, err := os.Open(path)
 	if err != nil {
-		return nil, fmt.Errorf("readFile: %w", err)
+		return nil, fmt.Errorf("read file: %w", err)
 	}
 	defer file.Close()
 	buffer := new(bytes.Buffer)
 	_, err = buffer.ReadFrom(file)
 	if err != nil {
-		return nil, fmt.Errorf("readFile: %w", err)
+		return nil, fmt.Errorf("read file: %w", err)
 	}
 	return buffer, nil
 }
@@ -61,38 +61,38 @@ func getFastData(jid string, password string) (xmpp.Fast, error) {
 	var fast xmpp.Fast
 	fastPath, err := getDataPath(folder, true)
 	if err != nil {
-		return xmpp.Fast{}, fmt.Errorf("getFastData: failed to read fast cache folder: %w", err)
+		return xmpp.Fast{}, fmt.Errorf("get fast data: failed to read fast cache folder: %w", err)
 	}
 	fastFileLoc := fastPath + "fast.bin"
 	buf, err := readFile(fastFileLoc)
 	if err != nil {
-		return xmpp.Fast{}, fmt.Errorf("getFastData: failed to read fast cache file: %w", err)
+		return xmpp.Fast{}, fmt.Errorf("get fast data: failed to read fast cache file: %w", err)
 	}
 	decBuf := bytes.NewBuffer(buf.Bytes())
 	decoder := gob.NewDecoder(decBuf)
 	err = decoder.Decode(&fast)
 	if err != nil {
-		return xmpp.Fast{}, fmt.Errorf("getFastData: failed to read fast cache file: %w", err)
+		return xmpp.Fast{}, fmt.Errorf("get fast data: failed to read fast cache file: %w", err)
 	}
 	salt := make([]byte, 32)
 	key, err := scrypt.Key([]byte(password), salt, 32768, 8, 1, 32)
 	if err != nil {
-		return xmpp.Fast{}, fmt.Errorf("getFastData: failed to create aes key: %w", err)
+		return xmpp.Fast{}, fmt.Errorf("get fast data: failed to create aes key: %w", err)
 	}
 	c, err := aes.NewCipher([]byte(key))
 	if err != nil {
-		return xmpp.Fast{}, fmt.Errorf("getFastData: failed to read fast cache file: %w", err)
+		return xmpp.Fast{}, fmt.Errorf("get fast data: failed to read fast cache file: %w", err)
 	}
 	gcm, err := cipher.NewGCM(c)
 	if err != nil {
-		return xmpp.Fast{}, fmt.Errorf("getFastData: failed to read fast cache file: %w", err)
+		return xmpp.Fast{}, fmt.Errorf("get fast data: failed to read fast cache file: %w", err)
 	}
 	nonceSize := gcm.NonceSize()
 	cryptBuf := []byte(fast.Token)
 	nonce, cryptBuf := cryptBuf[:nonceSize], cryptBuf[nonceSize:]
 	tokenBuf, err := gcm.Open(nil, []byte(nonce), cryptBuf, nil)
 	if err != nil {
-		return xmpp.Fast{}, fmt.Errorf("getFastData: failed to read fast cache file: %w", err)
+		return xmpp.Fast{}, fmt.Errorf("get fast data: failed to read fast cache file: %w", err)
 	}
 	fast.Token = string(tokenBuf)
 	return fast, nil
@@ -102,7 +102,7 @@ func deleteFastData(jid string) error {
 	folder := fsFriendlyJid(jid)
 	fastPath, err := getDataPath(folder, true)
 	if err != nil {
-		return fmt.Errorf("writeFastData: failed to write fast cache file: %w", err)
+		return fmt.Errorf("write fast data: failed to write fast cache file: %w", err)
 	}
 	fastFileLoc := fastPath + "fast.bin"
 	return os.Remove(fastFileLoc)
@@ -113,37 +113,37 @@ func writeFastData(jid string, password string, fast xmpp.Fast) error {
 	folder := fsFriendlyJid(jid)
 	fastPath, err := getDataPath(folder, true)
 	if err != nil {
-		return fmt.Errorf("writeFastData: failed to write fast cache file: %w", err)
+		return fmt.Errorf("write fast data: failed to write fast cache file: %w", err)
 	}
 	fastFileLoc := fastPath + "fast.bin"
 	salt := make([]byte, 32)
 	key, err := scrypt.Key([]byte(password), salt, 32768, 8, 1, 32)
 	if err != nil {
-		return fmt.Errorf("writeFastData: failed to create aes cipher: %w", err)
+		return fmt.Errorf("write fast data: failed to create aes cipher: %w", err)
 	}
 	c, err := aes.NewCipher(key)
 	if err != nil {
-		return fmt.Errorf("writeFastData: failed to create aes cipher: %w", err)
+		return fmt.Errorf("write fast data: failed to create aes cipher: %w", err)
 	}
 	gcm, err := cipher.NewGCM(c)
 	if err != nil {
-		return fmt.Errorf("writeFastData: failed to create aes cipher: %w", err)
+		return fmt.Errorf("write fast data: failed to create aes cipher: %w", err)
 	}
 	nonce := make([]byte, gcm.NonceSize())
 	_, err = rand.Read(nonce)
 	if err != nil {
-		return fmt.Errorf("writeFastData: failed to create aes cipher: %w", err)
+		return fmt.Errorf("write fast data: failed to create aes cipher: %w", err)
 	}
 	buf := gcm.Seal(nonce, nonce, []byte(fast.Token), nil)
 	fast.Token = string(buf)
 	encode := gob.NewEncoder(&encBuf)
 	err = encode.Encode(fast)
 	if err != nil {
-		return fmt.Errorf("writeFastData: failed to create fast token file: %w", err)
+		return fmt.Errorf("write fast data: failed to create fast token file: %w", err)
 	}
 	file, err := os.Create(fastFileLoc)
 	if err != nil {
-		return fmt.Errorf("writeFastData: failed to create fast token file: %w", err)
+		return fmt.Errorf("write fast data: failed to create fast token file: %w", err)
 	}
 	defer file.Close()
 	if runtime.GOOS != "windows" {
@@ -153,7 +153,7 @@ func writeFastData(jid string, password string, fast xmpp.Fast) error {
 	}
 	_, err = file.Write(encBuf.Bytes())
 	if err != nil {
-		return fmt.Errorf("writeFastData: failed to write fast token file: %w", err)
+		return fmt.Errorf("write fast data: failed to write fast token file: %w", err)
 	}
 	return nil
 }
@@ -170,7 +170,7 @@ func getClientID(jid string) (string, error) {
 		clientID = uuid.NewString()
 		file, err := os.Create(clientIDLoc)
 		if err != nil {
-			return strEmpty, fmt.Errorf("getClientID: failed to create clientid file: %w", err)
+			return strEmpty, fmt.Errorf("get client id: failed to create clientid file: %w", err)
 		}
 		defer file.Close()
 		if runtime.GOOS != "windows" {
@@ -180,7 +180,7 @@ func getClientID(jid string) (string, error) {
 		}
 		_, err = file.Write([]byte(clientID))
 		if err != nil {
-			return strEmpty, fmt.Errorf("getClientID: failed to write client id file: %w", err)
+			return strEmpty, fmt.Errorf("get client id: failed to write client id file: %w", err)
 		}
 	} else {
 		clientID = buf.String()
@@ -203,10 +203,10 @@ func getDataPath(folder string, create bool) (string, error) {
 	default:
 		homeDir, err = os.UserHomeDir()
 		if err != nil {
-			return strError, fmt.Errorf("getDataPath: failed to determine user dir: %w", err)
+			return strError, fmt.Errorf("get data path: failed to determine user dir: %w", err)
 		}
 		if homeDir == "" {
-			return strError, fmt.Errorf("getDataPath: received empty string for home directory")
+			return strError, fmt.Errorf("get data path: received empty string for home directory")
 		}
 		dataDir = homeDir + "/.local/share"
 	}
@@ -218,7 +218,7 @@ func getDataPath(folder string, create bool) (string, error) {
 	if create && os.IsNotExist(err) {
 		err = os.MkdirAll(dataDir, defaultDirRights)
 		if err != nil {
-			return strError, fmt.Errorf("getDataPath: could not create folder: %w", err)
+			return strError, fmt.Errorf("get data path: could not create folder: %w", err)
 		}
 	}
 	return dataDir, nil
@@ -227,7 +227,7 @@ func getDataPath(folder string, create bool) (string, error) {
 func getClientIDLoc(folder string) (string, error) {
 	dataDir, err := getDataPath(folder, true)
 	if err != nil {
-		return strError, fmt.Errorf("getClientIDLoc: %w", err)
+		return strError, fmt.Errorf("get client id location: %w", err)
 	}
 	dataFile := dataDir + "clientid"
 	return dataFile, nil

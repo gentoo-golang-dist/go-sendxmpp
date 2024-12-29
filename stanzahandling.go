@@ -25,12 +25,12 @@ func sendIQ(client *xmpp.Client, iqc chan xmpp.IQ, target string, iQtype string,
 	_, err := client.RawInformation(client.JID(), target, id,
 		iQtype, content)
 	if err != nil {
-		return iq, fmt.Errorf("sendIQ: failed to send iq: %w", err)
+		return iq, fmt.Errorf("send iq: failed to send iq: %w", err)
 	}
 	select {
 	case iq = <-c:
 	case <-time.After(60 * time.Second):
-		return iq, fmt.Errorf("sendIQ: server didn't reply to IQ: %s", content)
+		return iq, fmt.Errorf("send iq: server didn't reply to IQ: %s", content)
 	}
 	return iq, nil
 }
@@ -80,7 +80,7 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 			case nil:
 				continue
 			default:
-				closeAndExit(client, fmt.Errorf("rcvStanzas: %v", err))
+				closeAndExit(client, fmt.Errorf("receive stanzas: %v", err))
 				return
 			}
 		case received = <-r:

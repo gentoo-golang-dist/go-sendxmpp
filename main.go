@@ -51,13 +51,13 @@ func readMessage(messageFilePath string) (string, error) {
 	// Check that message file is existing.
 	_, err = os.Stat(messageFilePath)
 	if err != nil {
-		return output, fmt.Errorf("readMessage: %w", err)
+		return output, fmt.Errorf("read message: %w", err)
 	}
 
 	// Open message file.
 	file, err := os.Open(messageFilePath)
 	if err != nil {
-		return output, fmt.Errorf("readMessage: %w", err)
+		return output, fmt.Errorf("read message: %w", err)
 	}
 	defer file.Close()
 	scanner := bufio.NewScanner(file)
@@ -72,7 +72,7 @@ func readMessage(messageFilePath string) (string, error) {
 
 	if err = scanner.Err(); err != nil {
 		if err != io.EOF {
-			return "", fmt.Errorf("readMessage: %w", err)
+			return "", fmt.Errorf("read message: %w", err)
 		}
 	}
 
