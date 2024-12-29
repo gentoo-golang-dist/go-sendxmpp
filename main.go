@@ -446,7 +446,7 @@ func main() {
 			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, r)
 			if err != nil {
 				re.OxKeyRing = nil
-				fmt.Printf("Ox: error fetching key for %s: %v\n", r, err)
+				fmt.Printf("ox: error fetching key for %s: %v\n", r, err)
 				failure = err
 			}
 		}
@@ -626,7 +626,7 @@ func main() {
 					oxMessage, err := oxEncrypt(client, oxPrivKey,
 						recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
 					if err != nil {
-						fmt.Printf("Ox: couldn't encrypt to %s: %v\n",
+						fmt.Printf("ox: couldn't encrypt to %s: %v\n",
 							recipient.Jid, err)
 						failure = err
 						continue
@@ -771,7 +771,7 @@ func main() {
 				oxMessage, err := oxEncrypt(client, oxPrivKey,
 					recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
 				if err != nil {
-					fmt.Printf("Ox: couldn't encrypt to %s: %v\n",
+					fmt.Printf("ox: couldn't encrypt to %s: %v\n",
 						recipient.Jid, err)
 					failure = err
 					continue
