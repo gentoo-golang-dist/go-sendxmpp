@@ -35,7 +35,7 @@ func MarshalJID(input string) (string, error) {
 	} else {
 		// If the resource part exists, make sure it isn't empty.
 		if sep == len(s)-1 {
-			return input, fmt.Errorf("invalid JID %s: the resourcepart must be larger than 0 bytes", input)
+			return input, fmt.Errorf("invalid jid %s: the resourcepart must be larger than 0 bytes", input)
 		}
 		resourcepart = s[sep+1:]
 		s = s[:sep]
@@ -52,7 +52,7 @@ func MarshalJID(input string) (string, error) {
 		domainpart = s
 	case sep == 0:
 		// The JID starts with an @ sign (invalid empty localpart)
-		err = fmt.Errorf("invalid JID: %s", input)
+		err = fmt.Errorf("invalid jid: %s", input)
 		return input, err
 	default:
 		domainpart = s[sep+1:]
@@ -73,11 +73,11 @@ func MarshalJID(input string) (string, error) {
 	var jid string
 
 	if !utf8.ValidString(localpart) || !utf8.ValidString(domainpart) || !utf8.ValidString(resourcepart) {
-		return input, fmt.Errorf("invalid JID: %s", input)
+		return input, fmt.Errorf("invalid jid: %s", input)
 	}
 
 	if domainpart == "" {
-		return input, fmt.Errorf("invalid JID: %s", input)
+		return input, fmt.Errorf("invalid jid: %s", input)
 	}
 
 	if localpart == "" {

@@ -20,12 +20,12 @@ func findConfig() (string, error) {
 	// Get the current user.
 	curUser, err := user.Current()
 	if err != nil {
-		return "", fmt.Errorf("findConfig: failed to get current user: %w", err)
+		return "", fmt.Errorf("find config: failed to get current user: %w", err)
 	}
 	// Get home directory.
 	home := curUser.HomeDir
 	if home == "" {
-		return "", fmt.Errorf("findConfig: no home directory found")
+		return "", fmt.Errorf("find config: no home directory found")
 	}
 	osConfigDir := os.Getenv("$XDG_CONFIG_HOME")
 	if osConfigDir == "" {
@@ -44,7 +44,7 @@ func findConfig() (string, error) {
 			return r, nil
 		}
 	}
-	return "", fmt.Errorf("findConfig: no configuration file found")
+	return "", fmt.Errorf("find config: no configuration file found")
 }
 
 // Opens the config file and returns the specified values
@@ -76,14 +76,14 @@ func parseConfig(configPath string) (configuration, error) {
 		perm := info.Mode().Perm()
 		permissions := strconv.FormatInt(int64(perm), 8)
 		if permissions != "600" && permissions != "640" && permissions != "440" && permissions != "400" {
-			return output, fmt.Errorf("parseConfig: wrong permissions for %s: %s instead of 400 (recommended), 440, 600 or 640", configPath, permissions)
+			return output, fmt.Errorf("parse config: wrong permissions for %s: %s instead of 400 (recommended), 440, 600 or 640", configPath, permissions)
 		}
 	}
 
 	// Open config file.
 	file, err := os.Open(configPath)
 	if err != nil {
-		return output, fmt.Errorf("parseConfig: failed to open config file: %w", err)
+		return output, fmt.Errorf("parse config: failed to open config file: %w", err)
 	}
 	scanner := bufio.NewScanner(file)
 	scanner.Split(bufio.ScanLines)
@@ -152,7 +152,7 @@ func parseConfig(configPath string) (configuration, error) {
 		// Check if the username is a valid JID now
 		output.username, err = MarshalJID(output.username)
 		if err != nil {
-			return output, fmt.Errorf("parseConfig: invalid username/JID: %s", output.username)
+			return output, fmt.Errorf("parse config: invalid username/JID: %s", output.username)
 		}
 	}
 

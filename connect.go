@@ -94,5 +94,5 @@ func connect(options xmpp.Options, directTLS bool, anon bool) (*xmpp.Client, err
 	if err == nil {
 		return client, nil
 	}
-	return client, fmt.Errorf("failed to connect to server: %w", err)
+	return client, fmt.Errorf("connect: failed to connect to server: %w", err)
 }
