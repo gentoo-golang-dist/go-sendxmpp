@@ -446,7 +446,7 @@ func main() {
 			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, r)
 			if err != nil {
 				re.OxKeyRing = nil
-				fmt.Printf("Ox: error fetching key for %s: %v\n", r, err)
+				fmt.Printf("ox: error fetching key for %s: %v\n", r, err)
 				failure = err
 			}
 		}
