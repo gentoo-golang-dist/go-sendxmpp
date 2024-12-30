@@ -1,6 +1,8 @@
 # Changelog
 
 ## UNRELEASED
+### Changed
+- Use prettier date format for error messages.
 
 ## [v0.14.0] 2024-12-27
 ### Added

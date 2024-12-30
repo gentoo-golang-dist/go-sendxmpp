@@ -97,6 +97,8 @@ func main() {
 		failure error
 	)
 
+	log.SetFlags(0)
+	log.SetOutput(new(prettyLogger))
 	// Define command line flags.
 	flagHelp := getopt.BoolLong("help", 0, "Show help.")
 	flagHTTPUpload := getopt.ListLong("http-upload", 'h', "Send a file via http-upload. Can be invoked several times to upload multiple files.")

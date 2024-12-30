@@ -18,11 +18,18 @@ import (
 	"regexp"
 	"runtime"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"     // BSD-3-Clause
 	"github.com/xmppo/go-xmpp"   // BSD-3-Clause
 	"golang.org/x/crypto/scrypt" // BSD-3-Clause
 )
+
+type prettyLogger struct{}
+
+func (pl prettyLogger) Write(bytes []byte) (int, error) {
+	return fmt.Print(time.Now().Format("2006-01-02 15:04:05 ") + string(bytes))
+}
 
 func validUTF8(s string) string {
 	// Remove invalid code points.
