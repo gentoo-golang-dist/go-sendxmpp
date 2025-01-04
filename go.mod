@@ -7,7 +7,7 @@ toolchain go1.22.7
 require (
 	github.com/ProtonMail/gopenpgp/v3 v3.1.0
 	github.com/beevik/etree v1.4.1
-	github.com/gabriel-vasile/mimetype v1.4.7
+	github.com/gabriel-vasile/mimetype v1.4.8
 	github.com/google/uuid v1.6.0
 	github.com/pborman/getopt/v2 v2.1.0
 	github.com/xmppo/go-xmpp v0.2.9
@@ -20,5 +20,5 @@ require (
 	github.com/cloudflare/circl v1.5.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	golang.org/x/net v0.33.0 // indirect
-	golang.org/x/sys v0.28.0 // indirect
+	golang.org/x/sys v0.29.0 // indirect
 )
