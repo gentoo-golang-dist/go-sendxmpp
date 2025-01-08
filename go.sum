@@ -20,8 +20,8 @@ github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZb
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/stretchr/testify v1.7.0 h1:nwc3DEeHmmLAfoZucVR881uASk0Mfjw8xYJ99tb5CcY=
 github.com/stretchr/testify v1.7.0/go.mod h1:6Fq8oRcR53rry900zMqJjRRixrwX3KX962/h/Wwjteg=
-github.com/xmppo/go-xmpp v0.2.10-0.20250105173451-beb74b42fecf h1:QIqW6ZpgcIxP8moJfIiNe6P9VxChuRqfzs6a0dcCwhw=
-github.com/xmppo/go-xmpp v0.2.10-0.20250105173451-beb74b42fecf/go.mod h1:VOeT6YWn22Cy96JFCn2nyn9iN0A/muW3CLFb9n8ddRI=
+github.com/xmppo/go-xmpp v0.2.10-0.20250108204704-52d5cb63b19e h1:+6eqgygLZui+q3NhZKORTKc6EftN7d7h8B8gB53StrY=
+github.com/xmppo/go-xmpp v0.2.10-0.20250108204704-52d5cb63b19e/go.mod h1:Vi5xYz5oKoRnf8iXNiAyKr3VKtvEmdTAnvJ8zDf+gkA=
 golang.org/x/crypto v0.32.0 h1:euUpcYgM8WcP71gNpTqQCn6rC2t6ULUPiOzfWaXVVfc=
 golang.org/x/crypto v0.32.0/go.mod h1:ZnnJkOaASj8g0AjIduWNlq2NRxL0PlBrbKVyZ6V/Ugc=
 golang.org/x/net v0.34.0 h1:Mb7Mrk043xzHgnRM88suvJFwzVrRfHEHJEl5/71CKw0=
