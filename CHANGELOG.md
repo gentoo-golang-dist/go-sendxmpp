@@ -2,7 +2,7 @@
 
 ## UNRELEASED
 
-## [v0.14.1] 2024-01-24
+## [v0.14.1] 2025-01-24
 ### Changed
 - Use prettier date format for error messages.
 - Update XEP-0474 to version 0.4.0 (requires go-xmpp >= 0.2.10).
