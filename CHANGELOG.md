@@ -1,6 +1,10 @@
 # Changelog
 ## UNRELEASED
 ### Changed
+- Update to gopenpgp v3.
+
+## [v0.14.1] 2024-01-24
+### Changed
 - Use prettier date format for error messages.
 - Update XEP-0474 to version 0.4.0 (requires go-xmpp >= 0.2.10).
 
@@ -22,7 +26,6 @@
 - Add `--anonymous` to support anonymous authentication (requires go-xmpp >= 0.2.8).
 
 ### Changed
-- Update to gopenpgp v3.
 - Add `XEP-0480: SASL Upgrade Tasks` support (requires go-xmpp >= 0.2.8).
 - Add support for `see-other-host` stream error (requires go-xmpp >= 0.2.8).
 - Don't automatically try other auth mechanisms if FAST authentication fails.
