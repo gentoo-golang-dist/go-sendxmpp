@@ -1,5 +1,7 @@
 # Changelog
 
+## UNRELEASED
+
 ## [v0.14.1] 2024-01-24
 ### Changed
 - Use prettier date format for error messages.
