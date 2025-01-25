@@ -30,9 +30,9 @@
 ### Changed
 - Add `XEP-0480: SASL Upgrade Tasks` support (requires go-xmpp >= 0.2.8).
 - Add support for `see-other-host` stream error (requires go-xmpp >= 0.2.8).
-- Don't automatically try other auth mechanisms if FAST authentication fails.
 
 ### Changed
+- Don't automatically try other auth mechanisms if FAST authentication fails.
 
 ## [v0.12.1] 2024-11-17
 ### Changed
