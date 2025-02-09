@@ -11,7 +11,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/pborman/getopt/v2 v2.1.0
 	github.com/xmppo/go-xmpp v0.2.10
-	golang.org/x/crypto v0.32.0
+	golang.org/x/crypto v0.33.0
 	salsa.debian.org/mdosch/xmppsrv v0.3.3
 )
 
