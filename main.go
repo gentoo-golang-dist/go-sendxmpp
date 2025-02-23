@@ -442,8 +442,10 @@ func main() {
 	}
 	iqc := make(chan xmpp.IQ, defaultBufferSize)
 	msgc := make(chan xmpp.Chat, defaultBufferSize)
+	// OMEMO bundle channel
+	obc := make(chan xmpp.PubsubEvent, defaultBufferSize)
 	ctx, cancel := context.WithCancel(context.Background())
-	go rcvStanzas(client, ctx, iqc, msgc)
+	go rcvStanzas(client, ctx, iqc, msgc, obc)
 	for _, r := range getopt.Args() {
 		var re recipientsType
 		re.Jid = r
@@ -456,11 +458,13 @@ func main() {
 			}
 		}
 		if *flagOmemo {
-			err = omemoSubClientList(client, iqc, r)
+			err = client.PubsubSubscribeNode(pubsubOMEMODevList, r)
 			if err != nil {
 				fmt.Printf("omemo: error fetching device list for %s: %v\n", r, err)
 				failure = err
 			}
+		_:
+			<-obc
 		}
 		recipients = append(recipients, re)
 	}

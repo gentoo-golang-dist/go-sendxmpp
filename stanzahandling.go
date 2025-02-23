@@ -45,7 +45,7 @@ func getIQ(id string, c chan xmpp.IQ, iqc chan xmpp.IQ) {
 	}
 }
 
-func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc chan xmpp.Chat) {
+func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc chan xmpp.Chat, obc chan xmpp.PubsubEvent) {
 	type messageError struct {
 		XMLName xml.Name `xml:"message-error"`
 		Text    string   `xml:"text"`
@@ -87,7 +87,7 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 		}
 		switch v := received.(type) {
 		case xmpp.Chat:
-			if v.Type == "error" {
+			if v.Type == strError {
 				for _, oe := range v.OtherElem {
 					err := xml.Unmarshal([]byte("<message-error>"+
 						oe.InnerXML+"</message-error>"), &me)
@@ -97,6 +97,11 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 				}
 			}
 			msgc <- v
+		case xmpp.PubsubEvent:
+			println("xmpp.PubsubEvent")
+			if v.Node == pubsubOMEMODevList {
+				obc <- v
+			}
 		case xmpp.IQ:
 			switch v.Type {
 			case "get":
