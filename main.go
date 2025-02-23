@@ -123,6 +123,7 @@ func main() {
 		"Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2) or 13 (TLSv1.3).")
 	flagVersion := getopt.BoolLong("version", 0, "Show version information.")
 	flagMUCPassword := getopt.StringLong("muc-password", 0, "", "Password for password protected MUCs.")
+	flagOmemo := getopt.BoolLong("omemo", 0, "Use OMEMO encryption (experimental).")
 	flagOx := getopt.BoolLong("ox", 0, "Use \"OpenPGP for XMPP\" encryption (experimental).")
 	flagOxGenPrivKeyRSA := getopt.BoolLong("ox-genprivkey-rsa", 0,
 		"Generate a private OpenPGP key (RSA 4096 bit) for the given JID and publish the "+
@@ -185,6 +186,8 @@ func main() {
 		log.Fatal("Can't use message type headline for groupchat messages.")
 	case *flagAnon && *flagUser == "":
 		log.Fatal("Specifying a username is required when using anonymous authentication.")
+	case *flagOmemo && *flagOx:
+		log.Fatal("Ox and OMEMO can't be used simultaneously.")
 	}
 
 	// Print a warning if go-sendxmpp is run by the user root on non-windows systems.
@@ -448,7 +451,12 @@ func main() {
 			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, r)
 			if err != nil {
 				re.OxKeyRing = nil
-				fmt.Printf("ox: error fetching key for %s: %v\n", r, err)
+				failure = err
+			}
+		}
+		if *flagOmemo {
+			err = omemoSubClientList(client, iqc, r)
+			if err != nil {
 				failure = err
 			}
 		}
