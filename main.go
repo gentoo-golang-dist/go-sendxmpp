@@ -451,12 +451,14 @@ func main() {
 			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, r)
 			if err != nil {
 				re.OxKeyRing = nil
+				fmt.Printf("ox: error fetching key for %s: %v\n", r, err)
 				failure = err
 			}
 		}
 		if *flagOmemo {
 			err = omemoSubClientList(client, iqc, r)
 			if err != nil {
+				fmt.Printf("omemo: error fetching device list for %s: %v\n", r, err)
 				failure = err
 			}
 		}
