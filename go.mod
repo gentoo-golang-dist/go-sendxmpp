@@ -10,8 +10,8 @@ require (
 	github.com/gabriel-vasile/mimetype v1.4.8
 	github.com/google/uuid v1.6.0
 	github.com/pborman/getopt/v2 v2.1.0
-	github.com/xmppo/go-xmpp v0.2.10
-	golang.org/x/crypto v0.35.0
+	github.com/xmppo/go-xmpp v0.2.12
+	golang.org/x/crypto v0.36.0
 	salsa.debian.org/mdosch/xmppsrv v0.3.3
 )
 
@@ -21,4 +21,7 @@ require (
 	github.com/pkg/errors v0.9.1 // indirect
 	golang.org/x/net v0.35.0 // indirect
 	golang.org/x/sys v0.30.0 // indirect
+	golang.org/x/net v0.38.0 // indirect
+	golang.org/x/sys v0.31.0 // indirect
+	golang.org/x/text v0.23.0 // indirect
 )
