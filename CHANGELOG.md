@@ -1,11 +1,8 @@
 # Changelog
 ## UNRELEASED
 
-## [v0.14.1] 2025-01-24
 ### Changed
-- Update to gopenpgp v3.
-
-## UNRELEASED
+- Update gopenpgp library to v3.
 
 ## [v0.14.1] 2025-01-24
 ### Changed
