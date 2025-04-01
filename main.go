@@ -19,8 +19,8 @@ import (
 	"strings"
 	"time"
 
-	gopenpgpConst "github.com/ProtonMail/gopenpgp/v2/constants" // MIT License
-	"github.com/ProtonMail/gopenpgp/v2/crypto"                  // MIT License
+	gopenpgpConst "github.com/ProtonMail/gopenpgp/v3/constants" // MIT License
+	"github.com/ProtonMail/gopenpgp/v3/crypto"                  // MIT License
 	"github.com/pborman/getopt/v2"                              // BSD-3-Clause
 	"github.com/xmppo/go-xmpp"                                  // BSD-3-Clause
 	"salsa.debian.org/mdosch/xmppsrv"                           // BSD-2-Clause
@@ -472,7 +472,11 @@ func main() {
 			cancel()
 			closeAndExit(client, err)
 		}
-		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, "x25519")
+		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase,
+			crypto.KeyGenerationCurve25519Legacy)
+		// crypto.KeyGenerationCurve25519)
+		// TODO: Clarify whether RFC9580 can also be used instead of RFC4880bis
+		// for OX keys.
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
@@ -484,7 +488,7 @@ func main() {
 			cancel()
 			closeAndExit(client, err)
 		}
-		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, "rsa")
+		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, crypto.KeyGenerationRSA4096)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)

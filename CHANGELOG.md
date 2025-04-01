@@ -1,4 +1,9 @@
 # Changelog
+## UNRELEASED
+
+## [v0.14.1] 2025-01-24
+### Changed
+- Update to gopenpgp v3.
 
 ## UNRELEASED
 
@@ -23,6 +28,8 @@
 ## [v0.13.0] 2024-12-14
 ### Added
 - Add `--anonymous` to support anonymous authentication (requires go-xmpp >= 0.2.8).
+
+### Changed
 - Add `XEP-0480: SASL Upgrade Tasks` support (requires go-xmpp >= 0.2.8).
 - Add support for `see-other-host` stream error (requires go-xmpp >= 0.2.8).
 
