@@ -1,6 +1,9 @@
 # Changelog
 ## UNRELEASED
 
+### Added
+- Add flag `--recipients` to specify recipients by file.
+
 ### Changed
 - Update gopenpgp library to v3.
 

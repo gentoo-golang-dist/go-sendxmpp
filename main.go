@@ -42,22 +42,22 @@ func closeAndExit(client *xmpp.Client, err error) {
 	os.Exit(0)
 }
 
-func readMessage(messageFilePath string) (string, error) {
+func readFileByLine(filePath string) (string, error) {
 	var (
 		output string
 		err    error
 	)
 
-	// Check that message file is existing.
-	_, err = os.Stat(messageFilePath)
+	// Check that the file is existing.
+	_, err = os.Stat(filePath)
 	if err != nil {
-		return output, fmt.Errorf("read message: %w", err)
+		return output, fmt.Errorf("read file by line: %w", err)
 	}
 
 	// Open message file.
-	file, err := os.Open(messageFilePath)
+	file, err := os.Open(filePath)
 	if err != nil {
-		return output, fmt.Errorf("read message: %w", err)
+		return output, fmt.Errorf("read file by line: %w", err)
 	}
 	defer file.Close()
 	scanner := bufio.NewScanner(file)
@@ -72,7 +72,7 @@ func readMessage(messageFilePath string) (string, error) {
 
 	if err = scanner.Err(); err != nil {
 		if err != io.EOF {
-			return "", fmt.Errorf("read message: %w", err)
+			return "", fmt.Errorf("read file by line: %w", err)
 		}
 	}
 
@@ -146,6 +146,7 @@ func main() {
 	flagNoRootWarning := getopt.BoolLong("suppress-root-warning", 0, "Suppress warning when run as root.")
 	flagAnon := getopt.BoolLong("anonymous", 0, "Use anonymous authentication (specify the target anon service as username.")
 	flagNoSASLUpgrade := getopt.BoolLong("no-sasl-upgrade", 0, "Disable XEP-0480: SASL Upgrade Tasks.")
+	flagRecipientsFile := getopt.StringLong("recipients", 'r', "", "Read recipients from file.")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -210,10 +211,21 @@ func main() {
 		log.Fatal("Unknown SCRAM mechanism: ", *flagSCRAMPinning)
 	}
 
-	// Read recipients from command line and quit if none are specified.
-	// For listening or sending raw XML it's not required to specify a recipient except
-	// when sending raw messages to MUCs (go-sendxmpp will join the MUC automatically).
-	recipientsList := getopt.Args()
+	// Read recipients from command line, if no recipients list is specified, and quit
+	// if none are specified. For listening or sending raw XML it's not required to
+	// specify a recipient except when sending raw messages to MUCs (go-sendxmpp will
+	// join the MUC automatically).
+	var recipientsList []string
+	if *flagRecipientsFile == "" {
+		recipientsList = getopt.Args()
+	} else {
+		rl, err := readFileByLine(*flagRecipientsFile)
+		if err != nil {
+			log.Fatal(err)
+		}
+		recipientsList = strings.Split(rl, "\n")
+	}
+
 	if (len(recipientsList) == 0 && !*flagRaw && !*flagListen && !*flagOxGenPrivKeyX25519 &&
 		!*flagOxGenPrivKeyRSA && *flagOxImportPrivKey == "" && !*flagFastInvalidate) &&
 		!*flagOxDeleteNodes || (len(recipientsList) == 0 && *flagChatroom) {
@@ -362,7 +374,7 @@ func main() {
 
 	// Read message from file.
 	if *flagMessageFile != "" {
-		message, err = readMessage(*flagMessageFile)
+		message, err = readFileByLine(*flagMessageFile)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -441,7 +453,7 @@ func main() {
 	msgc := make(chan xmpp.Chat, defaultBufferSize)
 	ctx, cancel := context.WithCancel(context.Background())
 	go rcvStanzas(client, ctx, iqc, msgc)
-	for _, r := range getopt.Args() {
+	for _, r := range recipientsList {
 		var re recipientsType
 		re.Jid = r
 		if *flagOx {
