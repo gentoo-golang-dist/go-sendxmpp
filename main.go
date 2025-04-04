@@ -451,8 +451,9 @@ func main() {
 	}
 	iqc := make(chan xmpp.IQ, defaultBufferSize)
 	msgc := make(chan xmpp.Chat, defaultBufferSize)
+	prsc := make(chan xmpp.Presence, defaultBufferSize)
 	ctx, cancel := context.WithCancel(context.Background())
-	go rcvStanzas(client, ctx, iqc, msgc)
+	go rcvStanzas(client, ctx, iqc, msgc, prsc)
 	for _, r := range recipientsList {
 		var re recipientsType
 		re.Jid = r
@@ -576,6 +577,9 @@ func main() {
 		msgType = strGroupchat
 		// Join the MUCs.
 		for _, recipient := range recipients {
+			var presence xmpp.Presence
+			pc := make(chan xmpp.Presence, defaultBufferSize)
+			go getPresence(recipient.Jid, pc, prsc)
 			if *flagMUCPassword != "" {
 				dummyTime := time.Now()
 				_, err = client.JoinProtectedMUC(recipient.Jid, alias,
@@ -584,8 +588,17 @@ func main() {
 				_, err = client.JoinMUCNoHistory(recipient.Jid, alias)
 			}
 			if err != nil {
-				cancel()
-				closeAndExit(client, err)
+				fmt.Printf("Could not join MUC %s: %v\n", recipient.Jid, err)
+				failure = err
+			}
+			select {
+			case presence = <-pc:
+				if presence.Type == "error" {
+					fmt.Printf("Could not join MUC %s\n", recipient.Jid)
+					failure = fmt.Errorf("failed to join one or more MUCs")
+				}
+			case <-time.After(60 * time.Second):
+				fmt.Printf("Could not join muc: didn't receive a presence from %s\n", recipient.Jid)
 			}
 		}
 	}
