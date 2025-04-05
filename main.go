@@ -223,7 +223,11 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		recipientsList = strings.Split(rl, "\n")
+		if strings.Contains(rl, " ") {
+			recipientsList = strings.Split(rl, " ")
+		} else {
+			recipientsList = strings.Split(rl, "\n")
+		}
 	}
 
 	if (len(recipientsList) == 0 && !*flagRaw && !*flagListen && !*flagOxGenPrivKeyX25519 &&
