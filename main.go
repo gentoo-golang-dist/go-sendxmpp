@@ -19,8 +19,8 @@ import (
 	"strings"
 	"time"
 
-	gopenpgpConst "github.com/ProtonMail/gopenpgp/v2/constants" // MIT License
-	"github.com/ProtonMail/gopenpgp/v2/crypto"                  // MIT License
+	gopenpgpConst "github.com/ProtonMail/gopenpgp/v3/constants" // MIT License
+	"github.com/ProtonMail/gopenpgp/v3/crypto"                  // MIT License
 	"github.com/pborman/getopt/v2"                              // BSD-3-Clause
 	"github.com/xmppo/go-xmpp"                                  // BSD-3-Clause
 	"salsa.debian.org/mdosch/xmppsrv"                           // BSD-2-Clause
@@ -42,22 +42,22 @@ func closeAndExit(client *xmpp.Client, err error) {
 	os.Exit(0)
 }
 
-func readMessage(messageFilePath string) (string, error) {
+func readFileByLine(filePath string) (string, error) {
 	var (
 		output string
 		err    error
 	)
 
-	// Check that message file is existing.
-	_, err = os.Stat(messageFilePath)
+	// Check that the file is existing.
+	_, err = os.Stat(filePath)
 	if err != nil {
-		return output, fmt.Errorf("read message: %w", err)
+		return output, fmt.Errorf("read file by line: %w", err)
 	}
 
 	// Open message file.
-	file, err := os.Open(messageFilePath)
+	file, err := os.Open(filePath)
 	if err != nil {
-		return output, fmt.Errorf("read message: %w", err)
+		return output, fmt.Errorf("read file by line: %w", err)
 	}
 	defer file.Close()
 	scanner := bufio.NewScanner(file)
@@ -72,7 +72,7 @@ func readMessage(messageFilePath string) (string, error) {
 
 	if err = scanner.Err(); err != nil {
 		if err != io.EOF {
-			return "", fmt.Errorf("read message: %w", err)
+			return "", fmt.Errorf("read file by line: %w", err)
 		}
 	}
 
@@ -147,6 +147,7 @@ func main() {
 	flagNoRootWarning := getopt.BoolLong("suppress-root-warning", 0, "Suppress warning when run as root.")
 	flagAnon := getopt.BoolLong("anonymous", 0, "Use anonymous authentication (specify the target anon service as username.")
 	flagNoSASLUpgrade := getopt.BoolLong("no-sasl-upgrade", 0, "Disable XEP-0480: SASL Upgrade Tasks.")
+	flagRecipientsFile := getopt.StringLong("recipients", 'r', "", "Read recipients from file.")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -213,10 +214,25 @@ func main() {
 		log.Fatal("Unknown SCRAM mechanism: ", *flagSCRAMPinning)
 	}
 
-	// Read recipients from command line and quit if none are specified.
-	// For listening or sending raw XML it's not required to specify a recipient except
-	// when sending raw messages to MUCs (go-sendxmpp will join the MUC automatically).
-	recipientsList := getopt.Args()
+	// Read recipients from command line, if no recipients list is specified, and quit
+	// if none are specified. For listening or sending raw XML it's not required to
+	// specify a recipient except when sending raw messages to MUCs (go-sendxmpp will
+	// join the MUC automatically).
+	var recipientsList []string
+	if *flagRecipientsFile == "" {
+		recipientsList = getopt.Args()
+	} else {
+		rl, err := readFileByLine(*flagRecipientsFile)
+		if err != nil {
+			log.Fatal(err)
+		}
+		if strings.Contains(rl, " ") {
+			recipientsList = strings.Split(rl, " ")
+		} else {
+			recipientsList = strings.Split(rl, "\n")
+		}
+	}
+
 	if (len(recipientsList) == 0 && !*flagRaw && !*flagListen && !*flagOxGenPrivKeyX25519 &&
 		!*flagOxGenPrivKeyRSA && *flagOxImportPrivKey == "" && !*flagFastInvalidate) &&
 		!*flagOxDeleteNodes || (len(recipientsList) == 0 && *flagChatroom) {
@@ -365,7 +381,7 @@ func main() {
 
 	// Read message from file.
 	if *flagMessageFile != "" {
-		message, err = readMessage(*flagMessageFile)
+		message, err = readFileByLine(*flagMessageFile)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -442,11 +458,12 @@ func main() {
 	}
 	iqc := make(chan xmpp.IQ, defaultBufferSize)
 	msgc := make(chan xmpp.Chat, defaultBufferSize)
+	prsc := make(chan xmpp.Presence, defaultBufferSize)
 	// OMEMO bundle channel
 	obc := make(chan xmpp.PubsubEvent, defaultBufferSize)
 	ctx, cancel := context.WithCancel(context.Background())
-	go rcvStanzas(client, ctx, iqc, msgc, obc)
-	for _, r := range getopt.Args() {
+	go rcvStanzas(client, ctx, iqc, msgc, prsc, obc)
+	for _, r := range recipientsList {
 		var re recipientsType
 		re.Jid = r
 		if *flagOx {
@@ -486,7 +503,11 @@ func main() {
 			cancel()
 			closeAndExit(client, err)
 		}
-		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, "x25519")
+		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase,
+			crypto.KeyGenerationCurve25519Legacy)
+		// crypto.KeyGenerationCurve25519)
+		// TODO: Clarify whether RFC9580 can also be used instead of RFC4880bis
+		// for OX keys.
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
@@ -498,7 +519,7 @@ func main() {
 			cancel()
 			closeAndExit(client, err)
 		}
-		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, "rsa")
+		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, crypto.KeyGenerationRSA4096)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
@@ -574,6 +595,9 @@ func main() {
 		msgType = strGroupchat
 		// Join the MUCs.
 		for _, recipient := range recipients {
+			var presence xmpp.Presence
+			pc := make(chan xmpp.Presence, defaultBufferSize)
+			go getPresence(recipient.Jid, pc, prsc)
 			if *flagMUCPassword != "" {
 				dummyTime := time.Now()
 				_, err = client.JoinProtectedMUC(recipient.Jid, alias,
@@ -582,8 +606,17 @@ func main() {
 				_, err = client.JoinMUCNoHistory(recipient.Jid, alias)
 			}
 			if err != nil {
-				cancel()
-				closeAndExit(client, err)
+				fmt.Printf("Could not join MUC %s: %v\n", recipient.Jid, err)
+				failure = err
+			}
+			select {
+			case presence = <-pc:
+				if presence.Type == "error" {
+					fmt.Printf("Could not join MUC %s\n", recipient.Jid)
+					failure = fmt.Errorf("failed to join one or more MUCs")
+				}
+			case <-time.After(60 * time.Second):
+				fmt.Printf("Could not join muc: didn't receive a presence from %s\n", recipient.Jid)
 			}
 		}
 	}
