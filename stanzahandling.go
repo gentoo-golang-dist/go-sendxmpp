@@ -56,7 +56,7 @@ func getPresence(from string, c chan xmpp.Presence, prsc chan xmpp.Presence) {
 	}
 }
 
-func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc chan xmpp.Chat, prsc chan xmpp.Presence obc chan xmpp.PubsubEvent) {
+func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc chan xmpp.Chat, prsc chan xmpp.Presence, obc chan xmpp.PubsubEvent) {
 	type messageError struct {
 		XMLName xml.Name `xml:"message-error"`
 		Text    string   `xml:"text"`
@@ -108,16 +108,13 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 				}
 			}
 			msgc <- v
-<<<<<<< HEAD
 		case xmpp.PubsubEvent:
 			println("xmpp.PubsubEvent")
 			if v.Node == pubsubOMEMODevList {
 				obc <- v
 			}
-=======
 		case xmpp.Presence:
 			prsc <- v
->>>>>>> master
 		case xmpp.IQ:
 			switch v.Type {
 			case "get":
