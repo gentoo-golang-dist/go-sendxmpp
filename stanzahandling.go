@@ -109,7 +109,6 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 			}
 			msgc <- v
 		case xmpp.PubsubEvent:
-			println("xmpp.PubsubEvent")
 			if v.Node == pubsubOMEMODevList {
 				psec <- v
 			}

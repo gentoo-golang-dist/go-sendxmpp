@@ -8,6 +8,7 @@ import (
 	"bufio"
 	"context"
 	"crypto/tls"
+	"encoding/xml"
 	"fmt"
 	"io"
 	"log"
@@ -83,6 +84,16 @@ func main() {
 	type recipientsType struct {
 		Jid       string
 		OxKeyRing *crypto.KeyRing
+	}
+
+	type omemoDevListType struct {
+		XMLName xml.Name `xml:"list"`
+		Text    string   `xml:",chardata"`
+		Xmlns   string   `xml:"xmlns,attr"`
+		Device  []struct {
+			Text string `xml:",chardata"`
+			ID   string `xml:"id,attr"`
+		} `xml:"device"`
 	}
 
 	var (
@@ -474,13 +485,35 @@ func main() {
 			}
 		}
 		if *flagOmemo {
+			var omemoDevListPSE xmpp.PubsubEvent
+			var omemoDevList omemoDevListType
 			err = client.PubsubSubscribeNode(pubsubOMEMODevList, r)
 			if err != nil {
 				fmt.Printf("omemo: error fetching device list for %s: %v\n", r, err)
 				failure = err
 			}
-		_:
-			<-psec
+
+			timeout := time.After(10 * time.Second)
+			getDevList := true
+			for getDevList {
+				select {
+				case omemoDevListPSE = <-psec:
+					if omemoDevListPSE.Node == pubsubOMEMODevList {
+						getDevList = false
+					}
+				case <-timeout:
+					fmt.Printf("omemo: error requesting omemo device list for %s: timeout\n", r)
+					failure = fmt.Errorf("omemo: error requesting omemo device list for %s: timeout", r)
+					getDevList = false
+				}
+				for _, psItem := range omemoDevListPSE.Items {
+					err := xml.Unmarshal(psItem.InnerXML, &omemoDevList)
+					if err != nil {
+						fmt.Printf("omemo: error unmarshalling omemo device list for %s\n", r)
+						failure = fmt.Errorf("omemo: error unmarshalling omemo device list for %s", r)
+					}
+				}
+			}
 		}
 		recipients = append(recipients, re)
 	}
