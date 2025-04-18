@@ -35,6 +35,36 @@ type configuration struct {
 	alias    string
 }
 
+type omemoKeysType struct {
+	XMLName            xml.Name `xml:"bundle"`
+	Text               string   `xml:",chardata"`
+	Xmlns              string   `xml:"xmlns,attr"`
+	SignedPreKeyPublic struct {
+		Text           string `xml:",chardata"`
+		SignedPreKeyId string `xml:"signedPreKeyId,attr"`
+	} `xml:"signedPreKeyPublic"`
+	SignedPreKeySignature string `xml:"signedPreKeySignature"`
+	IdentityKey           string `xml:"identityKey"`
+	Prekeys               struct {
+		Text         string `xml:",chardata"`
+		PreKeyPublic []struct {
+			Text     string `xml:",chardata"`
+			PreKeyId string `xml:"preKeyId,attr"`
+		} `xml:"preKeyPublic"`
+	} `xml:"prekeys"`
+}
+
+type omemoBundleType struct {
+	Keys omemoKeysType
+	Rid  string
+}
+
+type recipientsType struct {
+	Jid       string
+	OxKeyRing *crypto.KeyRing
+	OMEMO     []omemoBundleType
+}
+
 func closeAndExit(client *xmpp.Client, err error) {
 	client.Close()
 	if err != nil {
@@ -91,35 +121,11 @@ func main() {
 		} `xml:"device"`
 	}
 
-	type omemoBundleType struct {
-		XMLName            xml.Name `xml:"bundle"`
-		Text               string   `xml:",chardata"`
-		Xmlns              string   `xml:"xmlns,attr"`
-		SignedPreKeyPublic struct {
-			Text           string `xml:",chardata"`
-			SignedPreKeyId string `xml:"signedPreKeyId,attr"`
-		} `xml:"signedPreKeyPublic"`
-		SignedPreKeySignature string `xml:"signedPreKeySignature"`
-		IdentityKey           string `xml:"identityKey"`
-		Prekeys               struct {
-			Text         string `xml:",chardata"`
-			PreKeyPublic []struct {
-				Text     string `xml:",chardata"`
-				PreKeyId string `xml:"preKeyId,attr"`
-			} `xml:"preKeyPublic"`
-		} `xml:"prekeys"`
-	}
-
-	type recipientsType struct {
-		Jid       string
-		OxKeyRing *crypto.KeyRing
-		OMEMO     []omemoBundleType
-	}
-
 	var (
 		err                                    error
 		message, user, server, password, alias string
 		oxPrivKey                              *crypto.Key
+		opkb                                   omemoPrivKeyBundle
 		recipients                             []recipientsType
 		fast                                   xmpp.Fast
 		// There are some errors that we ignore as we do not want to
@@ -505,10 +511,18 @@ func main() {
 			}
 		}
 		if *flagOmemo {
+			opkb, err = omemoReadPrivKey(user)
+			if err != nil {
+				opkb, err = omemoGenPrivKey(user)
+				if err != nil {
+					log.Fatal(err)
+				}
+			}
 			var omemoDevListPSE xmpp.PubsubEvent
 			var omemoDevList omemoDevListType
 			var omemoBundlePSE xmpp.PubsubEvent
 			var omemoBundle omemoBundleType
+			var omemoKeys omemoKeysType
 			err = client.PubsubSubscribeNode(pubsubOMEMODevList, r)
 			if err != nil {
 				fmt.Printf("omemo: error fetching device list for %s: %v\n", r, err)
@@ -559,11 +573,13 @@ func main() {
 					}
 				}
 				for _, psItem := range omemoBundlePSE.Items {
-					err := xml.Unmarshal(psItem.InnerXML, &omemoBundle)
+					err := xml.Unmarshal(psItem.InnerXML, &omemoKeys)
 					if err != nil {
 						fmt.Printf("omemo: error unmarshalling omemo bundle %s for %s\n", omemoDev.ID, r)
 						failure = fmt.Errorf("omemo: error unmarshalling omemo bundle %s for %s", omemoDev.ID, r)
 					}
+					omemoBundle.Keys = omemoKeys
+					omemoBundle.Rid = omemoDev.ID
 					re.OMEMO = append(re.OMEMO, omemoBundle)
 				}
 			}
@@ -753,6 +769,25 @@ func main() {
 			}
 			for _, recipient := range recipients {
 				switch {
+				case *flagOmemo:
+					println("flag omenno")
+					if recipient.OMEMO == nil {
+						continue
+						println("nil omenno")
+					}
+					omemoMsg, err := omemoEncrypt(opkb, user, recipient, message)
+					if err != nil {
+						fmt.Printf("omemo: couldn't encrypt to %s: %v\n",
+							recipient.Jid, err)
+						failure = err
+						continue
+					}
+					_, err = client.SendOrg(omemoMsg)
+					if err != nil {
+						cancel()
+						closeAndExit(client, err)
+					}
+
 				case *flagOx:
 					if recipient.OxKeyRing == nil {
 						continue
@@ -898,6 +933,25 @@ func main() {
 					fmt.Println("Couldn't send message to",
 						recipient.Jid)
 				}
+			case *flagOmemo:
+				println("flag omenno")
+				if recipient.OMEMO == nil {
+					continue
+					println("nil omenno")
+				}
+				omemoMsg, err := omemoEncrypt(opkb, user, recipient, message)
+				if err != nil {
+					fmt.Printf("omemo: couldn't encrypt to %s: %v\n",
+						recipient.Jid, err)
+					failure = err
+					continue
+				}
+				_, err = client.SendOrg(omemoMsg)
+				if err != nil {
+					cancel()
+					closeAndExit(client, err)
+				}
+
 			case *flagOx:
 				if recipient.OxKeyRing == nil {
 					continue
