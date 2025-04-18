@@ -459,10 +459,9 @@ func main() {
 	iqc := make(chan xmpp.IQ, defaultBufferSize)
 	msgc := make(chan xmpp.Chat, defaultBufferSize)
 	prsc := make(chan xmpp.Presence, defaultBufferSize)
-	// OMEMO bundle channel
-	obc := make(chan xmpp.PubsubEvent, defaultBufferSize)
+	psec := make(chan xmpp.PubsubEvent, defaultBufferSize)
 	ctx, cancel := context.WithCancel(context.Background())
-	go rcvStanzas(client, ctx, iqc, msgc, prsc, obc)
+	go rcvStanzas(client, ctx, iqc, msgc, prsc, psec)
 	for _, r := range recipientsList {
 		var re recipientsType
 		re.Jid = r
@@ -481,7 +480,7 @@ func main() {
 				failure = err
 			}
 		_:
-			<-obc
+			<-psec
 		}
 		recipients = append(recipients, re)
 	}
