@@ -43,6 +43,7 @@ const (
 	// strings
 	oxAltBody          = "This message is encrypted (XEP-0373: OpenPGP for XMPP)."
 	pubsubOMEMODevList = "eu.siacs.conversations.axolotl.devicelist"
+	pubsubOMEMOBundles = "eu.siacs.conversations.axolotl.bundles:"
 	pubsubPubOptions   = "http://jabber.org/protocol/pubsub#publish-options"
 	strChat            = "chat"
 	strEmpty           = ""
