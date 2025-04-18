@@ -113,7 +113,7 @@ func main() {
 	type recipientsType struct {
 		Jid       string
 		OxKeyRing *crypto.KeyRing
-		OMEMO     omemoBundleType
+		OMEMO     []omemoBundleType
 	}
 
 	var (
@@ -508,6 +508,7 @@ func main() {
 			var omemoDevListPSE xmpp.PubsubEvent
 			var omemoDevList omemoDevListType
 			var omemoBundlePSE xmpp.PubsubEvent
+			var omemoBundle omemoBundleType
 			err = client.PubsubSubscribeNode(pubsubOMEMODevList, r)
 			if err != nil {
 				fmt.Printf("omemo: error fetching device list for %s: %v\n", r, err)
@@ -558,11 +559,12 @@ func main() {
 					}
 				}
 				for _, psItem := range omemoBundlePSE.Items {
-					err := xml.Unmarshal(psItem.InnerXML, &re.OMEMO)
+					err := xml.Unmarshal(psItem.InnerXML, &omemoBundle)
 					if err != nil {
 						fmt.Printf("omemo: error unmarshalling omemo bundle %s for %s\n", omemoDev.ID, r)
 						failure = fmt.Errorf("omemo: error unmarshalling omemo bundle %s for %s", omemoDev.ID, r)
 					}
+					re.OMEMO = append(re.OMEMO, omemoBundle)
 				}
 			}
 		}
