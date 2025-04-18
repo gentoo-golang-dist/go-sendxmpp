@@ -770,10 +770,8 @@ func main() {
 			for _, recipient := range recipients {
 				switch {
 				case *flagOmemo:
-					println("flag omenno")
 					if recipient.OMEMO == nil {
 						continue
-						println("nil omenno")
 					}
 					omemoMsg, err := omemoEncrypt(opkb, user, recipient, message)
 					if err != nil {
@@ -934,10 +932,8 @@ func main() {
 						recipient.Jid)
 				}
 			case *flagOmemo:
-				println("flag omenno")
 				if recipient.OMEMO == nil {
 					continue
-					println("nil omenno")
 				}
 				omemoMsg, err := omemoEncrypt(opkb, user, recipient, message)
 				if err != nil {
