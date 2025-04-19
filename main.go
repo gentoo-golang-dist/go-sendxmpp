@@ -456,8 +456,10 @@ func main() {
 	iqc := make(chan xmpp.IQ, defaultBufferSize)
 	msgc := make(chan xmpp.Chat, defaultBufferSize)
 	prsc := make(chan xmpp.Presence, defaultBufferSize)
+	disc := make(chan xmpp.DiscoItems, defaultBufferSize)
+	drc := make(chan xmpp.DiscoResult, defaultBufferSize)
 	ctx, cancel := context.WithCancel(context.Background())
-	go rcvStanzas(client, ctx, iqc, msgc, prsc)
+	go rcvStanzas(client, ctx, iqc, msgc, prsc, disc, drc)
 	for _, r := range recipientsList {
 		var re recipientsType
 		re.Jid = r
@@ -551,7 +553,7 @@ func main() {
 
 	var uploadMessages []string
 	if len(*flagHTTPUpload) != 0 {
-		uploadMessages, err = httpUpload(client, iqc,
+		uploadMessages, err = httpUpload(client, iqc, disc, drc,
 			tlsConfig.ServerName, *flagHTTPUpload, timeout)
 		if err != nil {
 			cancel()

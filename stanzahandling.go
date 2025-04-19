@@ -18,6 +18,62 @@ import (
 	"github.com/xmppo/go-xmpp" // BSD-3-Clause
 )
 
+func getDiscoInfo(client *xmpp.Client, drc chan xmpp.DiscoResult, target string) (dr xmpp.DiscoResult, err error) {
+	id := getID()
+	c := make(chan xmpp.DiscoResult, defaultBufferSize)
+	go getDr(target, c, drc)
+	_, err = client.RawInformation(client.JID(), target, id, "get",
+		fmt.Sprintf("<query xmlns='%s'/>", nsDiscoInfo))
+	if err != nil {
+		return
+	}
+	select {
+	case dr = <-c:
+	case <-time.After(60 * time.Second):
+		return dr, fmt.Errorf("get disco info: %s didn't reply to disco info request", target)
+	}
+	return
+}
+
+func getDr(jid string, c chan xmpp.DiscoResult, drc chan xmpp.DiscoResult) {
+	for {
+		println("getDr")
+		dr := <-drc
+		println("got dr")
+		c <- dr
+		return
+	}
+}
+
+func getDiscoItems(client *xmpp.Client, disc chan xmpp.DiscoItems, target string) (dis xmpp.DiscoItems, err error) {
+	id := getID()
+	c := make(chan xmpp.DiscoItems, defaultBufferSize)
+	go getDis(target, c, disc)
+	_, err = client.RawInformation(client.JID(), target, id, "get",
+		fmt.Sprintf("<query xmlns='%s'/>", nsDiscoItems))
+	if err != nil {
+		return
+	}
+	select {
+	case dis = <-c:
+	case <-time.After(60 * time.Second):
+		return dis, fmt.Errorf("get disco items: %s didn't reply to disco items request", target)
+	}
+	return
+}
+
+func getDis(jid string, c chan xmpp.DiscoItems, disc chan xmpp.DiscoItems) {
+	for {
+		println("getDis")
+		dis := <-disc
+		if dis.Jid == jid {
+			println("got dis")
+			c <- dis
+			return
+		}
+	}
+}
+
 func sendIQ(client *xmpp.Client, iqc chan xmpp.IQ, target string, iQtype string, content string) (xmpp.IQ, error) {
 	var iq xmpp.IQ
 	id := getID()
@@ -56,7 +112,7 @@ func getPresence(from string, c chan xmpp.Presence, prsc chan xmpp.Presence) {
 	}
 }
 
-func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc chan xmpp.Chat, prsc chan xmpp.Presence) {
+func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc chan xmpp.Chat, prsc chan xmpp.Presence, disc chan xmpp.DiscoItems, drc chan xmpp.DiscoResult) {
 	type messageError struct {
 		XMLName xml.Name `xml:"message-error"`
 		Text    string   `xml:"text"`
@@ -110,6 +166,10 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 			msgc <- v
 		case xmpp.Presence:
 			prsc <- v
+		case xmpp.DiscoItems:
+			disc <- v
+		case xmpp.DiscoResult:
+			drc <- v
 		case xmpp.IQ:
 			switch v.Type {
 			case "get":
