@@ -44,11 +44,22 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 			if identity.Type == "file" &&
 				identity.Category == "store" {
 				uploadComponent = r.Jid
-				break
+				for _, x := range discoResult.X {
+					for i, field := range x.Field {
+						if field.Var == "max-file-size" {
+							if i > 0 {
+								if x.Field[i-1].Value[0] == nsHTTPUpload {
+									maxFileSize, err = strconv.ParseInt(field.Value[0], 10, 64)
+									if err != nil {
+										return urls, fmt.Errorf("http-upload: error while checking server maximum http upload file size")
+									}
+									break
+								}
+							}
+						}
+					}
+				}
 			}
-		}
-		if uploadComponent != "" {
-			break
 		}
 	}
 	if uploadComponent == "" {

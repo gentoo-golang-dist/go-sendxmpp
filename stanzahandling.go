@@ -37,9 +37,7 @@ func getDiscoInfo(client *xmpp.Client, drc chan xmpp.DiscoResult, target string)
 
 func getDr(jid string, c chan xmpp.DiscoResult, drc chan xmpp.DiscoResult) {
 	for {
-		println("getDr")
 		dr := <-drc
-		println("got dr")
 		c <- dr
 		return
 	}
@@ -64,10 +62,8 @@ func getDiscoItems(client *xmpp.Client, disc chan xmpp.DiscoItems, target string
 
 func getDis(jid string, c chan xmpp.DiscoItems, disc chan xmpp.DiscoItems) {
 	for {
-		println("getDis")
 		dis := <-disc
 		if dis.Jid == jid {
-			println("got dis")
 			c <- dis
 			return
 		}
