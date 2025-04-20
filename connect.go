@@ -14,7 +14,7 @@ import (
 	"salsa.debian.org/mdosch/xmppsrv" // BSD-2-Clause
 )
 
-func connect(options xmpp.Options, directTLS bool, anon bool) (*xmpp.Client, error) {
+func connect(options xmpp.Options, directTLS bool, anon bool) (client *xmpp.Client, err error) {
 	var server string
 	proxy := os.Getenv("HTTP_PROXY")
 	if !anon {
@@ -48,9 +48,11 @@ func connect(options xmpp.Options, directTLS bool, anon bool) (*xmpp.Client, err
 					}
 					options.Host = net.JoinHostPort(adr.Target, fmt.Sprint(adr.Port))
 					// Connect to server
-					client, err := options.NewClient()
-					if err == nil {
-						return client, nil
+					client, err = options.NewClient()
+					if err == nil || strings.Contains(err.Error(), "not-authorized") {
+						// Don't try to connect on other port if error contains
+						// "not-authorized".
+						return client, err
 					}
 				}
 			}
@@ -63,9 +65,11 @@ func connect(options xmpp.Options, directTLS bool, anon bool) (*xmpp.Client, err
 						options.StartTLS = false
 						options.Host = net.JoinHostPort(link.Sni, fmt.Sprint(link.Port))
 						// Connect to server
-						client, err := options.NewClient()
-						if err == nil {
-							return client, nil
+						client, err = options.NewClient()
+						if err == nil || strings.Contains(err.Error(), "not-authorized") {
+							// Don't try to connect on other port if error contains
+							// "not-authorized".
+							return client, err
 						}
 					}
 				}
@@ -90,9 +94,9 @@ func connect(options xmpp.Options, directTLS bool, anon bool) (*xmpp.Client, err
 		}
 	}
 	// Connect to server
-	client, err := options.NewClient()
+	client, err = options.NewClient()
 	if err == nil {
-		return client, nil
+		return
 	}
 	return client, fmt.Errorf("connect: failed to connect to server: %w", err)
 }
