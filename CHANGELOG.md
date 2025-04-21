@@ -8,6 +8,7 @@
 - Update gopenpgp library to v3.
 - Improve error detection for MUC joins.
 - Don't try to connect to other SRV record targets if error contains 'auth-failure'.
+- Remove support for old SSDP version (via go-xmpp v0.2.15).
 
 ## [v0.14.1] 2025-01-24
 ### Changed
