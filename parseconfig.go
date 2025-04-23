@@ -49,11 +49,7 @@ func findConfig() (string, error) {
 
 // Opens the config file and returns the specified values
 // for username, server and port.
-func parseConfig(configPath string) (configuration, error) {
-	var (
-		output configuration
-		err    error
-	)
+func parseConfig(configPath string) (output configuration, err error) {
 
 	// Use $XDG_CONFIG_HOME/.config/go-sendxmpp/config,
 	// $XDG_CONFIG_HOME/.config/go-sendxmpp/sendxmpprc or
