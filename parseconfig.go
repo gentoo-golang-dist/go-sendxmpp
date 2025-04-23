@@ -33,8 +33,8 @@ func findConfig() (string, error) {
 	}
 	configFiles := [3]string{
 		osConfigDir + "/go-sendxmpp/config",
-		osConfigDir + "/go-sendxmpp/sendxmpprc", home +
-			"/.sendxmpprc",
+		osConfigDir + "/go-sendxmpp/sendxmpprc",
+		home + "/.sendxmpprc",
 	}
 
 	for _, r := range configFiles {
@@ -50,7 +50,6 @@ func findConfig() (string, error) {
 // Opens the config file and returns the specified values
 // for username, server and port.
 func parseConfig(configPath string) (output configuration, err error) {
-
 	// Use $XDG_CONFIG_HOME/.config/go-sendxmpp/config,
 	// $XDG_CONFIG_HOME/.config/go-sendxmpp/sendxmpprc or
 	// ~/.sendxmpprc if no config path is specified.
