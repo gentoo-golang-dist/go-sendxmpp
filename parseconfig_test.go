@@ -1,12 +1,32 @@
 package main
 
 import (
+	"os"
 	"runtime"
 	"strings"
 	"testing"
 )
 
 func TestParseConfig(t *testing.T) {
+	// Set permissions.
+	testfiles := []string{
+		"testdata/config001", "testdata/config002",
+		"testdata/config003", "testdata/config004",
+	}
+	for i, file := range testfiles {
+		switch i {
+		case 1:
+			err := os.Chmod(file, 0o444)
+			if err != nil {
+				t.Errorf("Failed to set permissions for %s", file)
+			}
+		default:
+			err := os.Chmod(file, 0o400)
+			if err != nil {
+				t.Errorf("Failed to set permissions for %s", file)
+			}
+		}
+	}
 	// Test good config.
 	cfg, err := parseConfig("testdata/config001")
 	if err != nil {
