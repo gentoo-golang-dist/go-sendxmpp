@@ -20,3 +20,37 @@ func TestValidUTF8(t *testing.T) {
 		}
 	}
 }
+
+func TestGetRpad(t *testing.T) {
+	rpad := getRpad(10)
+	if len(rpad) != 90 {
+		t.Errorf("Expected a rpad length of 90, got length of %d", len(rpad))
+	}
+	rpad = getRpad(99)
+	if len(rpad) != 1 {
+		t.Errorf("Expected a rpad length of 1, got length of %d", len(rpad))
+	}
+	rpad = getRpad(100)
+	if len(rpad) != 100 {
+		t.Errorf("Expected a rpad length of 100, got length of %d", len(rpad))
+	}
+	rpad = getRpad(101)
+	if len(rpad) != 99 {
+		t.Errorf("Expected a rpad length of 99, got length of %d", len(rpad))
+	}
+	rpad = getRpad(199)
+	if len(rpad) != 1 {
+		t.Errorf("Expected a rpad length of 1, got length of %d", len(rpad))
+	}
+	rpad = getRpad(201)
+	if len(rpad) != 99 {
+		t.Errorf("Expected a rpad length of 99, got length of %d", len(rpad))
+	}
+}
+
+func TestFsFriendlyJid(t *testing.T) {
+	jid := fsFriendlyJid("user@example.org")
+	if jid != "user_at_example_org" {
+		t.Errorf("Expected 'user_at_example_org', got '%s'", jid)
+	}
+}
