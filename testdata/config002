@@ -1,0 +1,5 @@
+username: user@example.com
+password: hunter2
+jserver: xmpp.example.com
+port: 1234
+alias: bla
