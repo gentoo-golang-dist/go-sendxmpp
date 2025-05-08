@@ -147,6 +147,7 @@ func main() {
 	flagAnon := getopt.BoolLong("anonymous", 0, "Use anonymous authentication (specify the target anon service as username.")
 	flagNoSASLUpgrade := getopt.BoolLong("no-sasl-upgrade", 0, "Disable XEP-0480: SASL Upgrade Tasks.")
 	flagRecipientsFile := getopt.StringLong("recipients", 'r', "", "Read recipients from file.")
+	flagRetryConnect := getopt.IntLong("retry-connect", 0, 0, "Time to retry to connect after failed connection in seconds. (0 = disabled)")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -417,7 +418,7 @@ func main() {
 	}
 
 	// Connect to server.
-	client, err := connect(options, *flagDirectTLS, *flagAnon)
+	client, err := connect(options, *flagDirectTLS, *flagAnon, *flagRetryConnect)
 	if err != nil {
 		if fast.Token != "" {
 			log.Fatal(fmt.Errorf("could not connect using FAST authentication: %v", err))
