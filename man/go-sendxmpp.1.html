@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta http-equiv='content-type' content='text/html;charset=utf8'>
-  <meta name='generator' content='Ronn-NG/v0.9.1 (http://github.com/apjanke/ronn-ng/tree/0.9.1)'>
+  <meta http-equiv='content-type' content='text/html;charset=utf-8'>
+  <meta name='generator' content='Ronn-NG/v0.10.1 (http://github.com/apjanke/ronn-ng/tree/0.10.1)'>
   <title>go-sendxmpp(1) - A tool to send messages to an XMPP contact or MUC.</title>
   <style type='text/css' media='all'>
   /* style: man */
@@ -81,7 +81,7 @@
 </p>
 <h2 id="SYNOPSIS">SYNOPSIS</h2>
 
-<p><code>go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-invalidate] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [-r value] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]</code></p>
+<p><code>go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-invalidate] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [-r value] [--retry-connect value] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]</code></p>
 
 <h2 id="DESCRIPTION">DESCRIPTION</h2>
 
@@ -195,6 +195,14 @@ To send raw XML to a MUC you have to specify the MUC via <code>-c</code> and go-
 <dt>
 <code>-r</code>, <code>--recipients</code>=[<var>value</var>]</dt>
 <dd>Read recipients from file, one JID per line.</dd>
+<dt>
+<code>--retry-connect</code>=[<var>value</var>]</dt>
+<dd>Specify a connection retry waiting time in seconds. This specifies the waiting time until go-sendxmpp 
+will try to reconnect if connecting fails. This setting only affects the initial connection, it does not
+reconnect after losing the connection. It is also ignored if the connection fails due to an authentication
+error as then it does not make sense to try again using the same credentials. Setting a time of 0 seconds
+disables this functionality.
+(Default: 0)</dd>
 <dt><code>--scram-mech-pinning=[&lt;value&gt;]</code></dt>
 <dd>Enforce the use of a certain SCRAM authentication mechanism. Currently go-sendxmpp supports
 <strong>SCRAM-SHA-1</strong>, <strong>SCRAM-SHA-1-PLUS</strong>, <strong>SCRAM-SHA-256</strong>, <strong>SCRAM-SHA-256-PLUS</strong>, <strong>SCRAM-SHA-512</strong>
@@ -233,9 +241,8 @@ to prevent downgrade attacks (needs server support and requires a SCRAM authenti
 and there is no guarantee that there won't be any connections not using the proxy although it didn't happen during
 testing.</p>
 
-<p><code>
-HTTP_PROXY="socks5://127.0.0.1:9050" go-sendxmpp --http-upload file.txt user@example.org
-</code></p>
+<pre><code>HTTP_PROXY="socks5://127.0.0.1:9050" go-sendxmpp --http-upload file.txt user@example.org
+</code></pre>
 
 <h2 id="TIPS">TIPS</h2>
 
@@ -247,9 +254,8 @@ root sudo can be used.</p>
 
 <p>In this example there is a user <strong>sendxmpp</strong> with a go-sendxmpp config in its <code>$HOME</code>:</p>
 
-<p><code>
-# command-that-requires-root|sudo -H -u sendxmpp go-sendxmpp me@example.org
-</code></p>
+<pre><code># command-that-requires-root|sudo -H -u sendxmpp go-sendxmpp me@example.org
+</code></pre>
 
 <h2 id="SHELL-COMPLETIONS">SHELL COMPLETIONS</h2>
 
@@ -261,17 +267,15 @@ good enough.</p>
 
 <p>Just place the following in your <code>~/.zshrc</code> or <code>~/.zshrc.local</code>:</p>
 
-<p><code>
-compdef _gnu_generic go-sendxmpp
-</code></p>
+<pre><code>compdef _gnu_generic go-sendxmpp
+</code></pre>
 
 <h3 id="FISH">FISH</h3>
 
 <p>There are no shell completions yet, but FISH can generate them from the man page with following command:</p>
 
-<p><code>
-fish_update_completions
-</code></p>
+<pre><code>fish_update_completions
+</code></pre>
 
 <h2 id="CHAT">CHAT</h2>
 
@@ -296,7 +300,7 @@ License: BSD 2-clause License</p>
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>
-    <li class='tc'>April 2025</li>
+    <li class='tc'>May 2025</li>
     <li class='tr'>go-sendxmpp(1)</li>
   </ol>
 

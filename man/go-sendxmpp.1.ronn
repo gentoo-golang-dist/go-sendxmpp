@@ -3,7 +3,7 @@ go-sendxmpp(1) -- A tool to send messages to an XMPP contact or MUC.
 
 ## SYNOPSIS
 
-`go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-invalidate] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [-r value] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]`
+`go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-invalidate] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [-r value] [--retry-connect value] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]`
 
 ## DESCRIPTION
 
@@ -123,6 +123,14 @@ To send raw XML to a MUC you have to specify the MUC via `-c` and go-sendxmpp wi
 
 * `-r`, `--recipients`=[<value>]:
 Read recipients from file, one JID per line.
+
+* `--retry-connect`=[<value>]:
+Specify a connection retry waiting time in seconds. This specifies the waiting time until go-sendxmpp 
+will try to reconnect if connecting fails. This setting only affects the initial connection, it does not
+reconnect after losing the connection. It is also ignored if the connection fails due to an authentication
+error as then it does not make sense to try again using the same credentials. Setting a time of 0 seconds
+disables this functionality.
+(Default: 0)
 
 * `--scram-mech-pinning=[<value>]`:
 Enforce the use of a certain SCRAM authentication mechanism. Currently go-sendxmpp supports
