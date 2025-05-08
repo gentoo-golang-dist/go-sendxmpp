@@ -198,7 +198,7 @@ There are no shell completions yet (contributions welcome) but for zsh it is
 possible to automatically create completions from `--help` which might work
 good enough.
 
-Just place the following in your `~/.zshrc` or `~/.zshrc.local`:
+Just place the following in your `~/.zshrc`:
 
 ```
 compdef _gnu_generic go-sendxmpp
