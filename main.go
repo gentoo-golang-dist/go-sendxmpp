@@ -664,15 +664,16 @@ func main() {
 	}
 
 	var msgType string
-	if *flagHeadline {
+	switch {
+	case *flagHeadline:
 		msgType = strHeadline
-	} else {
+	case *flagChatroom:
+		msgType = strGroupchat
+	default:
 		msgType = strChat
 	}
 	slog.Info("setting message", "type", msgType)
 	if *flagChatroom {
-		slog.Info("setting message", "type", msgType)
-		msgType = strGroupchat
 		// Join the MUCs.
 		for _, recipient := range recipients {
 			var presence xmpp.Presence
