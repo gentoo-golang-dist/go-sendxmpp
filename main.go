@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"log/slog"
 	"net"
 	"os"
 	"os/signal"
@@ -35,6 +36,7 @@ type configuration struct {
 }
 
 func closeAndExit(client *xmpp.Client, err error) {
+	slog.Info("closing connection and exiting")
 	client.Close()
 	if err != nil {
 		log.Fatal(err)
@@ -55,6 +57,7 @@ func readFileByLine(filePath string) (string, error) {
 	}
 
 	// Open message file.
+	slog.Info("opening file", "file", filePath)
 	file, err := os.Open(filePath)
 	if err != nil {
 		return output, fmt.Errorf("read file by line: %w", err)
@@ -102,7 +105,8 @@ func main() {
 	// Define command line flags.
 	flagHelp := getopt.BoolLong("help", 0, "Show help.")
 	flagHTTPUpload := getopt.ListLong("http-upload", 'h', "Send a file via http-upload. Can be invoked several times to upload multiple files.")
-	flagDebug := getopt.BoolLong("debug", 'd', "Show debugging info.")
+	flagDebug := getopt.BoolLong("debug", 'd', "Show XMPP protocol stanzas.")
+	flagVerbose := getopt.BoolLong("verbose", 'v', "Show debug information.")
 	flagServer := getopt.StringLong("jserver", 'j', "", "XMPP server address.")
 	flagUser := getopt.StringLong("username", 'u', "", "Username for XMPP account.")
 	flagPassword := getopt.StringLong("password", 'p', "", "Password for XMPP account.")
@@ -189,13 +193,19 @@ func main() {
 		log.Fatal("Specifying a username is required when using anonymous authentication.")
 	}
 
+	if !*flagVerbose {
+		slog.SetLogLoggerLevel(slog.LevelError)
+	}
+
 	// Print a warning if go-sendxmpp is run by the user root on non-windows systems.
 	if runtime.GOOS != "windows" && !*flagNoRootWarning {
 		// Get the current user.
+		slog.Info("checking for current OS user")
 		currUser, err := osUser.Current()
 		if err != nil {
 			log.Fatal("Failed to get current user: ", err)
 		}
+		slog.Info("checking if OS user is root")
 		if currUser.Username == "root" {
 			fmt.Println("WARNING: It seems you are running go-sendxmpp as root user.\n" +
 				"This is is not recommended as go-sendxmpp does not require root " +
@@ -208,6 +218,7 @@ func main() {
 	switch *flagSCRAMPinning {
 	case "", "SCRAM-SHA-1", "SCRAM-SHA-1-PLUS", "SCRAM-SHA-256", "SCRAM-SHA-256-PLUS",
 		"SCRAM-SHA-512", "SCRAM-SHA-512-PLUS":
+		slog.Info("SCRAM pinning", "mechanism", *flagSCRAMPinning)
 	default:
 		log.Fatal("Unknown SCRAM mechanism: ", *flagSCRAMPinning)
 	}
@@ -218,8 +229,10 @@ func main() {
 	// join the MUC automatically).
 	var recipientsList []string
 	if *flagRecipientsFile == "" {
+		slog.Info("getting recipients from command line")
 		recipientsList = getopt.Args()
 	} else {
+		slog.Info("getting recipients from recipients file")
 		rl, err := readFileByLine(*flagRecipientsFile)
 		if err != nil {
 			log.Fatal(err)
@@ -230,6 +243,7 @@ func main() {
 			recipientsList = strings.Split(rl, "\n")
 		}
 	}
+	slog.Info("determining", "recipients", recipientsList)
 
 	if (len(recipientsList) == 0 && !*flagRaw && !*flagListen && !*flagOxGenPrivKeyX25519 &&
 		!*flagOxGenPrivKeyRSA && *flagOxImportPrivKey == "" && !*flagFastInvalidate) &&
@@ -241,39 +255,50 @@ func main() {
 	// authentication is not used.
 	if (*flagUser == "" || *flagPassword == "") && !*flagAnon {
 		// Read configuration from file.
+		slog.Info("reading config from command line", "flag", *flagFile)
 		config, err := parseConfig(*flagFile)
 		if err != nil {
 			log.Fatal("Error parsing ", *flagFile, ": ", err)
 		}
 		// Set connection options according to config.
 		user = config.username
+		slog.Info("config", "user", config.username)
 		server = config.jserver
+		slog.Info("config", "jserver", config.jserver)
 		password = config.password
+		slog.Info("config", "password", "REDACTED")
 		alias = config.alias
+		slog.Info("config", "alias", config.alias)
 		if config.port != "" {
+			slog.Info("config", "port", config.port)
 			server = net.JoinHostPort(server, fmt.Sprint(config.port))
+			slog.Info("setting", "server", server)
 		}
 	}
 
 	// Overwrite user if specified via command line flag.
 	if *flagUser != "" {
 		user = *flagUser
+		slog.Info("overwriting config value by command line flag", "user", *flagUser)
 	}
 
 	// Overwrite server if specified via command line flag.
 	if *flagServer != "" {
 		server = *flagServer
+		slog.Info("overwriting config value by command line flag", "server", *flagServer)
 	}
 
 	// Overwrite password if specified via command line flag.
 	if *flagPassword != "" && !*flagAnon {
 		password = *flagPassword
+		slog.Info("overwriting config value by command line flag", "password", "REDACTED")
 	}
 	// If no server part is specified in the username but a server is specified
 	// just assume the server is identical to the server part and hope for the
 	// best. This is for compatibility with the old perl sendxmpp config files.
 	var serverpart string
 	if !strings.Contains(user, "@") && server != "" && !*flagAnon {
+		slog.Info("user seems to be no full JID")
 		// Remove port if server contains it.
 		if strings.Contains(server, ":") {
 			serverpart, _, err = net.SplitHostPort(server)
@@ -283,31 +308,39 @@ func main() {
 		} else {
 			serverpart = server
 		}
+		slog.Info("creating JID with", "userpart", user, "serverpart", serverpart)
 		user = user + "@" + serverpart
 	}
 
 	switch {
 	// Use "go-sendxmpp" if no nick is specified via config or command line flag.
-	case alias == "" && *flagAlias == "":
+	case *flagChatroom && alias == "" && *flagAlias == "":
+		slog.Info("no alias defined, using go-sendxmpp")
 		alias = "go-sendxmpp"
 		// Overwrite configured alias if a nick is specified via command line flag.
 	case *flagAlias != "":
 		alias = *flagAlias
+		slog.Info("overwriting config value by command line flag", "alias", *flagAlias)
 	}
 
 	// Timeout
 	timeout := time.Duration(*flagTimeout) * time.Second
+	slog.Info("setting", "timeout", timeout)
 
+	slog.Info("creating client ID")
 	clientID, err := getClientID(user)
 	if err != nil {
 		fmt.Println(err)
 	}
 
 	if !*flagFastOff {
+		slog.Info("getting FAST data")
 		fast, _ = getFastData(user, password)
 		// Reset FAST token and mechanism if expired or
 		// FastInvalidate is set.
 		if time.Now().After(fast.Expiry) || *flagFastInvalidate {
+			slog.Info("invalidating fast data:", "token expired", time.Now().After(fast.Expiry),
+				"flag FAST invalidate", *flagFastInvalidate)
 			fast.Token = ""
 			fast.Mechanism = ""
 		}
@@ -320,21 +353,31 @@ func main() {
 	var tlsConfig tls.Config
 	if !*flagAnon {
 		tlsConfig.ServerName = user[strings.Index(user, "@")+1:]
+		slog.Info("setting TLS config:", "ServerName", tlsConfig.ServerName)
 	} else {
 		tlsConfig.ServerName = *flagUser
+		slog.Info("setting TLS config:", "ServerName", tlsConfig.ServerName)
 		*flagSCRAMPinning = "ANONYMOUS"
+		slog.Info("setting SCRAM", "mechanism", *flagSCRAMPinning)
 	}
 	tlsConfig.NextProtos = append(tlsConfig.NextProtos, "xmpp-client")
+	slog.Info("setting TLS config:", "NextProtos", tlsConfig.NextProtos)
 	tlsConfig.InsecureSkipVerify = *flagSkipVerify
+	slog.Info("setting TLS config:", "InsecureSkipVerify", tlsConfig.InsecureSkipVerify)
 	tlsConfig.Renegotiation = tls.RenegotiateNever
+	slog.Info("setting TLS config:", "Renegotiation", tlsConfig.Renegotiation)
 	switch *flagTLSMinVersion {
 	case defaultTLS10:
+		slog.Info("setting TLS config:", "MinVersion", defaultTLS10)
 		tlsConfig.MinVersion = tls.VersionTLS10
 	case defaultTLS11:
+		slog.Info("setting TLS config:", "MinVersion", defaultTLS11)
 		tlsConfig.MinVersion = tls.VersionTLS11
 	case defaultTLS12:
+		slog.Info("setting TLS config:", "MinVersion", defaultTLS12)
 		tlsConfig.MinVersion = tls.VersionTLS12
 	case defaultTLS13:
+		slog.Info("setting TLS config:", "MinVersion", defaultTLS13)
 		tlsConfig.MinVersion = tls.VersionTLS13
 	default:
 		fmt.Println("Unknown TLS version.")
@@ -376,9 +419,28 @@ func main() {
 		NoPLAIN:        noPLAIN,
 		NoSASLUpgrade:  *flagNoSASLUpgrade,
 	}
+	slog.Info("setting xmpp connection option:", "Host", server)
+	slog.Info("setting xmpp connection option:", "User", user)
+	slog.Info("setting xmpp connection option:", "DialTimeout", timeout)
+	slog.Info("setting xmpp connection option:", "Resource", resource)
+	slog.Info("setting xmpp connection option:", "Password", "REDACTED")
+	slog.Info("setting xmpp connection option:", "NoTLS", !*flagDirectTLS)
+	slog.Info("setting xmpp connection option:", "StartTLS", !*flagDirectTLS)
+	slog.Info("setting xmpp connection option:", "Debug", *flagDebug)
+	slog.Info("setting xmpp connection option:", "Mechanism", *flagSCRAMPinning)
+	slog.Info("setting xmpp connection option:", "SSDP", !*flagSSDPOff)
+	slog.Info("setting xmpp connection option:", "UserAgentSW", resource)
+	slog.Info("setting xmpp connection option:", "UserAgentID", clientID)
+	slog.Info("setting xmpp connection option:", "Fast", !*flagFastOff)
+	slog.Info("setting xmpp connection option:", "FastToken", "REDACTED")
+	slog.Info("setting xmpp connection option:", "FastMechanism", fast.Mechanism)
+	slog.Info("setting xmpp connection option:", "FastInvalidate", *flagFastInvalidate)
+	slog.Info("setting xmpp connection option:", "NoSASLUpgrade", *flagNoSASLUpgrade)
+	slog.Info("setting xmpp connection option:", "NoPLAIN", noPLAIN)
 
 	// Read message from file.
 	if *flagMessageFile != "" {
+		slog.Info("reading message from message file")
 		message, err = readFileByLine(*flagMessageFile)
 		if err != nil {
 			log.Fatal(err)
@@ -391,12 +453,15 @@ func main() {
 		!*flagOxDeleteNodes && *flagOxImportPrivKey == "" &&
 		!*flagOxGenPrivKeyX25519 && !*flagOxGenPrivKeyRSA && *flagOOBFile == "" &&
 		!*flagFastInvalidate && message == "" {
+		slog.Info("reading message from stdin")
 		scanner := bufio.NewScanner(os.Stdin)
 		for scanner.Scan() {
 			if message == "" {
 				message = scanner.Text()
+				slog.Info("reading message", "line", scanner.Text())
 			} else {
 				message = message + "\n" + scanner.Text()
+				slog.Info("reading message", "line", scanner.Text())
 			}
 		}
 
@@ -408,12 +473,14 @@ func main() {
 	}
 
 	// Remove invalid code points.
+	slog.Info("removing invalid code points from message")
 	message = validUTF8(message)
 	// Exit if message is empty.
 	if message == "" && !*flagInteractive && !*flagListen && !*flagOxGenPrivKeyRSA &&
 		!*flagOxGenPrivKeyX25519 && *flagOxImportPrivKey == "" &&
 		!*flagOxDeleteNodes && len(*flagHTTPUpload) == 0 && *flagOOBFile == "" &&
 		!*flagFastInvalidate {
+		slog.Info("exiting due to empty message")
 		os.Exit(0)
 	}
 
@@ -426,13 +493,18 @@ func main() {
 			log.Fatal(err)
 		}
 	}
+	slog.Info("connection successful")
 
 	// Update fast token if a new one is received or expiry time is reduced.
 	if (client.Fast.Token != "" && client.Fast.Token != fast.Token) ||
 		(client.Fast.Expiry.Before(fast.Expiry) && !client.Fast.Expiry.IsZero()) {
 		fast.Token = client.Fast.Token
+		slog.Info("updating FAST:", "token", "REDACTED")
 		fast.Mechanism = client.Fast.Mechanism
+		slog.Info("updating FAST:", "mechanism", fast.Mechanism)
 		fast.Expiry = client.Fast.Expiry
+		slog.Info("updating FAST:", "expiry", fast.Expiry)
+		slog.Info("writing FAST data to disk")
 		err := writeFastData(user, password, fast)
 		if err != nil {
 			fmt.Println(err)
@@ -440,6 +512,7 @@ func main() {
 	}
 	// Delete stored fast data when FastInvalidate is set.
 	if *flagFastInvalidate && *flagFastOff {
+		slog.Info("deleting FAST data")
 		err := deleteFastData(user)
 		if err != nil {
 			fmt.Println(err)
@@ -449,6 +522,7 @@ func main() {
 	// used, write the auth pin file.
 	if !pinNoPLAIN && (strings.HasPrefix(client.Mechanism, "SCRAM") ||
 		strings.HasPrefix(client.Mechanism, "HT")) {
+		slog.Info("writing auth pin file")
 		err = writeAuthPinFile(user)
 		if err != nil {
 			log.Println("could not write authentication mechanism pin file:", err)
@@ -460,11 +534,13 @@ func main() {
 	disc := make(chan xmpp.DiscoItems, defaultBufferSize)
 	drc := make(chan xmpp.DiscoResult, defaultBufferSize)
 	ctx, cancel := context.WithCancel(context.Background())
+	slog.Info("starting to receive stanzas")
 	go rcvStanzas(client, ctx, iqc, msgc, prsc, disc, drc)
 	for _, r := range recipientsList {
 		var re recipientsType
 		re.Jid = r
 		if *flagOx {
+			slog.Info("requesting OX key for", "JID", "re.Jid")
 			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, r)
 			if err != nil {
 				re.OxKeyRing = nil
@@ -477,6 +553,7 @@ func main() {
 
 	// Check that all recipient JIDs are valid.
 	for i, recipient := range recipients {
+		slog.Info("checking validity", "JID", recipient.Jid)
 		validatedJid, err := MarshalJID(recipient.Jid)
 		if err != nil {
 			cancel()
@@ -487,11 +564,13 @@ func main() {
 
 	switch {
 	case *flagOxGenPrivKeyX25519:
+		slog.Info("checking validity", "JID", user)
 		validatedOwnJid, err := MarshalJID(user)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
 		}
+		slog.Info("generating X25519 private OX key")
 		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase,
 			crypto.KeyGenerationCurve25519Legacy)
 		// crypto.KeyGenerationCurve25519)
@@ -503,11 +582,13 @@ func main() {
 		}
 		os.Exit(0)
 	case *flagOxGenPrivKeyRSA:
+		slog.Info("checking validity", "JID", user)
 		validatedOwnJid, err := MarshalJID(user)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
 		}
+		slog.Info("generating RSA4096 private OX key")
 		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, crypto.KeyGenerationRSA4096)
 		if err != nil {
 			cancel()
@@ -515,11 +596,13 @@ func main() {
 		}
 		os.Exit(0)
 	case *flagOxImportPrivKey != "":
+		slog.Info("checking validity", "JID", user)
 		validatedOwnJid, err := MarshalJID(user)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
 		}
+		slog.Info("importing private OX key:", "file", *flagOxImportPrivKey)
 		err = oxImportPrivKey(validatedOwnJid, *flagOxImportPrivKey,
 			client, iqc)
 		if err != nil {
@@ -528,11 +611,13 @@ func main() {
 		}
 		os.Exit(0)
 	case *flagOxDeleteNodes:
+		slog.Info("checking validity", "JID", user)
 		validatedOwnJid, err := MarshalJID(user)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
 		}
+		slog.Info("delete OX pep nodes")
 		err = oxDeleteNodes(validatedOwnJid, client, iqc)
 		if err != nil {
 			cancel()
@@ -540,11 +625,13 @@ func main() {
 		}
 		os.Exit(0)
 	case *flagOx:
+		slog.Info("checking validity", "JID", user)
 		validatedOwnJid, err := MarshalJID(user)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
 		}
+		slog.Info("reading private OX key")
 		oxPrivKey, err = oxGetPrivKey(validatedOwnJid, *flagOxPassphrase)
 		if err != nil {
 			cancel()
@@ -554,6 +641,7 @@ func main() {
 
 	var uploadMessages []string
 	if len(*flagHTTPUpload) != 0 {
+		slog.Info("http-upload:", "file", *flagHTTPUpload)
 		uploadMessages, err = httpUpload(client, iqc, disc, drc,
 			tlsConfig.ServerName, *flagHTTPUpload, timeout)
 		if err != nil {
@@ -572,6 +660,7 @@ func main() {
 			closeAndExit(client, err)
 		}
 		message = uri.String()
+		slog.Info("send OOB:", "uri", message)
 	}
 
 	var msgType string
@@ -580,7 +669,9 @@ func main() {
 	} else {
 		msgType = strChat
 	}
+	slog.Info("setting message", "type", msgType)
 	if *flagChatroom {
+		slog.Info("setting message", "type", msgType)
 		msgType = strGroupchat
 		// Join the MUCs.
 		for _, recipient := range recipients {
@@ -588,10 +679,12 @@ func main() {
 			pc := make(chan xmpp.Presence, defaultBufferSize)
 			go getPresence(recipient.Jid, pc, prsc)
 			if *flagMUCPassword != "" {
+				slog.Info("joining MUC using password", "MUC", recipient.Jid, "password", "REDACTED")
 				dummyTime := time.Now()
 				_, err = client.JoinProtectedMUC(recipient.Jid, alias,
 					*flagMUCPassword, xmpp.NoHistory, 0, &dummyTime)
 			} else {
+				slog.Info("joining", "MUC", recipient.Jid)
 				_, err = client.JoinMUCNoHistory(recipient.Jid, alias)
 			}
 			if err != nil {
@@ -612,9 +705,11 @@ func main() {
 	switch {
 	case *flagRaw:
 		if message == "" {
+			slog.Info("not sending empty message")
 			break
 		}
 		// Send raw XML
+		slog.Info("sending raw message")
 		_, err = client.SendOrg(message)
 		if err != nil {
 			cancel()
@@ -622,12 +717,14 @@ func main() {
 		}
 	case *flagInteractive:
 		// Send in endless loop (for usage with e.g. "tail -f").
+		slog.Info("reading in interactive mode from stdin")
 		reader := bufio.NewReader(os.Stdin)
 		// Quit if ^C is pressed.
 		c := make(chan os.Signal, 1)
 		signal.Notify(c, os.Interrupt)
 		go func() {
 			for range c {
+				slog.Info("stopping interactive mode")
 				cancel()
 				if failure != nil {
 					closeAndExit(client, failure)

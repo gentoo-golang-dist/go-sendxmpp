@@ -6,6 +6,7 @@ package main
 
 import (
 	"fmt"
+	"log/slog"
 	"net"
 	"os"
 	"strings"
@@ -18,6 +19,7 @@ import (
 func connect(options xmpp.Options, directTLS bool, anon bool, retry int) (client *xmpp.Client, err error) {
 	var server string
 	proxy := os.Getenv("HTTP_PROXY")
+	slog.Info("getting environment variable:", "HTTP_PROXY", proxy)
 	if !anon {
 		server = options.User[strings.Index(options.User, "@")+1:]
 	} else {
@@ -31,11 +33,14 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retry int) (client
 			// TODO: 2024-10-30: Support hostmeta2 look ups using proxy.
 			if proxy == "" {
 				// Look up xmpp-client SRV records.
+				slog.Info("looking up client SRV records for", "server", server)
 				srvMixed, err := xmppsrv.LookupClient(server)
 				if len(srvMixed) > 0 && err == nil {
 					for _, adr := range srvMixed {
 						switch {
 						case directTLS && adr.Type == "xmpp-client":
+							slog.Info("skipping as direct TLS is requested:", "type", adr.Type,
+								"target", adr.Target, "port", adr.Port)
 							continue
 						case adr.Type == "xmpp-client":
 							// Use StartTLS
@@ -45,11 +50,15 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retry int) (client
 							// Use direct TLS
 							options.NoTLS = false
 							options.StartTLS = false
+							slog.Info("setting xmpp connection option:", "NoTLS", options.NoTLS)
+							slog.Info("setting xmpp connection option:", "StartTLS", options.StartTLS)
+							slog.Info("trying to connect:", "type", adr.Type, "target", adr.Target, "port", adr.Port)
 						default:
 							continue
 						}
 						options.Host = net.JoinHostPort(adr.Target, fmt.Sprint(adr.Port))
 						// Connect to server
+						slog.Info("connecting to", "host", options.Host)
 						client, err = options.NewClient()
 						if err == nil || strings.Contains(err.Error(), "not-authorized") {
 							// Don't try to connect on other port if error contains
@@ -59,14 +68,18 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retry int) (client
 					}
 				}
 				// Look up hostmeta2 file.
+				slog.Info("looking up host meta 2 for", "server", server)
 				hm2, httpStatus, err := xmppsrv.LookupHostmeta2(server)
 				if httpStatus != 404 && err != nil {
 					for _, link := range hm2.Links {
 						if link.Rel == nsC2SdTLS {
 							options.NoTLS = false
 							options.StartTLS = false
+							slog.Info("setting xmpp connection option:", "NoTLS", options.NoTLS)
+							slog.Info("setting xmpp connection option:", "StartTLS", options.StartTLS)
 							options.Host = net.JoinHostPort(link.Sni, fmt.Sprint(link.Port))
 							// Connect to server
+							slog.Info("connecting to", "host", options.Host)
 							client, err = options.NewClient()
 							if err == nil || strings.Contains(err.Error(), "not-authorized") {
 								// Don't try to connect on other port if error contains
@@ -88,22 +101,28 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retry int) (client
 				options.NoTLS = false
 				options.StartTLS = false
 				options.Host = net.JoinHostPort(options.Host, "5223")
+				slog.Info("trying direct TLS fallback on port 5223")
 			} else {
 				// Try port 5222 if no port is provided and directTLS is not set.
 				options.NoTLS = true
 				options.StartTLS = true
 				options.Host = net.JoinHostPort(options.Host, "5222")
+				slog.Info("trying StartTLS fallback on port 5222")
 			}
 		}
 		// Connect to server
+		slog.Info("connecting to", "host", options.Host)
 		client, err = options.NewClient()
 		if err == nil {
 			return
 		}
 		if retry == 0 {
+			slog.Info("giving up trying to connect…")
 			break
 		}
-		time.Sleep(time.Duration(retry) * time.Second)
+		sleepDuration := time.Duration(retry) * time.Second
+		slog.Info("connecting failed, retry after", "sleep", sleepDuration)
+		time.Sleep(sleepDuration)
 	}
 	return client, fmt.Errorf("connect: failed to connect to server: %w", err)
 }
