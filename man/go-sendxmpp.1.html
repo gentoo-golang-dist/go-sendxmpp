@@ -81,7 +81,7 @@
 </p>
 <h2 id="SYNOPSIS">SYNOPSIS</h2>
 
-<p><code>go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-invalidate] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [-r value] [--retry-connect value] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]</code></p>
+<p><code>go-sendxmpp [-cdilntv] [-a value] [--allow-plain] [--anonymous] [--fast-invalidate] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [-r value] [--retry-connect value] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]</code></p>
 
 <h2 id="DESCRIPTION">DESCRIPTION</h2>
 
@@ -110,7 +110,7 @@ to prevent downgrades by a man-in-the-middle attack.</dd>
 <dt>
 <code>-d</code>, <code>--debug</code>
 </dt>
-<dd>Show debugging info.</dd>
+<dd>Show XMPP stanzas.</dd>
 <dt><code>--fast-invalidate</code></dt>
 <dd>Invalidate XEP-0484: Fast Authentication Streamlining Tokens. The current FAST token will be invalidated and a new one will be requested. If used together with <code>--fast-off</code> the FAST token will be invalidated and the stored FAST token deleted.</dd>
 <dt><code>--fast-off</code></dt>
@@ -229,6 +229,10 @@ to prevent downgrade attacks (needs server support and requires a SCRAM authenti
 <dt>
 <code>-u</code>, <code>--username</code>=[<var>value</var>]</dt>
 <dd>Username for XMPP account (JID).</dd>
+<dt>
+<code>-v</code>, <code>--verbose</code>
+</dt>
+<dd>Show debug information.</dd>
 <dt><code>--version</code></dt>
 <dd>Show version information.</dd>
 </dl>
