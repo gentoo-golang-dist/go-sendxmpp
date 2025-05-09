@@ -65,7 +65,14 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 						}
 					}
 				}
+				break
 			}
+			if uploadComponent != "" {
+				break
+			}
+		}
+		if uploadComponent != "" {
+			break
 		}
 	}
 	if uploadComponent == "" {
