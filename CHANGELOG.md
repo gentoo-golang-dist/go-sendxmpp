@@ -2,6 +2,7 @@
 ## UNRELEASED
 
 ### Added
+- Add flag `--verbose` to show debug information.
 - Add flag `--recipients` to specify recipients by file.
 - Add flag `--retry-connect` to try after a waiting time if the connection fails.
 
