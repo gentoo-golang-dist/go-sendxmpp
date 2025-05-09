@@ -746,8 +746,10 @@ func main() {
 				}
 			}
 			message = strings.TrimSuffix(message, "\n")
+			slog.Info("reading message", "line", message)
 
 			// Remove invalid code points.
+			slog.Info("removing invalid code points from message")
 			message = validUTF8(message)
 			if message == "" {
 				continue
@@ -756,9 +758,11 @@ func main() {
 				switch {
 				case *flagOx:
 					if recipient.OxKeyRing == nil {
+						log.Info("skipping sending an OX encrypted message due to missing public key for", "JID", recipient.Jid)
 						continue
 					}
 					oxMessage, err := oxEncrypt(client, oxPrivKey,
+						log.Info("encrypting message with OX for", "JID", recipient.Jid)
 						recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
 					if err != nil {
 						fmt.Printf("ox: couldn't encrypt to %s: %v\n",
@@ -766,12 +770,14 @@ func main() {
 						failure = err
 						continue
 					}
+					log.Info("sending OX encrypted message to", "JID", recipient.Jid)
 					_, err = client.SendOrg(oxMessage)
 					if err != nil {
 						cancel()
 						closeAndExit(client, err)
 					}
 				default:
+					log.Info("sending message to", "JID", recipient.Jid)
 					_, err = client.Send(xmpp.Chat{
 						Remote: recipient.Jid,
 						Type:   msgType, Text: message,
@@ -785,6 +791,7 @@ func main() {
 			}
 		}
 	case *flagListen:
+		log.Info("listening for incoming messages")
 		tz := time.Now().Location()
 		// Quit if ^C is pressed.
 		c := make(chan os.Signal, 1)
