@@ -45,14 +45,17 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retry int) (client
 						case adr.Type == "xmpp-client":
 							// Use StartTLS
 							options.NoTLS = true
+							slog.Info("received SRV record:", "type", adr.Type, "target", adr.Target, "port", adr.Port)
+							slog.Info("setting xmpp connection option:", "NoTLS", options.NoTLS)
+							slog.Info("setting xmpp connection option:", "StartTLS", options.StartTLS)
 							options.StartTLS = true
 						case adr.Type == "xmpps-client":
 							// Use direct TLS
 							options.NoTLS = false
 							options.StartTLS = false
+							slog.Info("received SRV record::", "type", adr.Type, "target", adr.Target, "port", adr.Port)
 							slog.Info("setting xmpp connection option:", "NoTLS", options.NoTLS)
 							slog.Info("setting xmpp connection option:", "StartTLS", options.StartTLS)
-							slog.Info("trying to connect:", "type", adr.Type, "target", adr.Target, "port", adr.Port)
 						default:
 							continue
 						}
@@ -65,6 +68,7 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retry int) (client
 							// "not-authorized".
 							return client, err
 						}
+						slog.Info("connecting failed")
 					}
 				}
 				// Look up hostmeta2 file.
