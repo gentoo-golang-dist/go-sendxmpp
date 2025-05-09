@@ -758,11 +758,11 @@ func main() {
 				switch {
 				case *flagOx:
 					if recipient.OxKeyRing == nil {
-						log.Info("skipping sending an OX encrypted message due to missing public key for", "JID", recipient.Jid)
+						slog.Info("skipping sending an OX encrypted message due to missing public key for", "JID", recipient.Jid)
 						continue
 					}
+						slog.Info("encrypting message with OX for", "JID", recipient.Jid)
 					oxMessage, err := oxEncrypt(client, oxPrivKey,
-						log.Info("encrypting message with OX for", "JID", recipient.Jid)
 						recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
 					if err != nil {
 						fmt.Printf("ox: couldn't encrypt to %s: %v\n",
@@ -770,14 +770,14 @@ func main() {
 						failure = err
 						continue
 					}
-					log.Info("sending OX encrypted message to", "JID", recipient.Jid)
+					slog.Info("sending OX encrypted message to", "JID", recipient.Jid)
 					_, err = client.SendOrg(oxMessage)
 					if err != nil {
 						cancel()
 						closeAndExit(client, err)
 					}
 				default:
-					log.Info("sending message to", "JID", recipient.Jid)
+					slog.Info("sending message to", "JID", recipient.Jid)
 					_, err = client.Send(xmpp.Chat{
 						Remote: recipient.Jid,
 						Type:   msgType, Text: message,
@@ -791,13 +791,14 @@ func main() {
 			}
 		}
 	case *flagListen:
-		log.Info("listening for incoming messages")
+		slog.Info("listening for incoming messages")
 		tz := time.Now().Location()
 		// Quit if ^C is pressed.
 		c := make(chan os.Signal, 1)
 		signal.Notify(c, os.Interrupt)
 		go func() {
 			for range c {
+				slog.Info("stopping listening for incoming messages")
 				cancel()
 				if failure != nil {
 					closeAndExit(client, failure)
@@ -807,14 +808,17 @@ func main() {
 		}()
 		for {
 			v := <-msgc
+			slog.Info("received message")
 			switch {
 			case isOxMsg(v) && *flagOx:
+				slog.Info("message is OX encrypted")
 				msg, t, err := oxDecrypt(v, client, iqc, user, oxPrivKey)
 				if err != nil {
 					log.Println(err)
 					continue
 				}
 				if msg == "" {
+					slog.Info("message is empty")
 					continue
 				}
 				var bareFrom string
@@ -875,11 +879,13 @@ func main() {
 	default:
 		for _, recipient := range recipients {
 			if message == "" && len(uploadMessages) == 0 {
+				slog.Info("skipping sending of empty message to", "JID", recipient.Jid)
 				break
 			}
 			switch {
 			case len(*flagHTTPUpload) != 0:
 				for _, message = range uploadMessages {
+					slog.Info("sending http-upload message:", "file", message, "JID", recipient.Jid)
 					_, err = client.Send(xmpp.Chat{
 						Remote: recipient.Jid,
 						Type:   msgType, Ooburl: message, Text: message,
@@ -897,9 +903,11 @@ func main() {
 				if *flagSubject != "" {
 					msg = fmt.Sprintf("<message to='%s' type='%s'><subject>%s</subject><body>%s</body><x xmlns='jabber:x:oob'><url>%s</url></x></message>",
 						recipient.Jid, msgType, *flagSubject, message, message)
+					slog.Info("sending OOB message:", "uri", message, "subject", *flagSubject, "JID", recipient.Jid)
 				} else {
 					msg = fmt.Sprintf("<message to='%s' type='%s'><body>%s</body><x xmlns='jabber:x:oob'><url>%s</url></x></message>",
 						recipient.Jid, msgType, message, message)
+					slog.Info("sending OOB message:", "uri", message, "JID", recipient.Jid)
 				}
 				_, err = client.SendOrg(msg)
 				if err != nil {
@@ -908,8 +916,10 @@ func main() {
 				}
 			case *flagOx:
 				if recipient.OxKeyRing == nil {
+					slog.Info("skipping sending an OX encrypted message due to missing public key for", "JID", recipient.Jid)
 					continue
 				}
+				slog.Info("encrypting message with OX for", "JID", recipient.Jid)
 				oxMessage, err := oxEncrypt(client, oxPrivKey,
 					recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
 				if err != nil {
@@ -924,6 +934,7 @@ func main() {
 					closeAndExit(client, err)
 				}
 			default:
+				slog.Info("sending message to", "JID", recipient.Jid)
 				_, err = client.Send(xmpp.Chat{
 					Remote: recipient.Jid,
 					Type:   msgType, Text: message,
