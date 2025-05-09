@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"encoding/xml"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -29,6 +30,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 	var maxFileSize int64
 
 	// Query server for disco#items
+	slog.Info("http-upload: querying disco items", "server", jserver)
 	discoItems, err := getDiscoItems(client, disc, jserver)
 	if err != nil {
 		return
@@ -36,14 +38,17 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 
 	// Check the services reported by disco#items for the http upload service
 	for _, r := range discoItems.Items {
+		slog.Info("http-upload: querying disco info", "disco-item", r.Jid)
 		discoResult, err := getDiscoInfo(client, drc, r.Jid)
 		if err != nil {
 			return urls, err
 		}
+		slog.Info("http-upload: checking identities for type = \"file\" and category = \"store\"")
 		for _, identity := range discoResult.Identities {
 			if identity.Type == "file" &&
 				identity.Category == "store" {
 				uploadComponent = r.Jid
+				slog.Info("http-upload:", "upload component", uploadComponent)
 				for _, x := range discoResult.X {
 					for i, field := range x.Field {
 						if field.Var == "max-file-size" {
@@ -53,6 +58,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 									if err != nil {
 										return urls, fmt.Errorf("http-upload: error while checking server maximum http upload file size")
 									}
+									slog.Info("http-upload:", "max file size", maxFileSize)
 									break
 								}
 							}
@@ -72,6 +78,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 			return urls, err
 		}
 		fileSize := fileInfo.Size()
+		slog.Info("http-upload: checking file size:", "file", filePath, "size", fileSize)
 
 		// Read file
 		buffer, err := readFile(filePath)
@@ -81,6 +88,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 
 		// Get mime type
 		mimeType := mimetype.Detect(buffer.Bytes()).String()
+		slog.Info("http-upload:", "mime type", mimeType)
 		var mimeTypeEscaped bytes.Buffer
 		xml.Escape(&mimeTypeEscaped, []byte(mimeType))
 
@@ -90,6 +98,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		// to work around https://github.com/xmppo/go-xmpp/issues/132
 		reg := regexp.MustCompile(`[^a-zA-Z0-9\+\-\_\.]+`)
 		fileNameEscaped := reg.ReplaceAllString(fileName, "_")
+		slog.Info("http-upload: escape file", "name", fileNameEscaped)
 
 		// Check if the file size doesn't exceed the maximum file size of the http upload
 		// component if a maximum file size is reported, if not just continue and hope for
@@ -114,6 +123,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		}
 
 		// Request http upload slot
+		slog.Info("http-upload: requesting upload slot")
 		uploadSlot, err := sendIQ(client, iqc, uploadComponent, "get", r)
 		if err != nil {
 			return urls, err
@@ -142,16 +152,19 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 			return urls, fmt.Errorf("http-upload: upload slot does not provide https")
 		}
 		// Upload file
+		slog.Info("http-upload: uploading file to", "slot", iqHTTPUploadSlotXMLPutURL.Value)
 		httpTransport := &http.Transport{
 			IdleConnTimeout:     timeout,
 			TLSHandshakeTimeout: timeout,
 		}
 		proxyEnv := os.Getenv("HTTP_PROXY")
+		slog.Info("http-upload: getting environment variable:", "HTTP_PROXY", proxyEnv)
 		if proxyEnv != "" {
 			proxyURL, err := url.Parse(proxyEnv)
 			if err != nil {
 				return urls, err
 			}
+			slog.Info("http-upload: using http transport", "proxy", proxyURL)
 			httpTransport.Proxy = http.ProxyURL(proxyURL)
 		}
 		httpClient := &http.Client{Transport: httpTransport}
@@ -176,6 +189,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		if err != nil {
 			return urls, err
 		}
+		slog.Info("http-upload: received http", "status", resp.StatusCode)
 		// Test for http status code "200 OK" or "201 Created"
 		if resp.StatusCode != 200 && resp.StatusCode != 201 {
 			return urls, fmt.Errorf("http-upload: upload failed")
@@ -190,6 +204,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		if iqHTTPUploadSlotXMLGetURL == nil {
 			return urls, fmt.Errorf("http-upload: no url attribute")
 		}
+		slog.Info("http-upload: received get", "URL", iqHTTPUploadSlotXMLGetURL.Value)
 		err = resp.Body.Close()
 		if err != nil {
 			fmt.Println("http-upload: error while closing http request body:", err)

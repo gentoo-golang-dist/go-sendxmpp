@@ -762,7 +762,7 @@ func main() {
 						slog.Info("skipping sending an OX encrypted message due to missing public key for", "JID", recipient.Jid)
 						continue
 					}
-						slog.Info("encrypting message with OX for", "JID", recipient.Jid)
+					slog.Info("encrypting message with OX for", "JID", recipient.Jid)
 					oxMessage, err := oxEncrypt(client, oxPrivKey,
 						recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
 					if err != nil {
