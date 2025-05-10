@@ -124,6 +124,8 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retry int) (client
 			slog.Info("giving up trying to connect…")
 			break
 		}
+		// Reset options.Host as otherwise DNS look up is skipped.
+		options.Host = ""
 		sleepDuration := time.Duration(retry) * time.Second
 		slog.Info("connecting failed, retry after", "sleep", sleepDuration)
 		time.Sleep(sleepDuration)
