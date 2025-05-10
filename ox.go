@@ -2,6 +2,7 @@
 // Use of this source code is governed by the BSD-2-clause
 // license that can be found in the LICENSE file.
 
+// TODO: Add more logging
 package main
 
 import (
@@ -9,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"log/slog"
 	"os"
 	"runtime"
 	"strings"
@@ -28,10 +30,12 @@ func oxDeleteNodes(jid string, client *xmpp.Client, iqc chan xmpp.IQ) error {
 	if err != nil {
 		return fmt.Errorf("ox: delete nodes: failed to create node list request %w", err)
 	}
+	slog.Info("ox: sending IQ to list pep nodes")
 	iqReply, err := sendIQ(client, iqc, jid, "get", nlr)
 	if err != nil {
 		return fmt.Errorf("ox: delete nodes: failure with node list request iq: %w", err)
 	}
+	slog.Info("ox: parsing reply to IQ")
 	nodeListReply := etree.NewDocument()
 	err = nodeListReply.ReadFromBytes(iqReply.Query)
 	if err != nil {
@@ -63,6 +67,7 @@ func oxDeleteNodes(jid string, client *xmpp.Client, iqc chan xmpp.IQ) error {
 		if err != nil {
 			continue
 		}
+		slog.Info("ox: sending IQ to list pep nodes", "node", node.Value)
 		_, err = sendIQ(client, iqc, jid, "set", dnr)
 		if err != nil {
 			continue
@@ -89,10 +94,12 @@ func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user string, 
 	if err != nil {
 		return strError, time.Now(), err
 	}
+	slog.Info("ox: decrypting: getting senders key", "sender", sender)
 	senderKeyRing, err := oxGetPublicKeyRing(client, iqc, sender)
 	if err != nil {
 		return strError, time.Now(), err
 	}
+	slog.Info("ox: decrypting message")
 	pgpDecrypt, err := crypto.PGP().Decryption().
 		DecryptionKeys(keyRing).
 		VerificationKeys(senderKeyRing).
@@ -105,83 +112,110 @@ func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user string, 
 		return strError, time.Now(), err
 	}
 	// Remove invalid code points.
+	slog.Info("ox: removing invalid code points from decrypted message")
 	message := validUTF8(decryptMsg.String())
 	doc := etree.NewDocument()
 	err = doc.ReadFromString(message)
 	if err != nil {
 		return strError, time.Now(), err
 	}
+	slog.Info("ox: decrypting: checking signcrypt element")
 	signcrypt := doc.SelectElement("signcrypt")
 	if signcrypt == nil {
 		return strError, time.Now(), fmt.Errorf("ox: no signcrypt element")
 	}
+	slog.Info("ox: decrypting: checking to element")
 	to := signcrypt.SelectElement("to")
 	if to == nil {
 		return strError, time.Now(), fmt.Errorf("ox: no to element")
 	}
+	slog.Info("ox: decrypting: checking jid attribute")
 	jid := to.SelectAttr("jid")
 	if jid == nil {
 		return strError, time.Now(), fmt.Errorf("ox: no jid attribute")
 	}
-	if strings.Split(jid.Value, "/")[0] != user {
+	jidAttrib := strings.Split(jid.Value, "/")[0]
+	slog.Info("ox: decrypting: comparing jid attribute with local user",
+		"jid-attribute", jidAttrib, "user", user)
+	if jidAttrib != user {
 		return strError, time.Now(), fmt.Errorf("ox: encrypted for wrong user")
 	}
+	slog.Info("ox: decrypting: checking time element")
 	timestamp := signcrypt.SelectElement("time")
 	if timestamp == nil {
 		return strError, time.Now(), fmt.Errorf("ox: no time element")
 	}
+	slog.Info("ox: decrypting: checking stamp attribute")
 	stamp := timestamp.SelectAttr("stamp")
 	if stamp == nil {
 		return strError, time.Now(), fmt.Errorf("ox: no stamp attribute")
 	}
+	slog.Info("ox: decrypting: parsing time stamp")
 	msgStamp, err := time.Parse("2006-01-02T15:04:05Z0700", stamp.Value)
 	if err != nil {
 		return strError, time.Now(), err
 	}
+	slog.Info("ox: decrypting: checking payload element")
 	payload := signcrypt.SelectElement("payload")
 	if payload == nil {
 		return strError, time.Now(), fmt.Errorf("ox: no payload element")
 	}
+	slog.Info("ox: decrypting: checking body element")
 	body := payload.SelectElement("body")
 	if body == nil {
 		return "", time.Now(), nil
 	}
+	slog.Info("ox: decrypting: returning body")
 	return body.Text(), msgStamp, nil
 }
 
 func isOxMsg(m xmpp.Chat) bool {
+	slog.Info("ox: checking for ox message")
 	for _, r := range m.OtherElem {
+		slog.Info("ox: checking for ox message: comparing", "XMLNameSpace", r.XMLName.Space,
+			"OXNameSpace", nsOx)
 		if r.XMLName.Space == nsOx {
+			slog.Info("ox: checking for ox message:", "result", true)
 			return true
 		}
 	}
+	slog.Info("ox: checking for ox message:", "result", false)
 	return false
 }
 
 func oxImportPrivKey(jid string, privKeyLocation string, client *xmpp.Client, iqc chan xmpp.IQ) error {
 	xmppURI := "xmpp:" + jid
+	slog.Info("ox: importing private key:", "xmpp-uri", xmppURI)
+	slog.Info("ox: importing private key:", "location", privKeyLocation)
 	buffer, err := readFile(privKeyLocation)
 	if err != nil {
 		return err
 	}
+	slog.Info("ox: importing private key: reading key")
 	key, err := crypto.NewKey(buffer.Bytes())
 	if err != nil {
+		slog.Info("ox: importing private key: reading key failed: checking if armored")
 		key, err = crypto.NewKeyFromArmored(buffer.String())
 		if err != nil {
 			keyDecoded, err := base64.StdEncoding.DecodeString(buffer.String())
+			slog.Info("ox: importing private key: reading key failed: checking if base64 encoded")
 			if err != nil {
 				return fmt.Errorf("ox: import privkey: failed to import private key: %w", err)
 			}
+			slog.Info("ox: importing private key: reading key")
 			key, err = crypto.NewKey(keyDecoded)
 			if err != nil {
 				return fmt.Errorf("ox: import privkey: failed to import private key: %w", err)
 			}
 		}
 	}
+	slog.Info("ox: importing private key: reading key: success")
 	entity := key.GetEntity()
+	slog.Info("ox: importing private key:", "entity", entity)
 	if entity.Identities[xmppURI] == nil {
 		return fmt.Errorf("ox: key identity is not %s", xmppURI)
 	}
+	slog.Info("ox: importing private key: deriving public key")
 	pk, err := key.GetPublicKey()
 	if err != nil {
 		return fmt.Errorf("ox: import privkey: failed to get public key associated to private key: %w", err)
@@ -191,8 +225,11 @@ func oxImportPrivKey(jid string, privKeyLocation string, client *xmpp.Client, iq
 		return fmt.Errorf("ox: import privkey: failed to get public key associated to private key: %w", err)
 	}
 	fingerprint := strings.ToUpper(pubKey.GetFingerprint())
+	slog.Info("ox: importing private key:", "fingerprint", fingerprint)
+	slog.Info("ox: importing private key: checking if public key is already published")
 	_, err = oxRecvPublicKeys(client, iqc, jid, fingerprint)
 	if err != nil {
+		slog.Info("ox: importing private key: publishing public key")
 		err = oxPublishPubKey(jid, client, iqc, pubKey)
 		if err != nil {
 			return fmt.Errorf("ox: import privkey: failed to publish public key: %w", err)
@@ -202,24 +239,33 @@ func oxImportPrivKey(jid string, privKeyLocation string, client *xmpp.Client, iq
 	if err != nil {
 		return fmt.Errorf("ox: import privkey: failed to determine private key location: %w", err)
 	}
+	slog.Info("ox: importing private key: getting private key location", "jid", jid, "location", location)
+	slog.Info("ox: importing private key: serializing key")
 	keySerialized, err := key.Serialize()
 	if err != nil {
 		return fmt.Errorf("ox: import privkey: failed to serialize private key: %w", err)
 	}
+	slog.Info("ox: importing private key: storing key:", "location", location)
 	err = oxStoreKey(location,
 		base64.StdEncoding.EncodeToString(keySerialized))
 	if err != nil {
 		log.Fatal(err)
 	}
+	slog.Info("ox: importing private key: requesting public key ring")
 	pubKeyRing, err := oxGetPublicKeyRing(client, iqc, jid)
 	if err == nil {
+		slog.Info("ox: importing private key: checking if public key ring contains", "fingerprint", fingerprint)
 		pubKeys := pubKeyRing.GetKeys()
 		for _, r := range pubKeys {
-			if strings.ToUpper(r.GetFingerprint()) == fingerprint {
+			fp := strings.ToUpper(r.GetFingerprint())
+			slog.Info("ox: importing private key: checking", "fingerprint", fp)
+			if fp == fingerprint {
+				slog.Info("ox: importing private key: checking if public key ring contains fingerprint: success")
 				return nil
 			}
 		}
 	}
+	slog.Info("ox: importing private key: publishing public key")
 	err = oxPublishPubKey(jid, client, iqc, pubKey)
 	if err != nil {
 		return fmt.Errorf("ox: import privkey: failed to publish public key: %w", err)
@@ -230,10 +276,13 @@ func oxImportPrivKey(jid string, privKeyLocation string, client *xmpp.Client, iq
 func oxPublishPubKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ, pubKey *crypto.Key) error {
 	keyCreated := time.Now().UTC().Format("2006-01-02T15:04:05Z")
 	fingerprint := strings.ToUpper(pubKey.GetFingerprint())
+	slog.Info("ox: publishing public key:", "fingerprint", fingerprint, "created", keyCreated)
+	slog.Info("ox: publishing public key: serializing public key")
 	keySerialized, err := pubKey.Serialize()
 	if err != nil {
 		return fmt.Errorf("ox: publish pubkey: failed to serialize pubkey: %w", err)
 	}
+	slog.Info("ox: publishing public key: base64 encoding public key")
 	pubKeyBase64 := base64.StdEncoding.EncodeToString(keySerialized)
 	root := etree.NewDocument()
 	root.WriteSettings.AttrSingleQuote = true
@@ -264,6 +313,7 @@ func oxPublishPubKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ, pubKey *
 	if err != nil {
 		return fmt.Errorf("ox: publish pubkey: failed to create publish public key iq xml: %w", err)
 	}
+	slog.Info("ox: publishing public key: sending IQ")
 	iqReply, err := sendIQ(client, iqc, jid, "set", xmlstring)
 	if err != nil {
 		return fmt.Errorf("ox: publish pubkey: iq failure publishing public key: %w", err)
@@ -271,18 +321,25 @@ func oxPublishPubKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ, pubKey *
 	if iqReply.Type != strResult {
 		return fmt.Errorf("ox: error while publishing public key")
 	}
+	slog.Info("ox: publishing public key: received result")
+	slog.Info("ox: publishing public key: receiving own public key from pubsub")
 	ownPubKeyRingFromPubsub, err := oxRecvPublicKeys(client, iqc, jid, fingerprint)
 	if err != nil {
 		return fmt.Errorf("ox: couldn't successfully verify public key upload")
 	}
 	ownPubKeyFromPubsub := ownPubKeyRingFromPubsub.GetKeys()[0]
+	slog.Info("ox: publishing public key: serializing own public key received from pubsub")
 	ownPubKeyFromPubsubSerialized, err := ownPubKeyFromPubsub.Serialize()
 	if err != nil {
 		return fmt.Errorf("ox: couldn't successfully verify public key upload")
 	}
-	if pubKeyBase64 != base64.StdEncoding.EncodeToString(ownPubKeyFromPubsubSerialized) {
+	slog.Info("ox: publishing public key: base64 encoding own public key received from pubsub")
+	psPubKeyBase64 := base64.StdEncoding.EncodeToString(ownPubKeyFromPubsubSerialized)
+	slog.Info("ox: publishing public key: comparing local and pubsub public key:", "local", pubKeyBase64, "pubsub", psPubKeyBase64)
+	if pubKeyBase64 != psPubKeyBase64 {
 		return fmt.Errorf("ox: couldn't successfully verify public key upload")
 	}
+	slog.Info("ox: publishing public key: comparing local and pubsub public key: success")
 	root = etree.NewDocument()
 	root.WriteSettings.AttrSingleQuote = true
 	pubsub = root.CreateElement("pubsub")
@@ -312,6 +369,7 @@ func oxPublishPubKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ, pubKey *
 	if err != nil {
 		return fmt.Errorf("ox: publish pubkey: failed to create xml for iq to publish public key list: %w", err)
 	}
+	slog.Info("ox: publishing public key: sending IQ to publish key list to pubsub")
 	iqReply, err = sendIQ(client, iqc, jid, "set", xmlstring)
 	if err != nil {
 		return fmt.Errorf("ox: publish pubkey: iq failure publishing public key list: %w", err)
@@ -319,15 +377,18 @@ func oxPublishPubKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ, pubKey *
 	if iqReply.Type != strResult {
 		return fmt.Errorf("ox: couldn't publish public key list")
 	}
+	slog.Info("ox: publishing public key: received result")
 	return nil
 }
 
 func oxGetPrivKeyLoc(jid string) (string, error) {
 	dataDir, err := getDataPath(fsFriendlyJid(jid), true)
+	slog.Info("ox: get private key location: trying", "location", dataDir)
 	if err != nil {
 		return strError, fmt.Errorf("ox: get privkey location: %w", err)
 	}
 	oldDataDir, err := getDataPath("oxprivkeys/", false)
+	slog.Info("ox: get private key location: trying", "location", oldDataDir)
 	if err != nil {
 		return strError, fmt.Errorf("ox: get privkey location: %w", err)
 	}
@@ -339,17 +400,20 @@ func oxGetPrivKeyLoc(jid string) (string, error) {
 	dataFile := dataDir + "oxprivkey"
 	if _, err := os.Stat(oldDataFile); err == nil {
 		err := os.Rename(oldDataFile, dataFile)
+		slog.Info("ox: get private key location: moving file to new location", "old", oldDataFile, "new", dataFile)
 		if err != nil {
 			return dataFile, err
 		}
 	}
 	if _, err := os.Stat(oldDataFile2); err == nil {
+		slog.Info("ox: get private key location: moving file to new location", "old", oldDataFile2, "new", dataFile)
 		err := os.Rename(oldDataFile2, dataFile)
 		if err != nil {
 			return dataFile, err
 		}
 	}
 	if _, err := os.Stat(oldDataFile3); err == nil {
+		slog.Info("ox: get private key location: moving file to new location", "old", oldDataFile3, "new", dataFile)
 		err := os.Rename(oldDataFile3, dataFile)
 		if err != nil {
 			return dataFile, err
@@ -357,9 +421,12 @@ func oxGetPrivKeyLoc(jid string) (string, error) {
 	}
 	dir, err := os.Open(oldDataDir)
 	if err == nil {
+		slog.Info("ox: get private key location: entering old data", "folder", oldDataDir)
+		slog.Info("ox: get private key location: checking if directory is empty")
 		_, err = dir.ReadDir(1)
 		// Delete old data dir if empty.
 		if err == io.EOF {
+			slog.Info("ox: get private key location: trying to delete empty", "folder", oldDataDir)
 			err = os.Remove(oldDataDir)
 			if err != nil {
 				fmt.Printf("oxGetPrivKeyLoc: failed to delete old private key location: %v\n", err)
