@@ -30,7 +30,7 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retry int, retryMa
 	if retryMax == 0 {
 		increment = 0
 	}
-	for i := 0; i < retryMax; i += increment {
+	for i := 1; i <= retryMax; i += increment {
 		// Look up SRV records or hostmeta2 if server is not specified manually
 		// or if anon authentication is used.
 		if options.Host == "" || anon {
@@ -135,5 +135,5 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retry int, retryMa
 		slog.Info("connecting failed, retry after", "sleep", sleepDuration)
 		time.Sleep(sleepDuration)
 	}
-	return client, fmt.Errorf("connect: failed to connect to server: %w", err)
+	return client, fmt.Errorf("connect: failed to connect to server: %v", err)
 }
