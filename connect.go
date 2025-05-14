@@ -16,7 +16,7 @@ import (
 	"salsa.debian.org/mdosch/xmppsrv" // BSD-2-Clause
 )
 
-func connect(options xmpp.Options, directTLS bool, anon bool, retry int, retryMax int) (client *xmpp.Client, err error) {
+func connect(options xmpp.Options, directTLS bool, anon bool, retryWait int, retryMax int) (client *xmpp.Client, err error) {
 	var server string
 	proxy := os.Getenv("HTTP_PROXY")
 	slog.Info("getting environment variable:", "HTTP_PROXY", proxy)
@@ -25,12 +25,8 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retry int, retryMa
 	} else {
 		server = options.User
 	}
-	increment := 1
-	// Set increment to 0 if retryMax equals 0 (unlimited retries).
-	if retryMax == 0 {
-		increment = 0
-	}
-	for i := 1; i <= retryMax; i += increment {
+	retry := true
+	for i := 0; retry; i++ {
 		// Look up SRV records or hostmeta2 if server is not specified manually
 		// or if anon authentication is used.
 		if options.Host == "" || anon {
@@ -125,15 +121,19 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retry int, retryMa
 		if err == nil {
 			return
 		}
-		if retry == 0 {
+		if retryWait == 0 {
 			slog.Info("giving up trying to connect…")
 			break
 		}
+		if retryMax != 0 && retryMax == i {
+			retry = false
+		}
 		// Reset options.Host as otherwise DNS look up is skipped.
 		options.Host = ""
-		sleepDuration := time.Duration(retry) * time.Second
+		sleepDuration := time.Duration(retryWait) * time.Second
 		slog.Info("connecting failed, retry after", "sleep", sleepDuration)
 		time.Sleep(sleepDuration)
+		slog.Info("connecting to server:", "retry", i)
 	}
 	return client, fmt.Errorf("connect: failed to connect to server: %v", err)
 }
