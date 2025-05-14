@@ -152,6 +152,7 @@ func main() {
 	flagNoSASLUpgrade := getopt.BoolLong("no-sasl-upgrade", 0, "Disable XEP-0480: SASL Upgrade Tasks.")
 	flagRecipientsFile := getopt.StringLong("recipients", 'r', "", "Read recipients from file.")
 	flagRetryConnect := getopt.IntLong("retry-connect", 0, 0, "Time to retry to connect after failed connection in seconds. (0 = disabled)")
+	flagRetryConnectMax := getopt.IntLong("retry-connect-max", 0, 0, "Number of maximum retries to perform for '--retry-connect'. (0 = unlimited)")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -485,7 +486,7 @@ func main() {
 	}
 
 	// Connect to server.
-	client, err := connect(options, *flagDirectTLS, *flagAnon, *flagRetryConnect)
+	client, err := connect(options, *flagDirectTLS, *flagAnon, *flagRetryConnect, *flagRetryConnectMax)
 	if err != nil {
 		if fast.Token != "" {
 			log.Fatal(fmt.Errorf("could not connect using FAST authentication: %v", err))

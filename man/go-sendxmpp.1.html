@@ -81,7 +81,7 @@
 </p>
 <h2 id="SYNOPSIS">SYNOPSIS</h2>
 
-<p><code>go-sendxmpp [-cdilntv] [-a value] [--allow-plain] [--anonymous] [--fast-invalidate] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [-r value] [--retry-connect value] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]</code></p>
+<p><code>go-sendxmpp [-cdilntv] [-a value] [--allow-plain] [--anonymous] [--fast-invalidate] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [-r value] [--retry-connect value] [--retry-connect-max value] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]</code></p>
 
 <h2 id="DESCRIPTION">DESCRIPTION</h2>
 
@@ -202,6 +202,10 @@ will try to reconnect if connecting fails. This setting only affects the initial
 reconnect after losing the connection. It is also ignored if the connection fails due to an authentication
 error as then it does not make sense to try again using the same credentials. Setting a time of 0 seconds
 disables this functionality.
+(Default: 0)</dd>
+<dt>
+<code>--retry-connect-max</code>=[<var>value</var>]</dt>
+<dd>Number of maximum retries to perform for '--retry-connect'. A value of 0 means unlimited retries.
 (Default: 0)</dd>
 <dt><code>--scram-mech-pinning=[&lt;value&gt;]</code></dt>
 <dd>Enforce the use of a certain SCRAM authentication mechanism. Currently go-sendxmpp supports

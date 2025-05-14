@@ -16,7 +16,7 @@ import (
 	"salsa.debian.org/mdosch/xmppsrv" // BSD-2-Clause
 )
 
-func connect(options xmpp.Options, directTLS bool, anon bool, retry int) (client *xmpp.Client, err error) {
+func connect(options xmpp.Options, directTLS bool, anon bool, retry int, retryMax int) (client *xmpp.Client, err error) {
 	var server string
 	proxy := os.Getenv("HTTP_PROXY")
 	slog.Info("getting environment variable:", "HTTP_PROXY", proxy)
@@ -25,7 +25,12 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retry int) (client
 	} else {
 		server = options.User
 	}
-	for {
+	increment := 1
+	// Set increment to 0 if retryMax equals 0 (unlimited retries).
+	if retryMax == 0 {
+		increment = 0
+	}
+	for i := 0; i < retryMax; i += increment {
 		// Look up SRV records or hostmeta2 if server is not specified manually
 		// or if anon authentication is used.
 		if options.Host == "" || anon {
