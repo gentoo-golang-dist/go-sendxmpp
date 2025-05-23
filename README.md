@@ -23,7 +23,7 @@ sendxmpp incarnations. :)
 
 #### requirements
 
-* [go](https://golang.org/) for co
+* [go](https://golang.org/)
 
 #### instructions
 
