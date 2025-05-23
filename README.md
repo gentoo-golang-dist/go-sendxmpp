@@ -13,10 +13,6 @@ sendxmpp incarnations. :)
 
 [![Go-sendxmpp MUC badge](https://chat.mdosch.de/muc_badge/go-sendxmpp@chat.mdosch.de)](https://join.jabber.network/#go-sendxmpp@chat.mdosch.de?join)
 
-## requirements
-
-* [go](https://golang.org/) >= 1.21
-
 ## installation
 
 ### repositories including go-sendxmpp
@@ -24,6 +20,12 @@ sendxmpp incarnations. :)
 [![Packaging status](https://repology.org/badge/vertical-allrepos/go:sendxmpp.svg)](https://repology.org/project/go:sendxmpp/versions)
 
 ### manual installation
+
+#### requirements
+
+* [go](https://golang.org/) for co
+
+#### instructions
 
 Latest release:
 
