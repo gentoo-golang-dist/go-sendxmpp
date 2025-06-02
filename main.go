@@ -404,21 +404,22 @@ func main() {
 		// set when NoTLS is set go-sendxmpp won't use unencrypted
 		// client-to-server connections.
 		// See https://pkg.go.dev/github.com/xmppo/go-xmpp#Options
-		NoTLS:          !*flagDirectTLS,
-		StartTLS:       !*flagDirectTLS,
-		Debug:          *flagDebug,
-		DebugWriter:    os.Stdout,
-		TLSConfig:      &tlsConfig,
-		Mechanism:      *flagSCRAMPinning,
-		SSDP:           !*flagSSDPOff,
-		UserAgentSW:    resource,
-		UserAgentID:    clientID,
-		Fast:           !*flagFastOff,
-		FastToken:      fast.Token,
-		FastMechanism:  fast.Mechanism,
-		FastInvalidate: *flagFastInvalidate,
-		NoPLAIN:        noPLAIN,
-		NoSASLUpgrade:  *flagNoSASLUpgrade,
+		NoTLS:               !*flagDirectTLS,
+		StartTLS:            !*flagDirectTLS,
+		Debug:               *flagDebug,
+		DebugWriter:         os.Stdout,
+		TLSConfig:           &tlsConfig,
+		Mechanism:           *flagSCRAMPinning,
+		SSDP:                !*flagSSDPOff,
+		UserAgentSW:         resource,
+		UserAgentID:         clientID,
+		Fast:                !*flagFastOff,
+		FastToken:           fast.Token,
+		FastMechanism:       fast.Mechanism,
+		FastInvalidate:      *flagFastInvalidate,
+		NoPLAIN:             noPLAIN,
+		NoSASLUpgrade:       *flagNoSASLUpgrade,
+		PeriodicServerPings: true,
 	}
 	slog.Info("setting xmpp connection option:", "Host", server)
 	slog.Info("setting xmpp connection option:", "User", user)
