@@ -452,24 +452,24 @@ func oxGetPrivKey(jid string, passphrase string) (*crypto.Key, error) {
 	if err != nil {
 		log.Fatal(err)
 	}
-	slog.Info("ox: getting private  key:", "file", dataFile)
+	slog.Info("ox: getting private key:", "file", dataFile)
 	keyBuffer, err := readFile(dataFile)
 	if err != nil {
 		log.Fatal(err)
 	}
 	keyString := keyBuffer.String()
-	slog.Info("ox: getting private  key: base64 decoding key")
+	slog.Info("ox: getting private key: base64 decoding key")
 	decodedPrivKey, err := base64.StdEncoding.DecodeString(keyString)
 	if err != nil {
 		return nil, fmt.Errorf("ox: get privkey: failed to decode private key: %w", err)
 	}
-	slog.Info("ox: getting private  key: decoding key")
+	slog.Info("ox: getting private key: decoding key")
 	key, err := crypto.NewKey(decodedPrivKey)
 	if err != nil {
 		return nil, fmt.Errorf("ox: get privkey: failed to decode private key: %w", err)
 	}
 	if passphrase != "" {
-		slog.Info("ox: getting private  key: unlocking key", "passphrase", "REDACTED")
+		slog.Info("ox: getting private key: unlocking key", "passphrase", "REDACTED")
 		key, err = key.Unlock([]byte(passphrase))
 		if err != nil {
 			log.Fatal("ox: couldn't unlock private key")

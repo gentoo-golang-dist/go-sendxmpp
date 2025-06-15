@@ -542,7 +542,7 @@ func main() {
 		var re recipientsType
 		re.Jid = r
 		if *flagOx {
-			slog.Info("requesting OX key for", "JID", "re.Jid")
+			slog.Info("requesting OX key for", "JID", re.Jid)
 			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, r)
 			if err != nil {
 				re.OxKeyRing = nil
