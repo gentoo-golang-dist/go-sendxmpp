@@ -6,6 +6,7 @@
 - Add flag `--recipients` to specify recipients by file.
 - Add flag `--retry-connect` to try after a waiting time if the connection fails.
 - Add flag `--retry-connect-max` to specify the amount of retry attempts.
+- Add flag `--legacy-pgp` for using XEP-0027 PGP encryption with Ox keys.
 
 ### Changed
 - Update gopenpgp library to v3.
