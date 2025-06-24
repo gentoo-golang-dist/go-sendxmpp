@@ -153,6 +153,7 @@ func main() {
 	flagRecipientsFile := getopt.StringLong("recipients", 'r', "", "Read recipients from file.")
 	flagRetryConnect := getopt.IntLong("retry-connect", 0, 0, "Time to retry to connect after failed connection in seconds. (0 = disabled)")
 	flagRetryConnectMax := getopt.IntLong("retry-connect-max", 0, 0, "Number of maximum retries to perform for '--retry-connect'. (0 = unlimited)")
+	flagLegacyPGP := getopt.BoolLong("legacy-pgp", 0, "Use \"Legacy PGP\" encryption using the Ox key infrastructure (experimental and not encouraged).")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -176,7 +177,7 @@ func main() {
 		// groupchat, http-upload or listening.
 	case *flagOx && len(*flagHTTPUpload) != 0:
 		log.Fatal("No Ox support for http-upload available.")
-	case *flagOx && *flagChatroom:
+	case (*flagOx || *flagLegacyPGP) && *flagChatroom:
 		log.Fatal("No Ox support for chat rooms available.")
 	case len(*flagHTTPUpload) != 0 && *flagInteractive:
 		log.Fatal("Interactive mode and http upload can't" +
@@ -184,10 +185,12 @@ func main() {
 	case len(*flagHTTPUpload) != 0 && *flagMessageFile != "":
 		log.Fatal("You can't send a message while using" +
 			" http upload.")
-	case *flagOx && *flagOOBFile != "":
+	case (*flagOx || *flagLegacyPGP) && *flagOOBFile != "":
 		log.Fatal("No encryption possible for OOB data.")
-	case *flagOx && *flagHeadline:
+	case (*flagOx || *flagLegacyPGP) && *flagHeadline:
 		log.Fatal("No Ox support for headline messages.")
+	case *flagLegacyPGP && *flagSubject != "":
+		log.Fatal("No legacy PGP support for subject.")
 	case *flagHeadline && *flagChatroom:
 		log.Fatal("Can't use message type headline for groupchat messages.")
 	case *flagAnon && *flagUser == "":
@@ -541,7 +544,7 @@ func main() {
 	for _, r := range recipientsList {
 		var re recipientsType
 		re.Jid = r
-		if *flagOx {
+		if *flagOx || *flagLegacyPGP {
 			slog.Info("requesting OX key for", "JID", re.Jid)
 			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, r)
 			if err != nil {
@@ -626,7 +629,7 @@ func main() {
 			closeAndExit(client, err)
 		}
 		os.Exit(0)
-	case *flagOx:
+	case *flagOx, *flagLegacyPGP:
 		slog.Info("checking validity", "JID", user)
 		validatedOwnJid, err := MarshalJID(user)
 		if err != nil {
@@ -759,22 +762,36 @@ func main() {
 			}
 			for _, recipient := range recipients {
 				switch {
-				case *flagOx:
+				case *flagOx, *flagLegacyPGP:
+					var cryptMessage string
 					if recipient.OxKeyRing == nil {
 						slog.Info("skipping sending an OX encrypted message due to missing public key for", "JID", recipient.Jid)
 						continue
 					}
-					slog.Info("encrypting message with OX for", "JID", recipient.Jid)
-					oxMessage, err := oxEncrypt(client, oxPrivKey,
-						recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
-					if err != nil {
-						fmt.Printf("ox: couldn't encrypt to %s: %v\n",
-							recipient.Jid, err)
-						failure = err
-						continue
+					switch {
+					case *flagOx:
+						slog.Info("encrypting message with OX for", "JID", recipient.Jid)
+						cryptMessage, err = oxEncrypt(client, oxPrivKey,
+							recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
+						if err != nil {
+							fmt.Printf("ox: couldn't encrypt to %s: %v\n",
+								recipient.Jid, err)
+							failure = err
+							continue
+						}
+					case *flagLegacyPGP:
+						slog.Info("encrypting message with legacy PGP for", "JID", recipient.Jid)
+						cryptMessage, err = legacyPGPEncrypt(client, oxPrivKey,
+							recipient.Jid, *recipient.OxKeyRing, message)
+						if err != nil {
+							fmt.Printf("legacy PGP: couldn't encrypt to %s: %v\n",
+								recipient.Jid, err)
+							failure = err
+							continue
+						}
 					}
 					slog.Info("sending OX encrypted message to", "JID", recipient.Jid)
-					_, err = client.SendOrg(oxMessage)
+					_, err = client.SendOrg(cryptMessage)
 					if err != nil {
 						cancel()
 						closeAndExit(client, err)
@@ -917,21 +934,35 @@ func main() {
 					fmt.Println("Couldn't send message to",
 						recipient.Jid)
 				}
-			case *flagOx:
+			case *flagOx, *flagLegacyPGP:
 				if recipient.OxKeyRing == nil {
 					slog.Info("skipping sending an OX encrypted message due to missing public key for", "JID", recipient.Jid)
 					continue
 				}
-				slog.Info("encrypting message with OX for", "JID", recipient.Jid)
-				oxMessage, err := oxEncrypt(client, oxPrivKey,
-					recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
-				if err != nil {
-					fmt.Printf("ox: couldn't encrypt to %s: %v\n",
-						recipient.Jid, err)
-					failure = err
-					continue
+				var cryptMessage string
+				switch {
+				case *flagOx:
+					slog.Info("encrypting message with OX for", "JID", recipient.Jid)
+					cryptMessage, err = oxEncrypt(client, oxPrivKey,
+						recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
+					if err != nil {
+						fmt.Printf("ox: couldn't encrypt to %s: %v\n",
+							recipient.Jid, err)
+						failure = err
+						continue
+					}
+				case *flagLegacyPGP:
+					slog.Info("encrypting message with legacy PGP for", "JID", recipient.Jid)
+					cryptMessage, err = legacyPGPEncrypt(client, oxPrivKey,
+						recipient.Jid, *recipient.OxKeyRing, message)
+					if err != nil {
+						fmt.Printf("legacy PGP: couldn't encrypt to %s: %v\n",
+							recipient.Jid, err)
+						failure = err
+						continue
+					}
 				}
-				_, err = client.SendOrg(oxMessage)
+				_, err = client.SendOrg(cryptMessage)
 				if err != nil {
 					cancel()
 					closeAndExit(client, err)
