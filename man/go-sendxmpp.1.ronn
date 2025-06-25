@@ -65,7 +65,7 @@ If the existing key has no ID in the form of `xmpp:user@example.org`, it can be 
 	$ sq key userid add -u xmpp:user@example.org -Bo newkey.asc oldkey.asc`
 	```
 
-	This key can than be imported by using `--ox-import-privkey`.
+	This key (`newkey.asc` in the *sq* example) can than be imported by using `--ox-import-privkey`.
 
 * `-l`, `--listen`:
 Listen for messages and print them to stdout. If JIDs are specified only messages from those contacts
