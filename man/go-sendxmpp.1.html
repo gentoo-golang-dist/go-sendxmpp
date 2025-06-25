@@ -133,7 +133,15 @@ to prevent downgrades by a man-in-the-middle attack.</dd>
 <code>-j</code>, <code>--jserver</code>=[<var>value</var>]</dt>
 <dd>XMPP server address.</dd>
 <dt><code>--legacy-pgp</code></dt>
-<dd>"Legacy PGP" encryption using the Ox key infrastructure. This means the recipient must have an Ox key published and use the same key for legacy PGP. The use of legacy PGP is actually discouraged and only provided as a workaround for conversations users.</dd>
+<dd>"Legacy PGP" encryption using the Ox key infrastructure. This means the recipient must have an Ox key published and use the same key for legacy PGP. The use of legacy PGP is actually discouraged and only provided as a workaround for conversations users.
+If the existing key has no ID in the form of <code>xmpp:user@example.org</code>, it can be added by using the tool <em>sq</em>:
+
+    <p><code>
+  $ sq key userid add -u xmpp:user@example.org -Bo newkey.asc oldkey.asc`
+ </code></p>
+
+    <p>This key can than be imported by using <code>--ox-import-privkey</code>.</p>
+</dd>
 <dt>
 <code>-l</code>, <code>--listen</code>
 </dt>

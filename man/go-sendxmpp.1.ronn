@@ -59,6 +59,13 @@ XMPP server address.
 
 * `--legacy-pgp`:
 "Legacy PGP" encryption using the Ox key infrastructure. This means the recipient must have an Ox key published and use the same key for legacy PGP. The use of legacy PGP is actually discouraged and only provided as a workaround for conversations users.
+If the existing key has no ID in the form of `xmpp:user@example.org`, it can be added by using the tool *sq*:
+
+	```
+	$ sq key userid add -u xmpp:user@example.org -Bo newkey.asc oldkey.asc`
+	```
+
+	This key can than be imported by using `--ox-import-privkey`.
 
 * `-l`, `--listen`:
 Listen for messages and print them to stdout. If JIDs are specified only messages from those contacts
