@@ -58,7 +58,8 @@ Interactive mode (for use with e.g. `tail -f`).
 XMPP server address.
 
 * `--legacy-pgp`:
-"Legacy PGP" encryption using the Ox key infrastructure. This means the recipient must have an Ox key published and use the same key for legacy PGP. The use of legacy PGP is actually discouraged and only provided as a workaround for conversations users.
+"Legacy PGP" encryption using the Ox key infrastructure. This means the recipient must have an Ox key published and use the same key for legacy PGP.
+The use of legacy PGP is actually discouraged and only provided as a workaround for conversations users.
 If the existing key has no ID in the form of `xmpp:user@example.org`, it can be added by using the tool *sq*:
 
 	```
@@ -66,6 +67,9 @@ If the existing key has no ID in the form of `xmpp:user@example.org`, it can be 
 	```
 
 	This key (`newkey.asc` in the *sq* example) can than be imported by using `--ox-import-privkey`.
+	Please note that this will store the secret key at `~/.local/share/go-sendxmpp/user_at_example_org/oxprivkey`.
+	If you don't want to use that account with go-sendxmpp and only imported the key to upload the public key to pubsub you might consider
+	deleting the file.
 
 * `-l`, `--listen`:
 Listen for messages and print them to stdout. If JIDs are specified only messages from those contacts

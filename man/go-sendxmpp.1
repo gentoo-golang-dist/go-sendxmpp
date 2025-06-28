@@ -55,7 +55,7 @@ XMPP server address\.
 .IP
 \fB$ sq key userid add \-u xmpp:user@example\.org \-Bo newkey\.asc oldkey\.asc`\fR
 .IP
-This key (\fBnewkey\.asc\fR in the \fIsq\fR example) can than be imported by using \fB\-\-ox\-import\-privkey\fR\.
+This key (\fBnewkey\.asc\fR in the \fIsq\fR example) can than be imported by using \fB\-\-ox\-import\-privkey\fR\. Please note that this will store the secret key at \fB~/\.local/share/go\-sendxmpp/user_at_example_org/oxprivkey\fR\. If you don't want to use that account with go\-sendxmpp and only imported the key to upload the public key to pubsub you might consider deleting the file\.
 .TP
 \fB\-l\fR, \fB\-\-listen\fR
 Listen for messages and print them to stdout\. If JIDs are specified only messages from those contacts are shown\. If no JIDs are specified all received messages will be shown\.
