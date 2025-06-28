@@ -18,6 +18,7 @@ import (
 )
 
 func legacyPGPEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, keyRing crypto.KeyRing, message string) (string, error) {
+	const statusOnline = "<status>Online</status>"
 	if message == "" {
 		return "", nil
 	}
@@ -29,6 +30,8 @@ func legacyPGPEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient stri
 			_ = keyRing.AddKey(ownKey)
 		}
 	}
+	client.RequestSubscription(recipient)
+	client.ApproveSubscription(recipient)
 	legacyPGP := etree.NewDocument()
 	legacyPGP.WriteSettings.AttrSingleQuote = true
 	legacyPGPMsg := legacyPGP.CreateElement("message")
@@ -52,18 +55,15 @@ func legacyPGPEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient stri
 	if err != nil {
 		return strError, fmt.Errorf("legacyPGPEncrypt: failed to create xml for ox message: %w", err)
 	}
-	signer, err := crypto.PGP().Sign().SigningKey(oxPrivKey).New()
+	signer, err := crypto.PGP().Sign().SigningKey(oxPrivKey).Detached().New()
 	if err != nil {
 		return strError, err
 	}
-	signedStatus, err := signer.Sign([]byte("<status>Online</status>"), crypto.Bytes)
-	signedStatusB64 := base64.StdEncoding.EncodeToString(signedStatus)
-	if err != nil {
-		return strError, err
-	}
-
-	signedPresence := fmt.Sprintf("<presence to='%s'><status>Online</status><x xmlns='%s'>%s</x></presence>",
-		recipient, nsJabberEncrypted, signedStatusB64)
+	signedStatusWithHeader, err := signer.Sign([]byte(statusOnline), crypto.Armor)
+	signedStatus := strings.TrimPrefix(string(signedStatusWithHeader), "-----BEGIN PGP SIGNATURE-----\n")
+	signedStatus = strings.TrimSuffix(signedStatus, "\n-----END PGP SIGNATURE-----")
+	signedPresence := fmt.Sprintf("<presence to='%s' from='%s'>%s<x xmlns='%s'>%s</x></presence>",
+		recipient, ownJid, statusOnline, nsSigned, signedStatus)
 	_, err = client.SendOrg(signedPresence)
 	if err != nil {
 		return strError, err
