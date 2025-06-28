@@ -52,6 +52,22 @@ func legacyPGPEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient stri
 	if err != nil {
 		return strError, fmt.Errorf("legacyPGPEncrypt: failed to create xml for ox message: %w", err)
 	}
+	signer, err := crypto.PGP().Sign().SigningKey(oxPrivKey).New()
+	if err != nil {
+		return strError, err
+	}
+	signedStatus, err := signer.Sign([]byte("<status>Online</status>"), crypto.Bytes)
+	signedStatusB64 := base64.StdEncoding.EncodeToString(signedStatus)
+	if err != nil {
+		return strError, err
+	}
+
+	signedPresence := fmt.Sprintf("<presence to='%s'><status>Online</status><x xmlns='%s'>%s</x></presence>",
+		recipient, nsJabberEncrypted, signedStatusB64)
+	_, err = client.SendOrg(signedPresence)
+	if err != nil {
+		return strError, err
+	}
 
 	return lpm, nil
 }
@@ -76,7 +92,6 @@ func legacyPGPDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user s
 	sender := strings.Split(m.Remote, "/")[0]
 	for _, r := range m.OtherElem {
 		if r.XMLName.Space == nsJabberEncrypted {
-			//			cryptMsgByte, err = base64.StdEncoding.DecodeString(r.InnerXML)
 			cryptMsgByte, err = base64.StdEncoding.DecodeString(strings.
 				SplitAfter(r.InnerXML, "=\n")[0])
 			if err != nil {
