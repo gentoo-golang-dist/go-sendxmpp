@@ -30,8 +30,6 @@ func legacyPGPEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient stri
 			_ = keyRing.AddKey(ownKey)
 		}
 	}
-	client.RequestSubscription(recipient)
-	client.ApproveSubscription(recipient)
 	legacyPGP := etree.NewDocument()
 	legacyPGP.WriteSettings.AttrSingleQuote = true
 	legacyPGPMsg := legacyPGP.CreateElement("message")
@@ -92,8 +90,10 @@ func legacyPGPDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user s
 	sender := strings.Split(m.Remote, "/")[0]
 	for _, r := range m.OtherElem {
 		if r.XMLName.Space == nsJabberEncrypted {
-			cryptMsgByte, err = base64.StdEncoding.DecodeString(strings.
-				SplitAfter(r.InnerXML, "=\n")[0])
+			crypt := strings.TrimSpace(r.InnerXML)
+			crypt = strings.SplitAfter(r.InnerXML, "=\n")[0]
+			crypt = strings.Split(r.InnerXML, "\n=")[0]
+			cryptMsgByte, err = base64.StdEncoding.DecodeString(crypt)
 			if err != nil {
 				return strError, time.Now(), err
 			}
