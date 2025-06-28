@@ -829,17 +829,35 @@ func main() {
 		for {
 			v := <-msgc
 			slog.Info("received message")
+			isOx := isOxMsg(v)
+			isLegacyPGP := isLegacyPGPMsg(v)
 			switch {
-			case isOxMsg(v) && *flagOx:
-				slog.Info("message is OX encrypted")
-				msg, t, err := oxDecrypt(v, client, iqc, user, oxPrivKey)
-				if err != nil {
-					log.Println(err)
-					continue
-				}
-				if msg == "" {
-					slog.Info("message is empty")
-					continue
+			case isOx, isLegacyPGP:
+				var msg, prefix string
+				var t time.Time
+				if isOx {
+					slog.Info("message is OX encrypted")
+					msg, t, err = oxDecrypt(v, client, iqc, user, oxPrivKey)
+					if err != nil {
+						log.Println(err)
+						continue
+					}
+					if msg == "" {
+						slog.Info("message is empty")
+						continue
+					}
+					prefix = "[OX]"
+				} else {
+					msg, t, err = legacyPGPDecrypt(v, client, iqc, user, oxPrivKey)
+					if err != nil {
+						log.Println(err)
+						continue
+					}
+					if msg == "" {
+						slog.Info("message is empty")
+						continue
+					}
+					prefix = "[LPGP]"
 				}
 				var bareFrom string
 				switch v.Type {
@@ -852,14 +870,14 @@ func main() {
 				}
 				// Print any messages if no recipients are specified
 				if len(recipients) == 0 {
-					fmt.Println(t.In(tz).Format(time.RFC3339), "[OX]",
+					fmt.Println(t.In(tz).Format(time.RFC3339), prefix,
 						bareFrom+":", msg)
 				} else {
 					for _, recipient := range recipients {
 						if strings.Split(v.Remote, "/")[0] ==
 							strings.ToLower(recipient.Jid) {
 							fmt.Println(t.In(tz).Format(time.RFC3339),
-								"[OX]", bareFrom+":", msg)
+								prefix, bareFrom+":", msg)
 						}
 					}
 				}

@@ -8,7 +8,9 @@ package main
 import (
 	"encoding/base64"
 	"fmt"
+	"log/slog"
 	"strings"
+	"time"
 
 	"github.com/ProtonMail/gopenpgp/v3/crypto" // MIT License
 	"github.com/beevik/etree"                  // BSD-2-clause
@@ -52,4 +54,61 @@ func legacyPGPEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient stri
 	}
 
 	return lpm, nil
+}
+
+func isLegacyPGPMsg(m xmpp.Chat) bool {
+	slog.Info("legacy pgp: checking pgp message")
+	for _, r := range m.OtherElem {
+		slog.Info("legacy pgp: checking for pgp message: comparing", "XMLNameSpace", r.XMLName.Space,
+			"LegacyPGPNameSpace", nsJabberEncrypted)
+		if r.XMLName.Space == nsJabberEncrypted {
+			slog.Info("legacy pgp: checking for pgp message:", "result", true)
+			return true
+		}
+	}
+	slog.Info("legacy pgp: checking for pgp message:", "result", false)
+	return false
+}
+
+func legacyPGPDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user string, oxPrivKey *crypto.Key) (string, time.Time, error) {
+	var cryptMsgByte []byte
+	var err error
+	sender := strings.Split(m.Remote, "/")[0]
+	for _, r := range m.OtherElem {
+		if r.XMLName.Space == nsJabberEncrypted {
+			//			cryptMsgByte, err = base64.StdEncoding.DecodeString(r.InnerXML)
+			cryptMsgByte, err = base64.StdEncoding.DecodeString(strings.
+				SplitAfter(r.InnerXML, "=\n")[0])
+			if err != nil {
+				return strError, time.Now(), err
+			}
+			break
+		}
+	}
+	legacyPGPMsg := crypto.NewPGPMessage(cryptMsgByte)
+	keyRing, err := crypto.NewKeyRing(oxPrivKey)
+	if err != nil {
+		return strError, time.Now(), err
+	}
+	slog.Info("legacy pgp: decrypting: getting senders key", "sender", sender)
+	senderKeyRing, err := oxGetPublicKeyRing(client, iqc, sender)
+	if err != nil {
+		return strError, time.Now(), err
+	}
+	slog.Info("legacy pgp: decrypting message")
+	pgpDecrypt, err := crypto.PGP().Decryption().
+		DecryptionKeys(keyRing).
+		VerificationKeys(senderKeyRing).
+		New()
+	if err != nil {
+		return strError, time.Now(), err
+	}
+	decryptMsg, err := pgpDecrypt.Decrypt(legacyPGPMsg.Bytes(), crypto.Bytes)
+	if err != nil {
+		return strError, time.Now(), err
+	}
+	// Remove invalid code points.
+	slog.Info("legacy pgp: removing invalid code points from decrypted message")
+	message := validUTF8(decryptMsg.String())
+	return message, time.Now(), nil
 }
