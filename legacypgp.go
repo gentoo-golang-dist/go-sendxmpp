@@ -85,22 +85,24 @@ func isLegacyPGPMsg(m xmpp.Chat) bool {
 }
 
 func legacyPGPDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user string, oxPrivKey *crypto.Key) (string, time.Time, error) {
-	var cryptMsgByte []byte
+	var legacyPGPMsg *crypto.PGPMessage
 	var err error
 	sender := strings.Split(m.Remote, "/")[0]
 	for _, r := range m.OtherElem {
 		if r.XMLName.Space == nsJabberEncrypted {
-			crypt := strings.TrimSpace(r.InnerXML)
-			crypt = strings.SplitAfter(r.InnerXML, "=\n")[0]
-			crypt = strings.Split(r.InnerXML, "\n=")[0]
-			cryptMsgByte, err = base64.StdEncoding.DecodeString(crypt)
+			armored := "-----BEGIN PGP MESSAGE-----\n\n" +
+				r.InnerXML +
+				"\n-----END PGP MESSAGE-----"
+			legacyPGPMsg, err = crypto.NewPGPMessageFromArmored(armored)
 			if err != nil {
 				return strError, time.Now(), err
 			}
 			break
 		}
 	}
-	legacyPGPMsg := crypto.NewPGPMessage(cryptMsgByte)
+	if legacyPGPMsg == nil {
+		return strError, time.Now(), fmt.Errorf("legacypgp: could net unarmor pgp message")
+	}
 	keyRing, err := crypto.NewKeyRing(oxPrivKey)
 	if err != nil {
 		return strError, time.Now(), err
