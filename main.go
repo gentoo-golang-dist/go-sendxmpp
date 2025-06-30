@@ -423,7 +423,7 @@ func main() {
 		NoPLAIN:                   noPLAIN,
 		NoSASLUpgrade:             *flagNoSASLUpgrade,
 		PeriodicServerPings:       true,
-		PeriodicServerPingsPeriod: 300,
+		PeriodicServerPingsPeriod: 300000,
 	}
 	slog.Info("setting xmpp connection option:", "Host", server)
 	slog.Info("setting xmpp connection option:", "User", user)
