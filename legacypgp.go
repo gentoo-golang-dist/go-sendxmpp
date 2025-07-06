@@ -86,6 +86,9 @@ func legacyPGPEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient stri
 		return strError, err
 	}
 	signedStatusWithHeader, err := signer.Sign([]byte(statusOnline), crypto.Armor)
+	if err != nil {
+		return strError, err
+	}
 	signedStatus := strings.TrimPrefix(string(signedStatusWithHeader), legacyPGPSigBegin)
 	signedStatus = strings.TrimSuffix(signedStatus, legacyPGPSigEnd)
 	signedPresence := fmt.Sprintf("<presence to='%s' from='%s'>%s<x xmlns='%s'>%s</x></presence>",
