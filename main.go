@@ -178,7 +178,7 @@ func main() {
 	case *flagOx && len(*flagHTTPUpload) != 0:
 		log.Fatal("No Ox support for http-upload available.")
 	case (*flagOx || *flagLegacyPGP) && *flagChatroom:
-		log.Fatal("No Ox support for chat rooms available.")
+		log.Fatal("No Ox or legacy PGP support for chat rooms available.")
 	case len(*flagHTTPUpload) != 0 && *flagInteractive:
 		log.Fatal("Interactive mode and http upload can't" +
 			" be used at the same time.")
@@ -188,7 +188,7 @@ func main() {
 	case (*flagOx || *flagLegacyPGP) && *flagOOBFile != "":
 		log.Fatal("No encryption possible for OOB data.")
 	case (*flagOx || *flagLegacyPGP) && *flagHeadline:
-		log.Fatal("No Ox support for headline messages.")
+		log.Fatal("No Ox or legacy PGP support for headline messages.")
 	case *flagLegacyPGP && *flagSubject != "":
 		log.Fatal("No legacy PGP support for subject.")
 	case *flagHeadline && *flagChatroom:
