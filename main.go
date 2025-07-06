@@ -952,7 +952,7 @@ func main() {
 						failure = err
 						continue
 					}
-					slog.Info("sending OX encrypted message to", "JID", recipient.Jid)
+					slog.Info("sending legacy pgp encrypted message to", "JID", recipient.Jid)
 					_, err = client.SendOrg(cryptMessage)
 					if err != nil {
 						cancel()
