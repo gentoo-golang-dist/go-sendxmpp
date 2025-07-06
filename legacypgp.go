@@ -6,7 +6,6 @@
 package main
 
 import (
-	"encoding/base64"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -48,7 +47,13 @@ func legacyPGPEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient stri
 	if err != nil {
 		return strError, fmt.Errorf("legacyPGPEncrypt: failed to create pgp message: %w", err)
 	}
-	legacyPGPMsgX.CreateText(base64.StdEncoding.EncodeToString(pgpMessage.Bytes()))
+	pgpMessageArmored, err := pgpMessage.Armor()
+	pgpMessageArmored = strings.TrimPrefix(pgpMessageArmored, legacyPGPMsgBegin)
+	pgpMessageArmored = strings.TrimSuffix(pgpMessageArmored, legacyPGPMsgEnd)
+	if err != nil {
+		return strError, fmt.Errorf("legacyPGPEncrypt: failed to create pgp message: %w", err)
+	}
+	legacyPGPMsgX.CreateText(pgpMessageArmored)
 	lpm, err := legacyPGP.WriteToString()
 	if err != nil {
 		return strError, fmt.Errorf("legacyPGPEncrypt: failed to create xml for ox message: %w", err)
@@ -58,8 +63,8 @@ func legacyPGPEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient stri
 		return strError, err
 	}
 	signedStatusWithHeader, err := signer.Sign([]byte(statusOnline), crypto.Armor)
-	signedStatus := strings.TrimPrefix(string(signedStatusWithHeader), "-----BEGIN PGP SIGNATURE-----\n")
-	signedStatus = strings.TrimSuffix(signedStatus, "\n-----END PGP SIGNATURE-----")
+	signedStatus := strings.TrimPrefix(string(signedStatusWithHeader), legacyPGPSigBegin)
+	signedStatus = strings.TrimSuffix(signedStatus, legacyPGPSigEnd)
 	signedPresence := fmt.Sprintf("<presence to='%s' from='%s'>%s<x xmlns='%s'>%s</x></presence>",
 		recipient, ownJid, statusOnline, nsSigned, signedStatus)
 	_, err = client.SendOrg(signedPresence)
@@ -90,9 +95,8 @@ func legacyPGPDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user s
 	sender := strings.Split(m.Remote, "/")[0]
 	for _, r := range m.OtherElem {
 		if r.XMLName.Space == nsJabberEncrypted {
-			armored := "-----BEGIN PGP MESSAGE-----\n\n" +
-				r.InnerXML +
-				"\n-----END PGP MESSAGE-----"
+			armored := legacyPGPMsgBegin +
+				r.InnerXML + legacyPGPMsgEnd
 			legacyPGPMsg, err = crypto.NewPGPMessageFromArmored(armored)
 			if err != nil {
 				return strError, time.Now(), err
