@@ -87,6 +87,11 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		}
 		fileSize := buffer.Len()
 		slog.Info("http-upload: checking file size:", "file", filePath, "size", fileSize)
+		// Get mime type
+		mimeType := mimetype.Detect(buffer.Bytes()).String()
+		slog.Info("http-upload:", "mime type", mimeType)
+		var mimeTypeEscaped bytes.Buffer
+		xml.Escape(&mimeTypeEscaped, []byte(mimeType))
 		if oxPrivKey != nil {
 			buffer, err = legacyPGPEncryptFile(oxPrivKey, keyRing, buffer)
 			if err != nil {
@@ -95,13 +100,6 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 			fileSize = buffer.Len()
 			slog.Info("http-upload: updated file size after encrypting:", "file", filePath, "size", fileSize)
 		}
-
-		// Get mime type
-		mimeType := mimetype.Detect(buffer.Bytes()).String()
-		slog.Info("http-upload:", "mime type", mimeType)
-		var mimeTypeEscaped bytes.Buffer
-		xml.Escape(&mimeTypeEscaped, []byte(mimeType))
-
 		// Get file name
 		fileName := filepath.Base(filePath)
 		if oxPrivKey != nil {

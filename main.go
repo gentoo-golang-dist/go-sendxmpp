@@ -944,19 +944,14 @@ func main() {
 				}
 				for _, message = range uploadMessages {
 					slog.Info("sending legacy pgp http-upload message:", "file", message, "JID", recipient.Jid)
-					cryptMessage, err := legacyPGPEncrypt(client, oxPrivKey,
-						recipient.Jid, *recipient.OxKeyRing, message)
+					_, err = client.Send(xmpp.Chat{
+						Remote: recipient.Jid,
+						Type:   msgType, Ooburl: message, Text: message,
+						Subject: *flagSubject,
+					})
 					if err != nil {
-						fmt.Printf("legacyPGP: couldn't encrypt to %s: %v\n",
-							recipient.Jid, err)
-						failure = err
-						continue
-					}
-					slog.Info("sending legacy pgp encrypted message to", "JID", recipient.Jid)
-					_, err = client.SendOrg(cryptMessage)
-					if err != nil {
-						cancel()
-						closeAndExit(client, err)
+						fmt.Println("Couldn't send message to",
+							recipient.Jid)
 					}
 				}
 
