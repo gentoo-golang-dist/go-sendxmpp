@@ -646,10 +646,10 @@ func main() {
 	}
 
 	var uploadMessages []string
-	if len(*flagHTTPUpload) != 0 {
+	if len(*flagHTTPUpload) != 0 && !*flagLegacyPGP {
 		slog.Info("http-upload:", "file", *flagHTTPUpload)
 		uploadMessages, err = httpUpload(client, iqc, disc, drc,
-			tlsConfig.ServerName, *flagHTTPUpload, timeout)
+			tlsConfig.ServerName, *flagHTTPUpload, timeout, nil, nil)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
@@ -917,12 +917,12 @@ func main() {
 		}
 	default:
 		for _, recipient := range recipients {
-			if message == "" && len(uploadMessages) == 0 {
+			if message == "" && len(*flagHTTPUpload) == 0 {
 				slog.Info("skipping sending of empty message to", "JID", recipient.Jid)
 				break
 			}
 			switch {
-			case len(*flagHTTPUpload) != 0:
+			case len(*flagHTTPUpload) != 0 && !*flagLegacyPGP:
 				for _, message = range uploadMessages {
 					slog.Info("sending http-upload message:", "file", message, "JID", recipient.Jid)
 					_, err = client.Send(xmpp.Chat{
@@ -935,6 +935,31 @@ func main() {
 							recipient.Jid)
 					}
 				}
+			case len(*flagHTTPUpload) != 0 && *flagLegacyPGP:
+				uploadMessages, err = httpUpload(client, iqc, disc, drc,
+					tlsConfig.ServerName, *flagHTTPUpload, timeout, oxPrivKey, recipient.OxKeyRing)
+				if err != nil {
+					cancel()
+					closeAndExit(client, err)
+				}
+				for _, message = range uploadMessages {
+					slog.Info("sending legacy pgp http-upload message:", "file", message, "JID", recipient.Jid)
+					cryptMessage, err := legacyPGPEncrypt(client, oxPrivKey,
+						recipient.Jid, *recipient.OxKeyRing, message)
+					if err != nil {
+						fmt.Printf("legacyPGP: couldn't encrypt to %s: %v\n",
+							recipient.Jid, err)
+						failure = err
+						continue
+					}
+					slog.Info("sending OX encrypted message to", "JID", recipient.Jid)
+					_, err = client.SendOrg(cryptMessage)
+					if err != nil {
+						cancel()
+						closeAndExit(client, err)
+					}
+				}
+
 			// (Hopefully) temporary workaround due to go-xmpp choking on URL encoding.
 			// Once this is fixed in the lib the http-upload case above can be reused.
 			case *flagOOBFile != "":

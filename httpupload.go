@@ -18,13 +18,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/beevik/etree"            // BSD-2-clause
-	"github.com/gabriel-vasile/mimetype" // MIT License
-	"github.com/xmppo/go-xmpp"           // BSD-3-Clause
+	"github.com/ProtonMail/gopenpgp/v3/crypto" // MIT License
+	"github.com/beevik/etree"                  // BSD-2-clause
+	"github.com/gabriel-vasile/mimetype"       // MIT License
+	"github.com/xmppo/go-xmpp"                 // BSD-3-Clause
 )
 
 func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems, drc chan xmpp.DiscoResult,
-	jserver string, filePaths []string, timeout time.Duration,
+	jserver string, filePaths []string, timeout time.Duration, oxPrivKey *crypto.Key, keyRing *crypto.KeyRing,
 ) (urls []string, err error) {
 	var uploadComponent string
 	var maxFileSize int64
@@ -79,18 +80,20 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		return urls, fmt.Errorf("http-upload: no http upload component found")
 	}
 	for _, filePath := range filePaths {
-		// Get file size
-		fileInfo, err := os.Stat(filePath)
-		if err != nil {
-			return urls, err
-		}
-		fileSize := fileInfo.Size()
-		slog.Info("http-upload: checking file size:", "file", filePath, "size", fileSize)
-
 		// Read file
 		buffer, err := readFile(filePath)
 		if err != nil {
 			return urls, err
+		}
+		fileSize := buffer.Len()
+		slog.Info("http-upload: checking file size:", "file", filePath, "size", fileSize)
+		if oxPrivKey != nil {
+			buffer, err = legacyPGPEncryptFile(oxPrivKey, keyRing, buffer)
+			if err != nil {
+				return urls, err
+			}
+			fileSize = buffer.Len()
+			slog.Info("http-upload: updated file size after encrypting:", "file", filePath, "size", fileSize)
 		}
 
 		// Get mime type
@@ -101,6 +104,9 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 
 		// Get file name
 		fileName := filepath.Base(filePath)
+		if oxPrivKey != nil {
+			fileName = getID() + ".pgp"
+		}
 		// Just use alphanumerical and some special characters for now
 		// to work around https://github.com/xmppo/go-xmpp/issues/132
 		reg := regexp.MustCompile(`[^a-zA-Z0-9\+\-\_\.]+`)
@@ -111,9 +117,9 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		// component if a maximum file size is reported, if not just continue and hope for
 		// the best.
 		if maxFileSize != 0 {
-			if fileSize > maxFileSize {
+			if int64(fileSize) > maxFileSize {
 				return urls, fmt.Errorf("http-upload: file size %s MiB is larger than the maximum file size allowed (%s MiB)",
-					strconv.FormatInt(fileSize/1024/1024, 10), strconv.FormatInt(maxFileSize/1024/1024, 10))
+					strconv.FormatInt(int64(fileSize)/1024/1024, 10), strconv.FormatInt(maxFileSize/1024/1024, 10))
 			}
 		}
 

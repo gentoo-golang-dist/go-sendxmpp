@@ -6,6 +6,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -15,6 +16,25 @@ import (
 	"github.com/beevik/etree"                  // BSD-2-clause
 	"github.com/xmppo/go-xmpp"                 // BSD-3-Clause
 )
+
+func legacyPGPEncryptFile(oxPrivKey *crypto.Key, keyRing *crypto.KeyRing, file *bytes.Buffer) (encryptedFileBuffer *bytes.Buffer, err error) {
+	pgpEncrypt, err := crypto.PGP().Encryption().
+		Recipients(keyRing).
+		SigningKey(oxPrivKey).New()
+	if err != nil {
+		return
+	}
+	encryptedFile, err := pgpEncrypt.Encrypt(file.Bytes())
+	if err != nil {
+		return
+	}
+	encryptedFileArmored, err := encryptedFile.ArmorBytes()
+	if err != nil {
+		return
+	}
+	encryptedFileBuffer = bytes.NewBuffer(encryptedFileArmored)
+	return
+}
 
 func legacyPGPEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, keyRing crypto.KeyRing, message string) (string, error) {
 	const statusOnline = "<status>Online</status>"
