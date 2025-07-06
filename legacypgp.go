@@ -57,6 +57,9 @@ func legacyPGPEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient stri
 	legacyPGPMsgBody.CreateText("This message is encrypted using XEP-0027 PGP encryption.")
 	legacyPGPMsgX := legacyPGPMsg.CreateElement("x")
 	legacyPGPMsgX.CreateAttr("xmlns", nsJabberEncrypted)
+	legacyPGPMsgEnc := legacyPGPMsg.CreateElement("encryption")
+	legacyPGPMsgEnc.CreateAttr("namespace", nsJabberEncrypted)
+	legacyPGPMsgEnc.CreateAttr("xmlns", nsEme)
 	pgpEncrypt, err := crypto.PGP().Encryption().
 		Recipients(&keyRing).
 		SigningKey(oxPrivKey).New()
