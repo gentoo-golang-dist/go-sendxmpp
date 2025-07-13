@@ -353,7 +353,6 @@ func main() {
 		log.Fatalf(("FAST: %s is requested, but we have a token for %s."), *flagSCRAMPinning, fast.Mechanism)
 	}
 
-	// Use ALPN
 	var tlsConfig tls.Config
 	if !*flagAnon {
 		tlsConfig.ServerName = user[strings.Index(user, "@")+1:]
@@ -364,6 +363,7 @@ func main() {
 		*flagSCRAMPinning = "ANONYMOUS"
 		slog.Info("setting SCRAM", "mechanism", *flagSCRAMPinning)
 	}
+	// Use ALPN
 	tlsConfig.NextProtos = append(tlsConfig.NextProtos, "xmpp-client")
 	slog.Info("setting TLS config:", "NextProtos", tlsConfig.NextProtos)
 	tlsConfig.InsecureSkipVerify = *flagSkipVerify
