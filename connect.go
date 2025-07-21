@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/xmppo/go-xmpp"        // BSD-3-Clause
+	"golang.org/x/net/idna"           // BSD-3-Clause
 	"salsa.debian.org/mdosch/xmppsrv" // BSD-2-Clause
 )
 
@@ -35,7 +36,11 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retryWait int, ret
 			if proxy == "" {
 				// Look up xmpp-client SRV records.
 				slog.Info("looking up client SRV records for", "server", server)
-				srvMixed, err := xmppsrv.LookupClient(server)
+				serverASCII, err := idna.ToASCII(server)
+				if err != nil {
+					return client, err
+				}
+				srvMixed, err := xmppsrv.LookupClient(serverASCII)
 				if len(srvMixed) > 0 && err == nil {
 					for _, adr := range srvMixed {
 						switch {
@@ -74,7 +79,7 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retryWait int, ret
 				}
 				// Look up hostmeta2 file.
 				slog.Info("looking up host meta 2 for", "server", server)
-				hm2, httpStatus, err := xmppsrv.LookupHostmeta2(server)
+				hm2, httpStatus, err := xmppsrv.LookupHostmeta2(serverASCII)
 				if httpStatus != 404 && err != nil {
 					for _, link := range hm2.Links {
 						if link.Rel == nsC2SdTLS {

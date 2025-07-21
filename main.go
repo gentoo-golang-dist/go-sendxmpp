@@ -24,6 +24,7 @@ import (
 	"github.com/ProtonMail/gopenpgp/v3/crypto"                  // MIT License
 	"github.com/pborman/getopt/v2"                              // BSD-3-Clause
 	"github.com/xmppo/go-xmpp"                                  // BSD-3-Clause
+	"golang.org/x/net/idna"                                     // BSD-3-Clause
 	"salsa.debian.org/mdosch/xmppsrv"                           // BSD-2-Clause
 )
 
@@ -355,10 +356,16 @@ func main() {
 
 	var tlsConfig tls.Config
 	if !*flagAnon {
-		tlsConfig.ServerName = user[strings.Index(user, "@")+1:]
+		tlsConfig.ServerName, err = idna.ToASCII(user[strings.Index(user, "@")+1:])
+		if err != nil {
+			log.Fatal(err)
+		}
 		slog.Info("setting TLS config:", "ServerName", tlsConfig.ServerName)
 	} else {
-		tlsConfig.ServerName = *flagUser
+		tlsConfig.ServerName, err = idna.ToASCII(*flagUser)
+		if err != nil {
+			log.Fatal(err)
+		}
 		slog.Info("setting TLS config:", "ServerName", tlsConfig.ServerName)
 		*flagSCRAMPinning = "ANONYMOUS"
 		slog.Info("setting SCRAM", "mechanism", *flagSCRAMPinning)
