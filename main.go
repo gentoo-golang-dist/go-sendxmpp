@@ -355,8 +355,9 @@ func main() {
 	}
 
 	var tlsConfig tls.Config
+	jserver := user[strings.Index(user, "@")+1:]
 	if !*flagAnon {
-		tlsConfig.ServerName, err = idna.ToASCII(user[strings.Index(user, "@")+1:])
+		tlsConfig.ServerName, err = idna.ToASCII(jserver)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -656,7 +657,7 @@ func main() {
 	if len(*flagHTTPUpload) != 0 && !*flagLegacyPGP {
 		slog.Info("http-upload:", "file", *flagHTTPUpload)
 		uploadMessages, err = httpUpload(client, iqc, disc, drc,
-			tlsConfig.ServerName, *flagHTTPUpload, timeout, nil, nil)
+			jserver, *flagHTTPUpload, timeout, nil, nil)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
@@ -944,7 +945,7 @@ func main() {
 				}
 			case len(*flagHTTPUpload) != 0 && *flagLegacyPGP:
 				uploadMessages, err = httpUpload(client, iqc, disc, drc,
-					tlsConfig.ServerName, *flagHTTPUpload, timeout, oxPrivKey, recipient.OxKeyRing)
+					jserver, *flagHTTPUpload, timeout, oxPrivKey, recipient.OxKeyRing)
 				if err != nil {
 					cancel()
 					closeAndExit(client, err)
