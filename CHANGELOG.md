@@ -1,6 +1,5 @@
 # Changelog
-## UNRELEASED
-
+## [v0.15.0-beta1] 2025-07-22
 ### Added
 - Add flag `--verbose` to show debug information.
 - Add flag `--recipients` to specify recipients by file.
