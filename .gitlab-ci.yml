@@ -3,7 +3,7 @@
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Go.gitlab-ci.yml
 
-image: golang:latest
+image: golang:bookworm-tip
 
 
 variables:
@@ -46,8 +46,9 @@ compile:
   only:
     - tags
   before_script:
-    - echo "deb https://deb.debian.org/debian/ stable-backports main" >> /etc/apt/sources.list
-    - apt-get -qq update && apt-get -qq install -y upx-ucl
+    - DEB_RELEASE=$(env -i bash -c '. /etc/os-release; echo $VERSION_CODENAME')
+    - echo "deb https://deb.debian.org/debian/ $DEB_RELEASE-backports main" >> /etc/apt/sources.list
+    - apt-get -qq update && apt-get -qq install -y upx-ucl || true
   script:
     - echo "${CI_JOB_ID}" > CI_JOB_ID.txt
     - env GOOS=linux GOARCH=amd64 go build -buildmode=pie -ldflags "-s -w -extldflags '-static'" -o $CI_PROJECT_DIR/linux-amd64/go-sendxmpp
