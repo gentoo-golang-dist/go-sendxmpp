@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta http-equiv='content-type' content='text/html;charset=utf8'>
-  <meta name='generator' content='Ronn-NG/v0.9.1 (http://github.com/apjanke/ronn-ng/tree/0.9.1)'>
+  <meta http-equiv='content-type' content='text/html;charset=utf-8'>
+  <meta name='generator' content='Ronn-NG/v0.10.1 (http://github.com/apjanke/ronn-ng/tree/0.10.1)'>
   <title>go-sendxmpp(1) - A tool to send messages to an XMPP contact or MUC.</title>
   <style type='text/css' media='all'>
   /* style: man */
@@ -137,9 +137,8 @@ to prevent downgrades by a man-in-the-middle attack.</dd>
 The use of legacy PGP is actually discouraged and only provided as a workaround for conversations users.
 If the existing key has no ID in the form of <code>xmpp:user@example.org</code>, it can be added by using the tool <em>sq</em>:
 
-    <p><code>
-  $ sq key userid add -u xmpp:user@example.org -Bo newkey.asc oldkey.asc`
- </code></p>
+    <pre><code>  $ sq key userid add -u xmpp:user@example.org -Bo newkey.asc oldkey.asc`
+</code></pre>
 
     <p>This key (<code>newkey.asc</code> in the <em>sq</em> example) can than be imported by using <code>--ox-import-privkey</code>.
   Please note that this will store the secret key at <code>~/.local/share/go-sendxmpp/user_at_example_org/oxprivkey</code>.
@@ -243,7 +242,7 @@ to prevent downgrade attacks (needs server support and requires a SCRAM authenti
 <dd>Use direct TLS.</dd>
 <dt>
 <code>--tls-version</code>=[<var>value</var>]</dt>
-<dd>Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2), 13 (TLSv1.3) (Default: 12)</dd>
+<dd>Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2), 13 (TLSv1.3) (Default: 13)</dd>
 <dt>
 <code>-u</code>, <code>--username</code>=[<var>value</var>]</dt>
 <dd>Username for XMPP account (JID).</dd>
@@ -263,9 +262,8 @@ to prevent downgrade attacks (needs server support and requires a SCRAM authenti
 and there is no guarantee that there won't be any connections not using the proxy although it didn't happen during
 testing.</p>
 
-<p><code>
-HTTP_PROXY="socks5://127.0.0.1:9050" go-sendxmpp --http-upload file.txt user@example.org
-</code></p>
+<pre><code>HTTP_PROXY="socks5://127.0.0.1:9050" go-sendxmpp --http-upload file.txt user@example.org
+</code></pre>
 
 <h2 id="TIPS">TIPS</h2>
 
@@ -277,9 +275,8 @@ root sudo can be used.</p>
 
 <p>In this example there is a user <strong>sendxmpp</strong> with a go-sendxmpp config in its <code>$HOME</code>:</p>
 
-<p><code>
-# command-that-requires-root|sudo -H -u sendxmpp go-sendxmpp me@example.org
-</code></p>
+<pre><code># command-that-requires-root|sudo -H -u sendxmpp go-sendxmpp me@example.org
+</code></pre>
 
 <h2 id="SHELL-COMPLETIONS">SHELL COMPLETIONS</h2>
 
@@ -291,17 +288,15 @@ good enough.</p>
 
 <p>Just place the following in your <code>~/.zshrc</code>:</p>
 
-<p><code>
-compdef _gnu_generic go-sendxmpp
-</code></p>
+<pre><code>compdef _gnu_generic go-sendxmpp
+</code></pre>
 
 <h3 id="FISH">FISH</h3>
 
 <p>There are no shell completions yet, but FISH can generate them from the man page with following command:</p>
 
-<p><code>
-fish_update_completions
-</code></p>
+<pre><code>fish_update_completions
+</code></pre>
 
 <h2 id="CHAT">CHAT</h2>
 
@@ -326,7 +321,7 @@ License: BSD 2-clause License</p>
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>
-    <li class='tc'>June 2025</li>
+    <li class='tc'>August 2025</li>
     <li class='tr'>go-sendxmpp(1)</li>
   </ol>
 

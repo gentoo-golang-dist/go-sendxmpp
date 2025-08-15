@@ -1,5 +1,5 @@
 # Changelog
-## [v0.15.0-beta1] 2025-07-22
+## [UNRELEASED]
 ### Added
 - Add flag `--verbose` to show debug information.
 - Add flag `--recipients` to specify recipients by file.
@@ -14,6 +14,7 @@
 - Don't try to connect to other SRV record targets if error contains 'auth-failure'.
 - Remove support for old SSDP version (via go-xmpp v0.2.15).
 - Http-upload: Stop checking other disco items after finding upload component.
+- Increase default TLS version to 1.3.
 
 ## [v0.14.1] 2025-01-24
 ### Changed

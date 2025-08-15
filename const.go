@@ -18,7 +18,7 @@ const (
 	defaultRSABits         = 4096
 	defaultShortIDBytes    = 4
 	defaultTimeout         = 10
-	defaultTLSMinVersion   = 12
+	defaultTLSMinVersion   = 13
 	defaultTLS10           = 10
 	defaultTLS11           = 11
 	defaultTLS12           = 12

@@ -173,7 +173,7 @@ Connection timeout in seconds. (Default: 10)
 Use direct TLS.
 
 * `--tls-version`=[<value>]:
-Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2), 13 (TLSv1.3) (Default: 12)
+Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2), 13 (TLSv1.3) (Default: 13)
 
 * `-u`, `--username`=[<value>]:
 Username for XMPP account (JID).
