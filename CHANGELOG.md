@@ -1,4 +1,6 @@
 # Changelog
+## UNRELEASED
+
 ## [v0.15.0] 2025-08-18
 ### Added
 - Add flag `--verbose` to show debug information.
