@@ -32,7 +32,7 @@ format:
   before_script:
     - DEB_RELEASE=$(env -i bash -c '. /etc/os-release; echo $VERSION_CODENAME')
     - echo "deb https://deb.debian.org/debian/ $DEB_RELEASE-backports main" >> /etc/apt/sources.list
-    - apt -qq update; apt -qq install codespell
+    - apt -qq update; apt -qq install -y codespell
   script:
     - go fmt $(go list ./... | grep -v /vendor/)
     - go vet $(go list ./... | grep -v /vendor/)
