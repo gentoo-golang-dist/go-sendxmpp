@@ -34,7 +34,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 	slog.Info("http-upload: querying disco items", "server", jserver)
 	discoItems, err := getDiscoItems(client, disc, jserver)
 	if err != nil {
-		return
+		return urls, err
 	}
 
 	// Check the services reported by disco#items for the http upload service

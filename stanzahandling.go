@@ -28,7 +28,7 @@ func getDiscoInfo(client *xmpp.Client, drc chan xmpp.DiscoResult, target string)
 	_, err = client.RawInformation(client.JID(), target, id, "get",
 		fmt.Sprintf("<query xmlns='%s'/>", nsDiscoInfo))
 	if err != nil {
-		return
+		return dr, err
 	}
 	select {
 	case dr = <-c:
@@ -37,7 +37,7 @@ func getDiscoInfo(client *xmpp.Client, drc chan xmpp.DiscoResult, target string)
 		slog.Info("stanzahandling: requesting disco info: timeout")
 		return dr, fmt.Errorf("get disco info: %s didn't reply to disco info request", target)
 	}
-	return
+	return dr, err
 }
 
 func getDr(jid string, c chan xmpp.DiscoResult, drc chan xmpp.DiscoResult) {
@@ -56,7 +56,7 @@ func getDiscoItems(client *xmpp.Client, disc chan xmpp.DiscoItems, target string
 	_, err = client.RawInformation(client.JID(), target, id, "get",
 		fmt.Sprintf("<query xmlns='%s'/>", nsDiscoItems))
 	if err != nil {
-		return
+		return dis, err
 	}
 	select {
 	case dis = <-c:
@@ -65,7 +65,7 @@ func getDiscoItems(client *xmpp.Client, disc chan xmpp.DiscoItems, target string
 		slog.Info("stanzahandling: requesting disco items: timeout")
 		return dis, fmt.Errorf("get disco items: %s didn't reply to disco items request", target)
 	}
-	return
+	return dis, err
 }
 
 func getDis(jid string, c chan xmpp.DiscoItems, disc chan xmpp.DiscoItems) {

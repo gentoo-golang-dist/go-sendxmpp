@@ -124,7 +124,7 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retryWait int, ret
 		slog.Info("connecting to", "host", options.Host)
 		client, err = options.NewClient()
 		if err == nil {
-			return
+			return client, err
 		}
 		if retryWait == 0 {
 			slog.Info("giving up trying to connect…")

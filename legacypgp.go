@@ -22,18 +22,18 @@ func legacyPGPEncryptFile(oxPrivKey *crypto.Key, keyRing *crypto.KeyRing, file *
 		Recipients(keyRing).
 		SigningKey(oxPrivKey).New()
 	if err != nil {
-		return
+		return encryptedFileBuffer, err
 	}
 	encryptedFile, err := pgpEncrypt.Encrypt(file.Bytes())
 	if err != nil {
-		return
+		return encryptedFileBuffer, err
 	}
 	encryptedFileArmored, err := encryptedFile.ArmorBytes()
 	if err != nil {
-		return
+		return encryptedFileBuffer, err
 	}
 	encryptedFileBuffer = bytes.NewBuffer(encryptedFileArmored)
-	return
+	return encryptedFileBuffer, err
 }
 
 func legacyPGPEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, keyRing crypto.KeyRing, message string) (string, error) {
