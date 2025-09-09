@@ -12,7 +12,7 @@ require (
 	github.com/pborman/getopt/v2 v2.1.0
 	github.com/xmppo/go-xmpp v0.2.17
 	golang.org/x/crypto v0.42.0
-	golang.org/x/net v0.43.0
+	golang.org/x/net v0.44.0
 	salsa.debian.org/mdosch/xmppsrv v0.3.3
 )
 
