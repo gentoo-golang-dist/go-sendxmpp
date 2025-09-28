@@ -41,7 +41,10 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 	for _, r := range discoItems.Items {
 		slog.Info("http-upload: querying disco info", "disco-item", r.Jid)
 		// Don't check error as it seems some components in the wild do not reply.
-		discoResult, _ := getDiscoInfo(client, drc, r.Jid)
+		discoResult, err := getDiscoInfo(client, drc, r.Jid)
+		if err != nil {
+			continue
+		}
 		slog.Info("http-upload: checking identities for type = \"file\" and category = \"store\"")
 		for _, identity := range discoResult.Identities {
 			if identity.Type == "file" &&
