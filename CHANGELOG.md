@@ -1,5 +1,7 @@
 # Changelog
 ## UNRELEASED
+### Changed
+- HTTP upload: Ignore timeouts on disco IQs as some components do not reply.
 
 ## [v0.15.0] 2025-08-18
 ### Added
