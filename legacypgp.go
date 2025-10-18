@@ -49,9 +49,11 @@ func legacyPGPEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient stri
 			_ = keyRing.AddKey(ownKey)
 		}
 	}
+	id := getID()
 	legacyPGP := etree.NewDocument()
 	legacyPGP.WriteSettings.AttrSingleQuote = true
 	legacyPGPMsg := legacyPGP.CreateElement("message")
+	legacyPGPMsg.CreateAttr("id", id)
 	legacyPGPMsg.CreateAttr("to", recipient)
 	legacyPGPMsgBody := legacyPGPMsg.CreateElement("body")
 	legacyPGPMsgBody.CreateText("This message is encrypted using XEP-0027 PGP encryption.")
@@ -60,6 +62,9 @@ func legacyPGPEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient stri
 	legacyPGPMsgEnc := legacyPGPMsg.CreateElement("encryption")
 	legacyPGPMsgEnc.CreateAttr("namespace", nsJabberEncrypted)
 	legacyPGPMsgEnc.CreateAttr("xmlns", nsEme)
+	legacyPGPMsgOrigID := legacyPGP.CreateElement("origin-id")
+	legacyPGPMsgOrigID.CreateAttr("xmlns", nsSid)
+	legacyPGPMsgOrigID.CreateAttr("id", id)
 	pgpEncrypt, err := crypto.PGP().Encryption().
 		Recipients(&keyRing).
 		SigningKey(oxPrivKey).New()

@@ -1,5 +1,8 @@
 # Changelog
 ## UNRELEASED
+### Added
+- Add XEP-0359 Origin-ID to messages (requires go-xmpp >= v0.2.18).
+
 ### Changed
 - HTTP upload: Ignore timeouts on disco IQs as some components do not reply.
 

@@ -818,11 +818,12 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, key
 	if err != nil {
 		return strError, fmt.Errorf("ox: encrypt: failed to create pgp message: %w", err)
 	}
+	id := getID()
 	om := etree.NewDocument()
 	om.WriteSettings.AttrSingleQuote = true
 	omMessage := om.CreateElement("message")
 	omMessage.CreateAttr("to", recipient)
-	omMessage.CreateAttr("id", getID())
+	omMessage.CreateAttr("id", id)
 	omMessageStore := omMessage.CreateElement("store")
 	omMessageStore.CreateAttr("xmlns", nsHints)
 	omMessageEme := omMessage.CreateElement("encryption")
@@ -833,6 +834,9 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, key
 	omMessageOpgp.CreateText(base64.StdEncoding.EncodeToString(pgpMessage.Bytes()))
 	omMessageBody := omMessage.CreateElement("body")
 	omMessageBody.CreateText(oxAltBody)
+	omMessageOrigID := omMessage.CreateElement("origin-id")
+	omMessageOrigID.CreateAttr("xmlns", nsSid)
+	omMessageOrigID.CreateAttr("id", id)
 	oms, err := om.WriteToString()
 	if err != nil {
 		return strError, fmt.Errorf("ox: encrypt: failed to create xml for ox message: %w", err)
