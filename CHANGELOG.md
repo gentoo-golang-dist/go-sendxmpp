@@ -1,5 +1,5 @@
 # Changelog
-## UNRELEASED
+## [v0.15.1] 2025-10-18
 ### Added
 - Add XEP-0359 Origin-ID to messages (requires go-xmpp >= v0.2.18).
 
