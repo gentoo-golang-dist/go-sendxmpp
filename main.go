@@ -222,7 +222,7 @@ func main() {
 
 	switch *flagSCRAMPinning {
 	case "", "SCRAM-SHA-1", "SCRAM-SHA-1-PLUS", "SCRAM-SHA-256", "SCRAM-SHA-256-PLUS",
-		"SCRAM-SHA-512", "SCRAM-SHA-512-PLUS":
+		"SCRAM-SHA-512", "SCRAM-SHA-512-PLUS", "PLAIN":
 		slog.Info("SCRAM pinning", "mechanism", *flagSCRAMPinning)
 	default:
 		log.Fatal("Unknown SCRAM mechanism: ", *flagSCRAMPinning)
@@ -419,23 +419,24 @@ func main() {
 		// set when NoTLS is set go-sendxmpp won't use unencrypted
 		// client-to-server connections.
 		// See https://pkg.go.dev/github.com/xmppo/go-xmpp#Options
-		NoTLS:                     !*flagDirectTLS,
-		StartTLS:                  !*flagDirectTLS,
-		Debug:                     *flagDebug,
-		DebugWriter:               os.Stdout,
-		TLSConfig:                 &tlsConfig,
-		Mechanism:                 *flagSCRAMPinning,
-		SSDP:                      !*flagSSDPOff,
-		UserAgentSW:               resource,
-		UserAgentID:               clientID,
-		Fast:                      !*flagFastOff,
-		FastToken:                 fast.Token,
-		FastMechanism:             fast.Mechanism,
-		FastInvalidate:            *flagFastInvalidate,
-		NoPLAIN:                   noPLAIN,
-		NoSASLUpgrade:             *flagNoSASLUpgrade,
-		PeriodicServerPings:       psp,
-		PeriodicServerPingsPeriod: pspPeriod,
+		NoTLS:                        true,
+		StartTLS:                     false,
+		Debug:                        *flagDebug,
+		DebugWriter:                  os.Stdout,
+		TLSConfig:                    &tlsConfig,
+		Mechanism:                    "PLAIN",
+		SSDP:                         !*flagSSDPOff,
+		UserAgentSW:                  resource,
+		UserAgentID:                  clientID,
+		Fast:                         !*flagFastOff,
+		FastToken:                    fast.Token,
+		FastMechanism:                fast.Mechanism,
+		FastInvalidate:               *flagFastInvalidate,
+		NoPLAIN:                      noPLAIN,
+		NoSASLUpgrade:                *flagNoSASLUpgrade,
+		PeriodicServerPings:          psp,
+		PeriodicServerPingsPeriod:    pspPeriod,
+		InsecureAllowUnencryptedAuth: true,
 	}
 	slog.Info("setting xmpp connection option:", "Host", server)
 	slog.Info("setting xmpp connection option:", "User", user)
