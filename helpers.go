@@ -266,7 +266,11 @@ func getRpad(messageLength int) string {
 }
 
 func getID() string {
-	return uuid.NewString()
+	id, err := uuid.NewV7()
+	if err != nil {
+		log.Fatal(err)
+	}
+	return id.String()
 }
 
 func getShortID() string {
