@@ -1,5 +1,7 @@
 # Changelog
 ## UNRELEASED
+### Changed
+- Use UUIDv7 instead of UUIDv4 for stanza IDs (requires go-xmpp >= v0.2.19).
 
 ## [v0.15.1] 2025-10-18
 ### Added
