@@ -213,7 +213,7 @@ func main() {
 		slog.Info("checking if OS user is root")
 		if currUser.Username == "root" {
 			fmt.Println("WARNING: It seems you are running go-sendxmpp as root user.\n" +
-				"This is is not recommended as go-sendxmpp does not require root " +
+				"This is not recommended as go-sendxmpp does not require root " +
 				"privileges. Please consider using a less privileged user. For an " +
 				"example how to do this with sudo please consult the manpage chapter " +
 				"TIPS.")
