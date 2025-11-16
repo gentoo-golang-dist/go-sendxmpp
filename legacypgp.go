@@ -62,7 +62,7 @@ func legacyPGPEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient stri
 	legacyPGPMsgEnc := legacyPGPMsg.CreateElement("encryption")
 	legacyPGPMsgEnc.CreateAttr("namespace", nsJabberEncrypted)
 	legacyPGPMsgEnc.CreateAttr("xmlns", nsEme)
-	legacyPGPMsgOrigID := legacyPGP.CreateElement("origin-id")
+	legacyPGPMsgOrigID := legacyPGPMsg.CreateElement("origin-id")
 	legacyPGPMsgOrigID.CreateAttr("xmlns", nsSid)
 	legacyPGPMsgOrigID.CreateAttr("id", id)
 	pgpEncrypt, err := crypto.PGP().Encryption().
