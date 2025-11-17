@@ -186,6 +186,8 @@ func main() {
 	case len(*flagHTTPUpload) != 0 && *flagMessageFile != "":
 		log.Fatal("You can't send a message while using" +
 			" http upload.")
+	case *flagOx && *flagLegacyPGP:
+		log.Fatal("Ox and legacy PGP can't be used simultaneously.")
 	case (*flagOx || *flagLegacyPGP) && *flagOOBFile != "":
 		log.Fatal("No encryption possible for OOB data.")
 	case (*flagOx || *flagLegacyPGP) && *flagHeadline:
