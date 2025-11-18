@@ -87,6 +87,8 @@ linters:
         # Exclude todo and fixme comments.
         - "^fixme:"
         - "^todo:"
+        - "^BSD-3-Clause"
+        - "^BSD-2-Clause"
       period: true
       capital: false
     godox:
@@ -94,32 +96,14 @@ linters:
         - FIXME
     gosec: # go-fucking-sic
       excludes:
-        # Боже, как же вы затрахали своей крипто-ебучкой, наркоманы хреновы!
-        - G405 # Detect the usage of DES or RC4
-        - G406 # Detect the usage of MD4 or RIPEMD160
-        # Оно не используется для повышения безопасности или каких-то таких секъюрных вещей, оно используется для выборки
-        # произвольного элемента из массива, так что ИДИ НАХУЙ с этой проверкой и не еби мозги липовой безопасностью.
-        - G404 # Insecure random number source (rand)
-        - G501 # Import blocklist: crypto/md5
-        - G502 # Import blocklist: crypto/des
-        - G503 # Import blocklist: crypto/rc4
-        - G504 # Import blocklist: net/http/cgi
-        - G505 # Import blocklist: crypto/sha1
-        - G506 # Import blocklist: golang.org/x/crypto/md4
-        - G507 # Import blocklist: golang.org/x/crypto/ripemd160
+        - G402
       config:
         global:
           audit: true
-          # Ваша сраная паранойя при создании файлов и каталогов мешает нормальной работе сервисов. Группы придуманы для
-          # удобства, группе удобно давать право чтения. Поэтому идите нахуй со своими ограничениями на чтение для
-          # группы, "безопасные" клоуны.
-          G301: "0755"
-          G306: "0644"
     govet:
       disable-all: false
       enable-all: true
       disable:
-        - shadow
     grouper:
       # Require the use of a single global 'const' declaration only.
       # Default: false

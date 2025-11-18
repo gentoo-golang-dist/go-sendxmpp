@@ -28,8 +28,9 @@ import (
 
 type prettyLogger struct{}
 
-func (pl prettyLogger) Write(bytes []byte) (int, error) {
-	return fmt.Print(time.Now().Format("2006-01-02 15:04:05 ") + string(bytes))
+// Write is overwritten to have prettier logging with sane date format.
+func (pl prettyLogger) Write(data []byte) (int, error) {
+	return fmt.Print(time.Now().Format("2006-01-02 15:04:05 ") + string(data))
 }
 
 func validUTF8(s string) string {
@@ -189,7 +190,7 @@ func getClientID(jid string) (string, error) {
 		} else {
 			_ = file.Chmod(os.FileMode(defaultFileRightsWin))
 		}
-		_, err = file.Write([]byte(clientID))
+		_, err = file.WriteString(clientID)
 		if err != nil {
 			return strEmpty, fmt.Errorf("get client id: failed to write client id file: %w", err)
 		}

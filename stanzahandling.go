@@ -2,12 +2,14 @@
 // Use of this source code is governed by the BSD-2-clause
 // license that can be found in the LICENSE file.
 
-// TODO: Add logging.
 package main
+
+// TODO: Add logging.
 
 import (
 	"context"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -145,13 +147,13 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 		case <-ctx.Done():
 			return
 		case err := <-e:
-			switch err {
-			case io.EOF, io.ErrUnexpectedEOF:
+			switch {
+			case errors.Is(err, io.EOF), errors.Is(err, io.ErrUnexpectedEOF):
 				return
-			case nil:
+			case err == nil:
 				continue
 			default:
-				closeAndExit(client, fmt.Errorf("receive stanzas: %v", err))
+				closeAndExit(client, fmt.Errorf("receive stanzas: %w", err))
 				return
 			}
 		case received = <-r:

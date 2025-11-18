@@ -2,11 +2,13 @@
 // Use of this source code is governed by the BSD-2-clause
 // license that can be found in the LICENSE file.
 
-// TODO: Add more logging
 package main
+
+// TODO: Add more logging
 
 import (
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -425,7 +427,7 @@ func oxGetPrivKeyLoc(jid string) (string, error) {
 		slog.Info("ox: get private key location: checking if directory is empty")
 		_, err = dir.ReadDir(1)
 		// Delete old data dir if empty.
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			slog.Info("ox: get private key location: trying to delete empty", "folder", oldDataDir)
 			err = os.Remove(oldDataDir)
 			if err != nil {
@@ -502,7 +504,7 @@ func oxStoreKey(location string, key string) error {
 		_ = file.Chmod(os.FileMode(defaultFileRightsWin))
 	}
 	slog.Info("ox: storing key: writing key to file")
-	_, err = file.Write([]byte(key))
+	_, err = file.WriteString(key)
 	if err != nil {
 		return fmt.Errorf("ox: store key: failed to write key to file: %w", err)
 	}

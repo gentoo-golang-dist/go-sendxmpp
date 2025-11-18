@@ -8,6 +8,7 @@ import (
 	"bufio"
 	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -75,7 +76,7 @@ func readFileByLine(filePath string) (string, error) {
 	}
 
 	if err = scanner.Err(); err != nil {
-		if err != io.EOF {
+		if !errors.Is(err, io.EOF) {
 			return "", fmt.Errorf("read file by line: %w", err)
 		}
 	}
@@ -278,7 +279,7 @@ func main() {
 		slog.Info("config", "alias", config.alias)
 		if config.port != "" {
 			slog.Info("config", "port", config.port)
-			server = net.JoinHostPort(server, fmt.Sprint(config.port))
+			server = net.JoinHostPort(server, config.port)
 			slog.Info("setting", "server", server)
 		}
 	}
@@ -488,7 +489,7 @@ func main() {
 		}
 
 		if err := scanner.Err(); err != nil {
-			if err != io.EOF {
+			if !errors.Is(err, io.EOF) {
 				log.Fatal(err)
 			}
 		}
@@ -510,7 +511,7 @@ func main() {
 	client, err := connect(options, *flagDirectTLS, *flagAnon, *flagRetryConnect, *flagRetryConnectMax)
 	if err != nil {
 		if fast.Token != "" {
-			log.Fatal(fmt.Errorf("could not connect using FAST authentication: %v", err))
+			log.Fatal(fmt.Errorf("could not connect using FAST authentication: %w", err))
 		} else {
 			log.Fatal(err)
 		}

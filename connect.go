@@ -82,21 +82,23 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retryWait int, ret
 				hm2, httpStatus, err := xmppsrv.LookupHostmeta2(serverASCII)
 				if httpStatus != 404 && err != nil {
 					for _, link := range hm2.Links {
-						if link.Rel == nsC2SdTLS {
-							options.NoTLS = false
-							options.StartTLS = false
-							slog.Info("setting xmpp connection option:", "NoTLS", options.NoTLS)
-							slog.Info("setting xmpp connection option:", "StartTLS", options.StartTLS)
-							options.Host = net.JoinHostPort(link.Sni, fmt.Sprint(link.Port))
-							// Connect to server
-							slog.Info("connecting to", "host", options.Host)
-							client, err = options.NewClient()
-							if err == nil || strings.Contains(err.Error(), "not-authorized") {
-								// Don't try to connect on other port if error contains
-								// "not-authorized".
-								return client, err
-							}
+						if link.Rel != nsC2SdTLS {
+							continue
 						}
+						options.NoTLS = false
+						options.StartTLS = false
+						slog.Info("setting xmpp connection option:", "NoTLS", options.NoTLS)
+						slog.Info("setting xmpp connection option:", "StartTLS", options.StartTLS)
+						options.Host = net.JoinHostPort(link.Sni, fmt.Sprint(link.Port))
+						// Connect to server
+						slog.Info("connecting to", "host", options.Host)
+						client, err = options.NewClient()
+						if err == nil || strings.Contains(err.Error(), "not-authorized") {
+							// Don't try to connect on other port if error contains
+							// "not-authorized".
+							return client, err
+						}
+
 					}
 				}
 			}
@@ -124,7 +126,7 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retryWait int, ret
 		slog.Info("connecting to", "host", options.Host)
 		client, err = options.NewClient()
 		if err == nil {
-			return client, err
+			return client, nil
 		}
 		if retryWait == 0 {
 			slog.Info("giving up trying to connect…")
@@ -140,5 +142,5 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retryWait int, ret
 		time.Sleep(sleepDuration)
 		slog.Info("connecting to server:", "retry", i)
 	}
-	return client, fmt.Errorf("connect: failed to connect to server: %v", err)
+	return client, fmt.Errorf("connect: failed to connect to server: %w", err)
 }
