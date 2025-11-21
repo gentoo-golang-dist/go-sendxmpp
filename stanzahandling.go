@@ -151,7 +151,7 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 			case nil:
 				continue
 			default:
-				closeAndExit(client, fmt.Errorf("receive stanzas: %v", err))
+				closeAndExit(client, fmt.Errorf("receive stanzas: %w", err))
 				return
 			}
 		case received = <-r:

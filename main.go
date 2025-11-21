@@ -510,7 +510,7 @@ func main() {
 	client, err := connect(options, *flagDirectTLS, *flagAnon, *flagRetryConnect, *flagRetryConnectMax)
 	if err != nil {
 		if fast.Token != "" {
-			log.Fatal(fmt.Errorf("could not connect using FAST authentication: %v", err))
+			log.Fatal(fmt.Errorf("could not connect using FAST authentication: %w", err))
 		} else {
 			log.Fatal(err)
 		}
@@ -566,7 +566,7 @@ func main() {
 			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, r)
 			if err != nil {
 				re.OxKeyRing = nil
-				fmt.Printf("ox: error fetching key for %s: %v\n", r, err)
+				fmt.Printf("ox: error fetching key for %s: %w\n", r, err)
 				failure = err
 			}
 		}
@@ -711,7 +711,7 @@ func main() {
 				_, err = client.JoinMUCNoHistory(recipient.Jid, alias)
 			}
 			if err != nil {
-				fmt.Printf("Could not join MUC %s: %v\n", recipient.Jid, err)
+				fmt.Printf("Could not join MUC %s: %w\n", recipient.Jid, err)
 				failure = err
 			}
 			select {
@@ -791,7 +791,7 @@ func main() {
 						cryptMessage, err = oxEncrypt(client, oxPrivKey,
 							recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
 						if err != nil {
-							fmt.Printf("ox: couldn't encrypt to %s: %v\n",
+							fmt.Printf("ox: couldn't encrypt to %s: %w\n",
 								recipient.Jid, err)
 							failure = err
 							continue
@@ -801,7 +801,7 @@ func main() {
 						cryptMessage, err = legacyPGPEncrypt(client, oxPrivKey,
 							recipient.Jid, *recipient.OxKeyRing, message)
 						if err != nil {
-							fmt.Printf("legacy PGP: couldn't encrypt to %s: %v\n",
+							fmt.Printf("legacy PGP: couldn't encrypt to %s: %w\n",
 								recipient.Jid, err)
 							failure = err
 							continue
@@ -1001,7 +1001,7 @@ func main() {
 					cryptMessage, err = oxEncrypt(client, oxPrivKey,
 						recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
 					if err != nil {
-						fmt.Printf("ox: couldn't encrypt to %s: %v\n",
+						fmt.Printf("ox: couldn't encrypt to %s: %w\n",
 							recipient.Jid, err)
 						failure = err
 						continue
@@ -1011,7 +1011,7 @@ func main() {
 					cryptMessage, err = legacyPGPEncrypt(client, oxPrivKey,
 						recipient.Jid, *recipient.OxKeyRing, message)
 					if err != nil {
-						fmt.Printf("legacy PGP: couldn't encrypt to %s: %v\n",
+						fmt.Printf("legacy PGP: couldn't encrypt to %s: %w\n",
 							recipient.Jid, err)
 						failure = err
 						continue

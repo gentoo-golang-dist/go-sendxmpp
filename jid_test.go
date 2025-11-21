@@ -9,7 +9,7 @@ func TestMarshalJID(t *testing.T) {
 	for _, jid := range jids {
 		marshalledJid, err := MarshalJID(jid)
 		if err != nil {
-			t.Errorf("Failed to marshal JID: %v", err)
+			t.Errorf("Failed to marshal JID: %w", err)
 		}
 		if marshalledJid != "user@example.com" {
 			t.Errorf("Expected 'user@example.com', got '%s'", marshalledJid)

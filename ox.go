@@ -429,7 +429,7 @@ func oxGetPrivKeyLoc(jid string) (string, error) {
 			slog.Info("ox: get private key location: trying to delete empty", "folder", oldDataDir)
 			err = os.Remove(oldDataDir)
 			if err != nil {
-				fmt.Printf("oxGetPrivKeyLoc: failed to delete old private key location: %v\n", err)
+				fmt.Printf("oxGetPrivKeyLoc: failed to delete old private key location: %w\n", err)
 			}
 		}
 	}
