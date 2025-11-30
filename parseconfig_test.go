@@ -30,7 +30,7 @@ func TestParseConfig(t *testing.T) {
 	// Test good config.
 	cfg, err := parseConfig("testdata/config001")
 	if err != nil {
-		t.Fatalf("Failed to parse config: %w", err)
+		t.Fatalf("Failed to parse config: %v", err)
 	}
 	if cfg.username != "user@example.com" {
 		t.Errorf("Expected username 'user@example.com', got '%s'", cfg.username)
@@ -55,14 +55,14 @@ func TestParseConfig(t *testing.T) {
 			t.Fatalf("Expected an error, got nil")
 		}
 		if !strings.Contains(err.Error(), "parse config: wrong permissions") {
-			t.Errorf("unexpected error message: got %w", err)
+			t.Errorf("unexpected error message: got %v", err)
 		}
 	}
 
 	// Legacy sendxmpp formats.
 	cfg, err = parseConfig("testdata/config003")
 	if err != nil {
-		t.Fatalf("Failed to parse config: %w", err)
+		t.Fatalf("Failed to parse config: %v", err)
 	}
 	if cfg.username != "user@example.com" {
 		t.Errorf("Expected username 'user@example.com', got '%s'", cfg.username)
@@ -75,7 +75,7 @@ func TestParseConfig(t *testing.T) {
 	}
 	cfg, err = parseConfig("testdata/config004")
 	if err != nil {
-		t.Fatalf("Failed to parse config: %w", err)
+		t.Fatalf("Failed to parse config: %v", err)
 	}
 	if cfg.username != "user@example.com" {
 		t.Errorf("Expected username 'user@example.com', got '%s'", cfg.username)
