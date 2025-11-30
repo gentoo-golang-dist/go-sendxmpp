@@ -438,6 +438,10 @@ func main() {
 		NoSASLUpgrade:             *flagNoSASLUpgrade,
 		PeriodicServerPings:       psp,
 		PeriodicServerPingsPeriod: pspPeriod,
+		ReportSoftwareVersion: true,
+		SoftwareName: "go-sendxmpp",
+		SoftwareVersion: version,
+		ReportSoftwareOS: true,
 	}
 	slog.Info("setting xmpp connection option:", "Host", server)
 	slog.Info("setting xmpp connection option:", "User", user)
