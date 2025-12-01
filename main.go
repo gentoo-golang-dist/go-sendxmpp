@@ -945,10 +945,9 @@ func main() {
 			case len(*flagHTTPUpload) != 0 && !*flagLegacyPGP:
 				for _, message = range uploadMessages {
 					slog.Info("sending http-upload message:", "file", message, "JID", recipient.Jid)
-					_, err = client.Send(xmpp.Chat{
+					_, err = client.SendOOB(xmpp.Chat{
 						Remote: recipient.Jid,
-						Type:   msgType, Ooburl: message, Text: message,
-						Subject: *flagSubject,
+						Type:   msgType, Ooburl: message, Subject: *flagSubject,
 					})
 					if err != nil {
 						fmt.Println("Couldn't send message to",
@@ -964,10 +963,9 @@ func main() {
 				}
 				for _, message = range uploadMessages {
 					slog.Info("sending legacy pgp http-upload message:", "file", message, "JID", recipient.Jid)
-					_, err = client.Send(xmpp.Chat{
+					_, err = client.SendOOB(xmpp.Chat{
 						Remote: recipient.Jid,
-						Type:   msgType, Ooburl: message, Text: message,
-						Subject: *flagSubject,
+						Type:   msgType, Ooburl: message, Subject: *flagSubject,
 					})
 					if err != nil {
 						fmt.Println("Couldn't send message to",
@@ -978,17 +976,10 @@ func main() {
 			// (Hopefully) temporary workaround due to go-xmpp choking on URL encoding.
 			// Once this is fixed in the lib the http-upload case above can be reused.
 			case *flagOOBFile != "":
-				var msg string
-				if *flagSubject != "" {
-					msg = fmt.Sprintf("<message to='%s' type='%s'><subject>%s</subject><body>%s</body><x xmlns='jabber:x:oob'><url>%s</url></x></message>",
-						recipient.Jid, msgType, *flagSubject, message, message)
-					slog.Info("sending OOB message:", "uri", message, "subject", *flagSubject, "JID", recipient.Jid)
-				} else {
-					msg = fmt.Sprintf("<message to='%s' type='%s'><body>%s</body><x xmlns='jabber:x:oob'><url>%s</url></x></message>",
-						recipient.Jid, msgType, message, message)
-					slog.Info("sending OOB message:", "uri", message, "JID", recipient.Jid)
-				}
-				_, err = client.SendOrg(msg)
+				_, err = client.SendOOB(xmpp.Chat{
+					Remote: recipient.Jid,
+					Type:   msgType, Ooburl: message, Subject: *flagSubject,
+				})
 				if err != nil {
 					fmt.Println("Couldn't send message to",
 						recipient.Jid)
