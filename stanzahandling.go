@@ -201,7 +201,6 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 		case xmpp.DiscoResult:
 			drc <- v
 		case xmpp.Slot:
-			println("!!!! Type Slot !!!")
 			slc <- v
 		case xmpp.IQ:
 			switch v.Type {
