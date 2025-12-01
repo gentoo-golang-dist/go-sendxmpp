@@ -22,7 +22,7 @@ import (
 func getDiscoInfo(client *xmpp.Client, drc chan xmpp.DiscoResult, target string) (dr xmpp.DiscoResult, err error) {
 	id := getID()
 	c := make(chan xmpp.DiscoResult, defaultBufferSize)
-	go getDr(target, c, drc)
+	go getDr(c, drc)
 	slog.Info("stanzahandling: requesting disco info")
 	_, err = client.RawInformation(client.JID(), target, id, "get",
 		fmt.Sprintf("<query xmlns='%s'/>", nsDiscoInfo))
@@ -39,10 +39,34 @@ func getDiscoInfo(client *xmpp.Client, drc chan xmpp.DiscoResult, target string)
 	return dr, err
 }
 
-func getDr(jid string, c chan xmpp.DiscoResult, drc chan xmpp.DiscoResult) {
+func getDr(c chan xmpp.DiscoResult, drc chan xmpp.DiscoResult) {
 	for {
 		dr := <-drc
 		c <- dr
+		return
+	}
+}
+
+func getSlot(client *xmpp.Client, slc chan xmpp.Slot, target, fileName, fileSize, mimeType string) (sl xmpp.Slot, err error) {
+	id := getID()
+	c := make(chan xmpp.Slot, defaultBufferSize)
+	go getSl(c, slc)
+	slog.Info("stanzahandling: requesting upload slot")
+	// TODO: Send slot request stanza
+	select {
+	case sl = <-c:
+		slog.Info("stanzahandling: requesting upload slot: received reply")
+	case <-time.After(60 * time.Second):
+		slog.Info("stanzahandling: requesting upload slot: timeout")
+		return sl, fmt.Errorf("get upload slot: %s didn't reply to upload slot request", target)
+	}
+	return sl, err
+}
+
+func getSl(c chan xmpp.Slot, slc chan xmpp.Slot) {
+	for {
+		sl := <-slc
+		c <- sl
 		return
 	}
 }
@@ -115,7 +139,7 @@ func getPresence(from string, c chan xmpp.Presence, prsc chan xmpp.Presence) {
 	}
 }
 
-func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc chan xmpp.Chat, prsc chan xmpp.Presence, disc chan xmpp.DiscoItems, drc chan xmpp.DiscoResult) {
+func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc chan xmpp.Chat, prsc chan xmpp.Presence, disc chan xmpp.DiscoItems, drc chan xmpp.DiscoResult, slc chan xmpp.Slot) {
 	type messageError struct {
 		XMLName xml.Name `xml:"message-error"`
 		Text    string   `xml:"text"`
@@ -173,6 +197,9 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 			disc <- v
 		case xmpp.DiscoResult:
 			drc <- v
+		case xmpp.Slot:
+			println("!!!! Type Slot !!!")
+			slc <- v
 		case xmpp.IQ:
 			switch v.Type {
 			case "get":

@@ -4,6 +4,8 @@ go 1.24.0
 
 toolchain go1.24.4
 
+replace github.com/xmppo/go-xmpp => /home/martin/build/go-xmpp
+
 require (
 	github.com/ProtonMail/gopenpgp/v3 v3.3.0
 	github.com/beevik/etree v1.6.0

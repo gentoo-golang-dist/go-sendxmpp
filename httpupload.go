@@ -19,12 +19,11 @@ import (
 	"time"
 
 	"github.com/ProtonMail/gopenpgp/v3/crypto" // MIT License
-	"github.com/beevik/etree"                  // BSD-2-clause
 	"github.com/gabriel-vasile/mimetype"       // MIT License
 	"github.com/xmppo/go-xmpp"                 // BSD-3-Clause
 )
 
-func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems, drc chan xmpp.DiscoResult,
+func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems, drc chan xmpp.DiscoResult, slc chan xmpp.Slot,
 	jserver string, filePaths []string, timeout time.Duration, oxPrivKey *crypto.Key, keyRing *crypto.KeyRing,
 ) (urls []string, err error) {
 	var uploadComponent string
@@ -122,49 +121,17 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 			}
 		}
 
-		request := etree.NewDocument()
-		request.WriteSettings.AttrSingleQuote = true
-		requestReq := request.CreateElement("request")
-		requestReq.CreateAttr("xmlns", nsHTTPUpload)
-		requestReq.CreateAttr("filename", fileNameEscaped)
-		requestReq.CreateAttr("size", fmt.Sprint(fileSize))
-		requestReq.CreateAttr("content-type", mimeType)
-		r, err := request.WriteToString()
-		if err != nil {
-			return urls, err
-		}
-
 		// Request http upload slot
 		slog.Info("http-upload: requesting upload slot")
-		uploadSlot, err := sendIQ(client, iqc, uploadComponent, "get", r)
+		uploadSlot, err := getSlot(client, slc, uploadComponent, fileNameEscaped, fmt.Sprint(fileSize), mimeType)
 		if err != nil {
 			return urls, err
 		}
-		if uploadSlot.Type != strResult {
-			return urls, fmt.Errorf("http-upload: error while requesting upload slot")
-		}
-		iqHTTPUploadSlotXML := etree.NewDocument()
-		err = iqHTTPUploadSlotXML.ReadFromBytes(uploadSlot.Query)
-		if err != nil {
-			return urls, err
-		}
-		iqHTTPUploadSlotXMLSlot := iqHTTPUploadSlotXML.SelectElement("slot")
-		if iqHTTPUploadSlotXMLSlot == nil {
-			return urls, fmt.Errorf("http-upload: no slot element")
-		}
-		iqHTTPUploadSlotXMLPut := iqHTTPUploadSlotXMLSlot.SelectElement("put")
-		if iqHTTPUploadSlotXMLPut == nil {
-			return urls, fmt.Errorf("http-upload: no put element")
-		}
-		iqHTTPUploadSlotXMLPutURL := iqHTTPUploadSlotXMLPut.SelectAttr("url")
-		if iqHTTPUploadSlotXMLPutURL == nil {
-			return urls, fmt.Errorf("http-upload: no url attribute")
-		}
-		if !strings.HasPrefix(iqHTTPUploadSlotXMLPutURL.Value, "https://") {
+		if !strings.HasPrefix(uploadSlot.Put.Url, "https://") {
 			return urls, fmt.Errorf("http-upload: upload slot does not provide https")
 		}
 		// Upload file
-		slog.Info("http-upload: uploading file to", "slot", iqHTTPUploadSlotXMLPutURL.Value)
+		slog.Info("http-upload: uploading file to", "slot", uploadSlot.Put.Url)
 		httpTransport := &http.Transport{
 			IdleConnTimeout:     timeout,
 			TLSHandshakeTimeout: timeout,
@@ -180,21 +147,19 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 			httpTransport.Proxy = http.ProxyURL(proxyURL)
 		}
 		httpClient := &http.Client{Transport: httpTransport}
-		req, err := http.NewRequest(http.MethodPut, iqHTTPUploadSlotXMLPutURL.Value,
+		req, err := http.NewRequest(http.MethodPut, uploadSlot.Put.Url,
 			buffer)
 		if err != nil {
 			return urls, err
 		}
 		req.Header.Set("Content-Type", mimeTypeEscaped.String())
-		iqHTTPUploadSlotXMLPutHeaders := iqHTTPUploadSlotXMLPut.SelectElements("header")
-		for _, h := range iqHTTPUploadSlotXMLPutHeaders {
-			name := h.SelectAttr("name")
-			if name == nil {
+		for _, h := range uploadSlot.Put.Headers {
+			if h.Name == strEmpty {
 				continue
 			}
-			switch name.Value {
+			switch h.Name {
 			case "Authorization", "Cookie", "Expires":
-				req.Header.Set(name.Value, h.Text())
+				req.Header.Set(h.Name, h.Value)
 			}
 		}
 		resp, err := httpClient.Do(req)
@@ -208,20 +173,18 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		}
 
 		// Return http link
-		iqHTTPUploadSlotXMLGet := iqHTTPUploadSlotXMLSlot.SelectElement("get")
-		if iqHTTPUploadSlotXMLGet == nil {
-			return urls, fmt.Errorf("http-upload: no get element")
-		}
-		iqHTTPUploadSlotXMLGetURL := iqHTTPUploadSlotXMLGet.SelectAttr("url")
-		if iqHTTPUploadSlotXMLGetURL == nil {
+		if uploadSlot.Get.Url == strEmpty {
 			return urls, fmt.Errorf("http-upload: no url attribute")
 		}
-		slog.Info("http-upload: received get", "URL", iqHTTPUploadSlotXMLGetURL.Value)
+		if !strings.HasPrefix(uploadSlot.Get.Url, "https://") {
+			return urls, fmt.Errorf("http-upload: get url does not provide https")
+		}
+		slog.Info("http-upload: received get", "URL", uploadSlot.Get.Url)
 		err = resp.Body.Close()
 		if err != nil {
 			fmt.Println("http-upload: error while closing http request body:", err)
 		}
-		urls = append(urls, iqHTTPUploadSlotXMLGetURL.Value)
+		urls = append(urls, uploadSlot.Get.Url)
 	}
 	return urls, nil
 }
