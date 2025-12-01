@@ -47,12 +47,15 @@ func getDr(c chan xmpp.DiscoResult, drc chan xmpp.DiscoResult) {
 	}
 }
 
-func getSlot(client *xmpp.Client, slc chan xmpp.Slot, target, fileName, fileSize, mimeType string) (sl xmpp.Slot, err error) {
+func getSlot(client *xmpp.Client, slc chan xmpp.Slot, target, request string) (sl xmpp.Slot, err error) {
 	id := getID()
 	c := make(chan xmpp.Slot, defaultBufferSize)
 	go getSl(c, slc)
 	slog.Info("stanzahandling: requesting upload slot")
-	// TODO: Send slot request stanza
+	_, err = client.RawInformation(client.JID(), target, id, "get", request)
+	if err != nil {
+		return sl, fmt.Errorf("get slot: failed to send iq: %w", err)
+	}
 	select {
 	case sl = <-c:
 		slog.Info("stanzahandling: requesting upload slot: received reply")

@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/ProtonMail/gopenpgp/v3/crypto" // MIT License
+	"github.com/beevik/etree"                  // BSD-2-clause
 	"github.com/gabriel-vasile/mimetype"       // MIT License
 	"github.com/xmppo/go-xmpp"                 // BSD-3-Clause
 )
@@ -121,9 +122,21 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 			}
 		}
 
+		request := etree.NewDocument()
+		request.WriteSettings.AttrSingleQuote = true
+		requestReq := request.CreateElement("request")
+		requestReq.CreateAttr("xmlns", nsHTTPUpload)
+		requestReq.CreateAttr("filename", fileNameEscaped)
+		requestReq.CreateAttr("size", fmt.Sprint(fileSize))
+		requestReq.CreateAttr("content-type", mimeType)
+		r, err := request.WriteToString()
+		if err != nil {
+			return urls, err
+		}
+
 		// Request http upload slot
 		slog.Info("http-upload: requesting upload slot")
-		uploadSlot, err := getSlot(client, slc, uploadComponent, fileNameEscaped, fmt.Sprint(fileSize), mimeType)
+		uploadSlot, err := getSlot(client, slc, uploadComponent, r)
 		if err != nil {
 			return urls, err
 		}
