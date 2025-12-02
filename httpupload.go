@@ -83,32 +83,32 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 	}
 	for _, filePath := range filePaths {
 		// Read file
-	file, err := os.Open(filePath)
-	if err != nil {
-		return urls, fmt.Errorf("http-upload: read file: %w", err)
-	}
-	defer file.Close()
+		file, err := os.Open(filePath)
+		if err != nil {
+			return urls, fmt.Errorf("http-upload: read file: %w", err)
+		}
+		defer file.Close()
 
 		fileStat, err := file.Stat()
-	if err != nil {
-		return urls, fmt.Errorf("http-upload: stat file: %w", err)
-	}
+		if err != nil {
+			return urls, fmt.Errorf("http-upload: stat file: %w", err)
+		}
 		fileSize := fileStat.Size()
 		slog.Info("http-upload: checking file size:", "file", filePath, "size", fileSize)
 		// Get mime type
 		mtype, err := mimetype.DetectFile(filePath)
-	if err != nil {
-		return urls, fmt.Errorf("http-upload: detect mimetype: %w", err)
-	}
+		if err != nil {
+			return urls, fmt.Errorf("http-upload: detect mimetype: %w", err)
+		}
 		mimeType := mtype.String()
 		slog.Info("http-upload:", "mime type", mimeType)
 		var mimeTypeEscaped bytes.Buffer
 		xml.Escape(&mimeTypeEscaped, []byte(mimeType))
 		if oxPrivKey != nil {
-	_, err = buffer.ReadFrom(file)
-	if err != nil {
-		return nil, fmt.Errorf("read file: %w", err)
-	}
+			_, err = buffer.ReadFrom(file)
+			if err != nil {
+				return nil, fmt.Errorf("read file: %w", err)
+			}
 			buffer, err := legacyPGPEncryptFile(oxPrivKey, keyRing, buffer)
 			if err != nil {
 				return urls, err
