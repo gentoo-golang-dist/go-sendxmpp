@@ -29,6 +29,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 ) (urls []string, err error) {
 	var uploadComponent string
 	var maxFileSize int64
+	buffer := new(bytes.Buffer)
 
 	// Query server for disco#items
 	slog.Info("http-upload: querying disco items", "server", jserver)
@@ -82,23 +83,37 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 	}
 	for _, filePath := range filePaths {
 		// Read file
-		buffer, err := readFile(filePath)
-		if err != nil {
-			return urls, err
-		}
-		fileSize := buffer.Len()
+	file, err := os.Open(filePath)
+	if err != nil {
+		return urls, fmt.Errorf("http-upload: read file: %w", err)
+	}
+	defer file.Close()
+
+		fileStat, err := file.Stat()
+	if err != nil {
+		return urls, fmt.Errorf("http-upload: stat file: %w", err)
+	}
+		fileSize := fileStat.Size()
 		slog.Info("http-upload: checking file size:", "file", filePath, "size", fileSize)
 		// Get mime type
-		mimeType := mimetype.Detect(buffer.Bytes()).String()
+		mtype, err := mimetype.DetectFile(filePath)
+	if err != nil {
+		return urls, fmt.Errorf("http-upload: detect mimetype: %w", err)
+	}
+		mimeType := mtype.String()
 		slog.Info("http-upload:", "mime type", mimeType)
 		var mimeTypeEscaped bytes.Buffer
 		xml.Escape(&mimeTypeEscaped, []byte(mimeType))
 		if oxPrivKey != nil {
-			buffer, err = legacyPGPEncryptFile(oxPrivKey, keyRing, buffer)
+	_, err = buffer.ReadFrom(file)
+	if err != nil {
+		return nil, fmt.Errorf("read file: %w", err)
+	}
+			buffer, err := legacyPGPEncryptFile(oxPrivKey, keyRing, buffer)
 			if err != nil {
 				return urls, err
 			}
-			fileSize = buffer.Len()
+			fileSize = int64(buffer.Len())
 			slog.Info("http-upload: updated file size after encrypting:", "file", filePath, "size", fileSize)
 		}
 		// Get file name
@@ -160,8 +175,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 			httpTransport.Proxy = http.ProxyURL(proxyURL)
 		}
 		httpClient := &http.Client{Transport: httpTransport}
-		req, err := http.NewRequest(http.MethodPut, uploadSlot.Put.Url,
-			buffer)
+		req, err := http.NewRequest(http.MethodPut, uploadSlot.Put.Url, file)
 		if err != nil {
 			return urls, err
 		}
@@ -198,6 +212,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 			fmt.Println("http-upload: error while closing http request body:", err)
 		}
 		urls = append(urls, uploadSlot.Get.Url)
+		file.Close()
 	}
 	return urls, nil
 }
