@@ -27,8 +27,12 @@ import (
 func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems, drc chan xmpp.DiscoResult,
 	jserver string, filePaths []string, timeout time.Duration, oxPrivKey *crypto.Key, keyRing *crypto.KeyRing,
 ) (urls []string, err error) {
-	var uploadComponent string
-	var maxFileSize int64
+	var (
+		uploadComponent string
+		maxFileSize     int64
+		req             *http.Request
+	)
+
 	buffer := new(bytes.Buffer)
 
 	// Query server for disco#items
@@ -105,11 +109,11 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		var mimeTypeEscaped bytes.Buffer
 		xml.Escape(&mimeTypeEscaped, []byte(mimeType))
 		if oxPrivKey != nil {
-			_, err = buffer.ReadFrom(file)
+			_, err = readFile(filePath)
 			if err != nil {
-				return nil, fmt.Errorf("read file: %w", err)
+				return nil, fmt.Errorf("http-upload: %w", err)
 			}
-			buffer, err := legacyPGPEncryptFile(oxPrivKey, keyRing, buffer)
+			buffer, err = legacyPGPEncryptFile(oxPrivKey, keyRing, buffer)
 			if err != nil {
 				return urls, err
 			}
@@ -195,8 +199,11 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 			httpTransport.Proxy = http.ProxyURL(proxyURL)
 		}
 		httpClient := &http.Client{Transport: httpTransport}
-		req, err := http.NewRequest(http.MethodPut, iqHTTPUploadSlotXMLPutURL.Value,
-			file)
+		if oxPrivKey != nil {
+			req, err = http.NewRequest(http.MethodPut, iqHTTPUploadSlotXMLPutURL.Value, buffer)
+		} else {
+			req, err = http.NewRequest(http.MethodPut, iqHTTPUploadSlotXMLPutURL.Value, file)
+		}
 		if err != nil {
 			return urls, err
 		}
