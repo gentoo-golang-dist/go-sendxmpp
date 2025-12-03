@@ -38,7 +38,7 @@ type configuration struct {
 
 func closeAndExit(client *xmpp.Client, err error) {
 	slog.Info("closing connection and exiting")
-	client.Close()
+	_ = client.Close()
 	if err != nil {
 		log.Fatal(err)
 	}
