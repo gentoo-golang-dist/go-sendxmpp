@@ -514,7 +514,13 @@ func main() {
 	client, err := connect(options, *flagDirectTLS, *flagAnon, *flagRetryConnect, *flagRetryConnectMax)
 	if err != nil {
 		if fast.Token != "" {
-			log.Fatal(fmt.Errorf("could not connect using FAST authentication: %w", err))
+			slog.Info("failed connecting using fast", "mechanism", options.FastMechanism, "token", options.FastToken)
+			options.FastToken = ""
+			options.FastMechanism = ""
+			client, err = connect(options, *flagDirectTLS, *flagAnon, *flagRetryConnect, *flagRetryConnectMax)
+			if err != nil {
+				log.Fatal(err)
+			}
 		} else {
 			log.Fatal(err)
 		}
