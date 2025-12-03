@@ -565,9 +565,10 @@ func main() {
 	prsc := make(chan xmpp.Presence, defaultBufferSize)
 	disc := make(chan xmpp.DiscoItems, defaultBufferSize)
 	drc := make(chan xmpp.DiscoResult, defaultBufferSize)
+	slc := make(chan xmpp.Slot, defaultBufferSize)
 	ctx, cancel := context.WithCancel(context.Background())
 	slog.Info("starting to receive stanzas")
-	go rcvStanzas(client, ctx, iqc, msgc, prsc, disc, drc)
+	go rcvStanzas(client, ctx, iqc, msgc, prsc, disc, drc, slc)
 	for _, r := range recipientsList {
 		var re recipientsType
 		re.Jid = r
@@ -674,7 +675,7 @@ func main() {
 	var uploadMessages []string
 	if len(*flagHTTPUpload) != 0 && !*flagLegacyPGP {
 		slog.Info("http-upload:", "file", *flagHTTPUpload)
-		uploadMessages, err = httpUpload(client, iqc, disc, drc,
+		uploadMessages, err = httpUpload(client, iqc, disc, drc, slc,
 			jserver, *flagHTTPUpload, timeout, nil, nil)
 		if err != nil {
 			cancel()
@@ -953,7 +954,7 @@ func main() {
 					slog.Info("sending http-upload message:", "file", message, "JID", recipient.Jid)
 					_, err = client.SendOOB(xmpp.Chat{
 						Remote: recipient.Jid,
-						Type:   msgType, Ooburl: message, Subject: *flagSubject,
+						Type:   msgType, Oob: xmpp.Oob{Url: message}, Subject: *flagSubject,
 					})
 					if err != nil {
 						fmt.Println("Couldn't send message to",
@@ -961,7 +962,7 @@ func main() {
 					}
 				}
 			case len(*flagHTTPUpload) != 0 && *flagLegacyPGP:
-				uploadMessages, err = httpUpload(client, iqc, disc, drc,
+				uploadMessages, err = httpUpload(client, iqc, disc, drc, slc,
 					jserver, *flagHTTPUpload, timeout, oxPrivKey, recipient.OxKeyRing)
 				if err != nil {
 					cancel()
@@ -971,7 +972,7 @@ func main() {
 					slog.Info("sending legacy pgp http-upload message:", "file", message, "JID", recipient.Jid)
 					_, err = client.SendOOB(xmpp.Chat{
 						Remote: recipient.Jid,
-						Type:   msgType, Ooburl: message, Subject: *flagSubject,
+						Type:   msgType, Oob: xmpp.Oob{Url: message}, Subject: *flagSubject,
 					})
 					if err != nil {
 						fmt.Println("Couldn't send message to",
@@ -984,7 +985,7 @@ func main() {
 			case *flagOOBFile != "":
 				_, err = client.SendOOB(xmpp.Chat{
 					Remote: recipient.Jid,
-					Type:   msgType, Ooburl: message, Subject: *flagSubject,
+					Type:   msgType, Oob: xmpp.Oob{Url: message}, Subject: *flagSubject,
 				})
 				if err != nil {
 					fmt.Println("Couldn't send message to",
