@@ -1,4 +1,6 @@
 # Changelog
+## UNRELEASED
+
 ## [v0.15.3] 2025-12-11
 ### Changed
 - Fix PLAIN authentication for SASL2 (requires go-xmpp >= v0.3.1).
