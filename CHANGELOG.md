@@ -1,5 +1,7 @@
 # Changelog
 ## UNRELEASED
+### Changed
+- http-upload: Manually set content length for HTTP request (fixes issues with certain http modules/proxies).
 
 ## [v0.15.3] 2025-12-11
 ### Changed

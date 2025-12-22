@@ -187,6 +187,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		if err != nil {
 			return urls, err
 		}
+		req.ContentLength = fileSize
 		req.Header.Set("Content-Type", mimeTypeEscaped.String())
 		for _, h := range uploadSlot.Put.Headers {
 			if h.Name == strEmpty {
