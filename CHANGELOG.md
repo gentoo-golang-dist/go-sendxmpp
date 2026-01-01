@@ -3,7 +3,7 @@
 
 ## [v0.15.5] 2026-01-01
 ### Changed
-- Fix SASL SCRAM Downgrade Protection in case of server providing different mechanisms for SASL and SASL2 (requires go-xmpp >0 v0.3.2).
+- Fix SASL SCRAM Downgrade Protection in case of server providing different mechanisms for SASL and SASL2 (requires go-xmpp >= v0.3.2).
 
 ## [v0.15.4] 2025-12-22
 ### Changed
