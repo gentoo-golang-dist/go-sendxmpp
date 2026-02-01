@@ -7,7 +7,7 @@ toolchain go1.24.4
 require (
 	github.com/ProtonMail/gopenpgp/v3 v3.3.0
 	github.com/beevik/etree v1.6.0
-	github.com/gabriel-vasile/mimetype v1.4.12
+	github.com/gabriel-vasile/mimetype v1.4.13
 	github.com/google/uuid v1.6.0
 	github.com/pborman/getopt/v2 v2.1.0
 	github.com/xmppo/go-xmpp v0.3.2
