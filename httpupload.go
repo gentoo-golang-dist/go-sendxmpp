@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"encoding/xml"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -17,146 +18,126 @@ import (
 	"strings"
 	"time"
 
-	"github.com/beevik/etree"            // BSD-2-clause
-	"github.com/gabriel-vasile/mimetype" // MIT License
-	"github.com/xmppo/go-xmpp"           // BSD-3-Clause
+	"github.com/ProtonMail/gopenpgp/v3/crypto" // MIT License
+	"github.com/beevik/etree"                  // BSD-2-clause
+	"github.com/gabriel-vasile/mimetype"       // MIT License
+	"github.com/xmppo/go-xmpp"                 // BSD-3-Clause
 )
 
-func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePaths []string,
-	timeout time.Duration,
+func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems, drc chan xmpp.DiscoResult, slc chan xmpp.Slot,
+	jserver string, filePaths []string, timeout time.Duration, oxPrivKey *crypto.Key, keyRing *crypto.KeyRing,
 ) (urls []string, err error) {
-	var uploadComponent string
-	var maxFileSize int64
-	var iqDiscoItemsXMLQuery, iqDiscoInfoXMLQuery *etree.Element
+	var (
+		uploadComponent string
+		maxFileSize     int64
+		req             *http.Request
+	)
+
+	buffer := new(bytes.Buffer)
 
 	// Query server for disco#items
-	iqContent, err := sendIQ(client, iqc, jserver, "get",
-		"<query xmlns='http://jabber.org/protocol/disco#items'/>")
+	slog.Info("http-upload: querying disco items", "server", jserver)
+	discoItems, err := getDiscoItems(client, disc, jserver)
 	if err != nil {
 		return urls, err
 	}
-	iqDiscoItemsXML := etree.NewDocument()
-	err = iqDiscoItemsXML.ReadFromBytes(iqContent.Query)
-	if err != nil {
-		return urls, err
-	}
-	iqDiscoItemsXMLQuery = iqDiscoItemsXML.SelectElement("query")
-	if iqDiscoItemsXMLQuery == nil {
-		return urls, fmt.Errorf("http-upload: no query element in disco items reply")
-	}
-	iqDiscoItemsXMLItems := iqDiscoItemsXMLQuery.SelectElements("item")
 
 	// Check the services reported by disco#items for the http upload service
-	for _, r := range iqDiscoItemsXMLItems {
-		jid := r.SelectAttr("jid")
-		iqDiscoInfoReqXML := etree.NewDocument()
-		iqDiscoInfoReqXML.WriteSettings.AttrSingleQuote = true
-		iqDiscoInfoReqXMLQuery := iqDiscoInfoReqXML.CreateElement("query")
-		iqDiscoInfoReqXMLQuery.CreateAttr("xmlns", nsDiscoInfo)
-		iqdi, err := iqDiscoInfoReqXML.WriteToString()
+	for _, r := range discoItems.Items {
+		slog.Info("http-upload: querying disco info", "disco-item", r.Jid)
+		// Don't check error as it seems some components in the wild do not reply.
+		discoResult, err := getDiscoInfo(client, drc, r.Jid)
 		if err != nil {
-			return urls, err
-		}
-		iqDiscoInfo, err := sendIQ(client, iqc, jid.Value, "get", iqdi)
-		if err != nil {
-			return urls, err
-		}
-		if iqDiscoInfo.Type != strResult {
 			continue
 		}
-		iqDiscoInfoXML := etree.NewDocument()
-		err = iqDiscoInfoXML.ReadFromBytes(iqDiscoInfo.Query)
-		if err != nil {
-			return urls, err
+		slog.Info("http-upload: checking identities for type = \"file\" and category = \"store\"")
+		for _, identity := range discoResult.Identities {
+			if identity.Type == "file" &&
+				identity.Category == "store" {
+				uploadComponent = r.Jid
+				slog.Info("http-upload:", "upload component", uploadComponent)
+				for _, x := range discoResult.X {
+					for i, field := range x.Field {
+						if field.Var == "max-file-size" {
+							if i > 0 {
+								if x.Field[i-1].Value[0] == nsHTTPUpload {
+									maxFileSize, err = strconv.ParseInt(field.Value[0], 10, 64)
+									if err != nil {
+										return urls, fmt.Errorf("http-upload: error while checking server maximum http upload file size")
+									}
+									slog.Info("http-upload:", "max file size", maxFileSize)
+									break
+								}
+							}
+						}
+					}
+				}
+				break
+			}
+			if uploadComponent != "" {
+				break
+			}
 		}
-		iqDiscoInfoXMLQuery = iqDiscoInfoXML.SelectElement("query")
-		if iqDiscoInfoXMLQuery == nil {
-			continue
-		}
-		iqDiscoInfoXMLIdentity := iqDiscoInfoXMLQuery.SelectElement("identity")
-		if iqDiscoInfoXMLIdentity == nil {
-			continue
-		}
-		iqDiscoInfoXMLType := iqDiscoInfoXMLIdentity.SelectAttr("type")
-		if iqDiscoInfoXMLType == nil {
-			continue
-		}
-		iqDiscoInfoXMLCategory := iqDiscoInfoXMLIdentity.SelectAttr("category")
-		if iqDiscoInfoXMLCategory == nil {
-			continue
-		}
-		if iqDiscoInfoXMLType.Value == "file" &&
-			iqDiscoInfoXMLCategory.Value == "store" {
-			uploadComponent = jid.Value
+		if uploadComponent != "" {
 			break
 		}
 	}
 	if uploadComponent == "" {
 		return urls, fmt.Errorf("http-upload: no http upload component found")
 	}
-	iqDiscoInfoXMLX := iqDiscoInfoXMLQuery.SelectElements("x")
-	for _, r := range iqDiscoInfoXMLX {
-		field := r.SelectElements("field")
-		for i, t := range field {
-			varAttr := t.SelectAttr("var")
-			if varAttr == nil {
-				continue
-			}
-			curFieldVal := t.SelectElement("value")
-			if curFieldVal == nil {
-				continue
-			}
-			if varAttr.Value == "max-file-size" {
-				var prevFieldVal *etree.Element
-				if i > 0 {
-					prevFieldVal = field[i-1].SelectElement("value")
-					if prevFieldVal == nil {
-						continue
-					}
-				}
-				if prevFieldVal.Text() == nsHTTPUpload {
-					maxFileSize, err = strconv.ParseInt(curFieldVal.Text(), 10, 64)
-					if err != nil {
-						return urls, fmt.Errorf("http-upload: error while checking server maximum http upload file size")
-					}
-				}
-			}
-		}
-	}
-
 	for _, filePath := range filePaths {
-		// Get file size
-		fileInfo, err := os.Stat(filePath)
-		if err != nil {
-			return urls, err
-		}
-		fileSize := fileInfo.Size()
-
 		// Read file
-		buffer, err := readFile(filePath)
+		file, err := os.Open(filePath)
 		if err != nil {
-			return urls, err
+			return urls, fmt.Errorf("http-upload: read file: %w", err)
 		}
+		defer file.Close()
 
+		fileStat, err := file.Stat()
+		if err != nil {
+			return urls, fmt.Errorf("http-upload: stat file: %w", err)
+		}
+		fileSize := fileStat.Size()
+		slog.Info("http-upload: checking file size:", "file", filePath, "size", fileSize)
 		// Get mime type
-		mimeType := mimetype.Detect(buffer.Bytes()).String()
+		mtype, err := mimetype.DetectFile(filePath)
+		if err != nil {
+			return urls, fmt.Errorf("http-upload: detect mimetype: %w", err)
+		}
+		mimeType := mtype.String()
+		slog.Info("http-upload:", "mime type", mimeType)
 		var mimeTypeEscaped bytes.Buffer
 		xml.Escape(&mimeTypeEscaped, []byte(mimeType))
-
+		if oxPrivKey != nil {
+			_, err = readFile(filePath)
+			if err != nil {
+				return nil, fmt.Errorf("http-upload: %w", err)
+			}
+			buffer, err = legacyPGPEncryptFile(oxPrivKey, keyRing, buffer)
+			if err != nil {
+				return urls, err
+			}
+			fileSize = int64(buffer.Len())
+			slog.Info("http-upload: updated file size after encrypting:", "file", filePath, "size", fileSize)
+		}
 		// Get file name
 		fileName := filepath.Base(filePath)
+		if oxPrivKey != nil {
+			fileName = getID() + ".pgp"
+		}
 		// Just use alphanumerical and some special characters for now
 		// to work around https://github.com/xmppo/go-xmpp/issues/132
 		reg := regexp.MustCompile(`[^a-zA-Z0-9\+\-\_\.]+`)
 		fileNameEscaped := reg.ReplaceAllString(fileName, "_")
+		slog.Info("http-upload: escape file", "name", fileNameEscaped)
 
 		// Check if the file size doesn't exceed the maximum file size of the http upload
 		// component if a maximum file size is reported, if not just continue and hope for
 		// the best.
 		if maxFileSize != 0 {
-			if fileSize > maxFileSize {
+			if int64(fileSize) > maxFileSize {
 				return urls, fmt.Errorf("http-upload: file size %s MiB is larger than the maximum file size allowed (%s MiB)",
-					strconv.FormatInt(fileSize/1024/1024, 10), strconv.FormatInt(maxFileSize/1024/1024, 10))
+					strconv.FormatInt(int64(fileSize)/1024/1024, 10), strconv.FormatInt(maxFileSize/1024/1024, 10))
 			}
 		}
 
@@ -173,87 +154,74 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, jserver string, filePaths
 		}
 
 		// Request http upload slot
-		uploadSlot, err := sendIQ(client, iqc, uploadComponent, "get", r)
+		slog.Info("http-upload: requesting upload slot")
+		uploadSlot, err := getSlot(client, slc, uploadComponent, r)
 		if err != nil {
 			return urls, err
 		}
-		if uploadSlot.Type != strResult {
-			return urls, fmt.Errorf("http-upload: error while requesting upload slot")
-		}
-		iqHTTPUploadSlotXML := etree.NewDocument()
-		err = iqHTTPUploadSlotXML.ReadFromBytes(uploadSlot.Query)
-		if err != nil {
-			return urls, err
-		}
-		iqHTTPUploadSlotXMLSlot := iqHTTPUploadSlotXML.SelectElement("slot")
-		if iqHTTPUploadSlotXMLSlot == nil {
-			return urls, fmt.Errorf("http-upload: no slot element")
-		}
-		iqHTTPUploadSlotXMLPut := iqHTTPUploadSlotXMLSlot.SelectElement("put")
-		if iqHTTPUploadSlotXMLPut == nil {
-			return urls, fmt.Errorf("http-upload: no put element")
-		}
-		iqHTTPUploadSlotXMLPutURL := iqHTTPUploadSlotXMLPut.SelectAttr("url")
-		if iqHTTPUploadSlotXMLPutURL == nil {
-			return urls, fmt.Errorf("http-upload: no url attribute")
-		}
-		if !strings.HasPrefix(iqHTTPUploadSlotXMLPutURL.Value, "https://") {
+		if !strings.HasPrefix(uploadSlot.Put.Url, "https://") {
 			return urls, fmt.Errorf("http-upload: upload slot does not provide https")
 		}
 		// Upload file
+		slog.Info("http-upload: uploading file to", "slot", uploadSlot.Put.Url)
 		httpTransport := &http.Transport{
 			IdleConnTimeout:     timeout,
 			TLSHandshakeTimeout: timeout,
 		}
 		proxyEnv := os.Getenv("HTTP_PROXY")
+		slog.Info("http-upload: getting environment variable:", "HTTP_PROXY", proxyEnv)
 		if proxyEnv != "" {
 			proxyURL, err := url.Parse(proxyEnv)
 			if err != nil {
 				return urls, err
 			}
+			slog.Info("http-upload: using http transport", "proxy", proxyURL)
 			httpTransport.Proxy = http.ProxyURL(proxyURL)
 		}
 		httpClient := &http.Client{Transport: httpTransport}
-		req, err := http.NewRequest(http.MethodPut, iqHTTPUploadSlotXMLPutURL.Value,
-			buffer)
+		if oxPrivKey != nil {
+			req, err = http.NewRequest(http.MethodPut, uploadSlot.Put.Url, buffer)
+		} else {
+			req, err = http.NewRequest(http.MethodPut, uploadSlot.Put.Url, file)
+		}
 		if err != nil {
 			return urls, err
 		}
+		req.ContentLength = fileSize
 		req.Header.Set("Content-Type", mimeTypeEscaped.String())
-		iqHTTPUploadSlotXMLPutHeaders := iqHTTPUploadSlotXMLPut.SelectElements("header")
-		for _, h := range iqHTTPUploadSlotXMLPutHeaders {
-			name := h.SelectAttr("name")
-			if name == nil {
+		for _, h := range uploadSlot.Put.Headers {
+			if h.Name == strEmpty {
 				continue
 			}
-			switch name.Value {
+			switch h.Name {
 			case "Authorization", "Cookie", "Expires":
-				req.Header.Set(name.Value, h.Text())
+				req.Header.Set(h.Name, h.Value)
 			}
 		}
 		resp, err := httpClient.Do(req)
 		if err != nil {
 			return urls, err
 		}
+		slog.Info("http-upload: received http", "status", resp.StatusCode)
 		// Test for http status code "200 OK" or "201 Created"
 		if resp.StatusCode != 200 && resp.StatusCode != 201 {
 			return urls, fmt.Errorf("http-upload: upload failed")
 		}
 
 		// Return http link
-		iqHTTPUploadSlotXMLGet := iqHTTPUploadSlotXMLSlot.SelectElement("get")
-		if iqHTTPUploadSlotXMLGet == nil {
-			return urls, fmt.Errorf("http-upload: no get element")
-		}
-		iqHTTPUploadSlotXMLGetURL := iqHTTPUploadSlotXMLGet.SelectAttr("url")
-		if iqHTTPUploadSlotXMLGetURL == nil {
+		if uploadSlot.Get.Url == strEmpty {
 			return urls, fmt.Errorf("http-upload: no url attribute")
 		}
+		if !strings.HasPrefix(uploadSlot.Get.Url, "https://") {
+			return urls, fmt.Errorf("http-upload: get url does not provide https")
+		}
+		slog.Info("http-upload: received get", "URL", uploadSlot.Get.Url)
 		err = resp.Body.Close()
 		if err != nil {
 			fmt.Println("http-upload: error while closing http request body:", err)
 		}
-		urls = append(urls, iqHTTPUploadSlotXMLGetURL.Value)
+		urls = append(urls, uploadSlot.Get.Url)
+		file.Close()
 	}
 	return urls, nil
 }

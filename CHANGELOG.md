@@ -1,12 +1,49 @@
 # Changelog
 ## UNRELEASED
 
+## [v0.15.5] 2026-01-01
+### Changed
+- Fix SASL SCRAM Downgrade Protection in case of server providing different mechanisms for SASL and SASL2 (requires go-xmpp >= v0.3.2).
+
+## [v0.15.4] 2025-12-22
+### Changed
+- http-upload: Manually set content length for HTTP request (fixes issues with certain http modules/proxies).
+
+## [v0.15.3] 2025-12-11
+### Changed
+- Fix PLAIN authentication for SASL2 (requires go-xmpp >= v0.3.1).
+
+## [v0.15.2] 2025-12-06
+### Changed
+- Use UUIDv7 instead of UUIDv4 for stanza IDs (requires go-xmpp >= v0.2.19).
+- Fix stanza syntax error for legacy PGP messages.
+- Print error if legacy PGP and Ox are requested simultaneously.
+- Reworked OOB file sending and http-upload to use new functions from go-xmpp library (requires go-xmpp >= v0.3.0).
+- Try password login if FAST login fails.
+
+## [v0.15.1] 2025-10-18
 ### Added
+- Add XEP-0359 Origin-ID to messages (requires go-xmpp >= v0.2.18).
+
+### Changed
+- HTTP upload: Ignore timeouts on disco IQs as some components do not reply.
+
+## [v0.15.0] 2025-08-18
+### Added
+- Add flag `--verbose` to show debug information.
 - Add flag `--recipients` to specify recipients by file.
+- Add flag `--retry-connect` to try after a waiting time if the connection fails.
+- Add flag `--retry-connect-max` to specify the amount of retry attempts.
+- Add flag `--legacy-pgp` for using XEP-0027 PGP encryption with Ox keys.
+- Add support for punycode domains.
 
 ### Changed
 - Update gopenpgp library to v3.
 - Improve error detection for MUC joins.
+- Don't try to connect to other SRV record targets if error contains 'auth-failure'.
+- Remove support for old SSDP version (via go-xmpp v0.2.15).
+- Http-upload: Stop checking other disco items after finding upload component.
+- Increase default TLS version to 1.3.
 
 ## [v0.14.1] 2025-01-24
 ### Changed

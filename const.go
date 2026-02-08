@@ -5,7 +5,7 @@
 package main
 
 const (
-	version = "0.14.2-dev"
+	version = "0.15.6-dev"
 	// defaults
 	defaultBufferSize      = 100
 	defaultConfigColumnSep = 2
@@ -18,37 +18,40 @@ const (
 	defaultRSABits         = 4096
 	defaultShortIDBytes    = 4
 	defaultTimeout         = 10
-	defaultTLSMinVersion   = 12
+	defaultTLSMinVersion   = 13
 	defaultTLS10           = 10
 	defaultTLS11           = 11
 	defaultTLS12           = 12
 	defaultTLS13           = 13
 	// namespace
-	nsC2SdTLS      = "urn:xmpp:alt-connections:tls"
-	nsDiscoInfo    = "http://jabber.org/protocol/disco#info"
-	nsDiscoItems   = "http://jabber.org/protocol/disco#items"
-	nsEme          = "urn:xmpp:eme:0"
-	nsHints        = "urn:xmpp:hints"
-	nsHTTPUpload   = "urn:xmpp:http:upload:0"
-	nsJabberClient = "jabber:client"
-	nsJabberData   = "jabber:x:data"
-	nsOMEMO        = "eu.siacs.conversations.axolotl"
-	nsOx           = "urn:xmpp:openpgp:0"
-	nsOxPubKeys    = "urn:xmpp:openpgp:0:public-keys"
-	nsPubsub       = "http://jabber.org/protocol/pubsub"
-	nsPubsubEvent  = "http://jabber.org/protocol/pubsub#event"
-	nsPubsubOwner  = "http://jabber.org/protocol/pubsub#owner"
-	nsVersion      = "jabber:iq:version"
-	nsXMPPStanzas  = "urn:ietf:params:xml:ns:xmpp-stanzas"
+	nsC2SdTLS         = "urn:xmpp:alt-connections:tls"
+	nsDiscoInfo       = "http://jabber.org/protocol/disco#info"
+	nsDiscoItems      = "http://jabber.org/protocol/disco#items"
+	nsEme             = "urn:xmpp:eme:0"
+	nsHints           = "urn:xmpp:hints"
+	nsHTTPUpload      = "urn:xmpp:http:upload:0"
+	nsJabberClient    = "jabber:client"
+	nsJabberData      = "jabber:x:data"
+	nsJabberEncrypted = "jabber:x:encrypted"
+	nsOx              = "urn:xmpp:openpgp:0"
+	nsOxPubKeys       = "urn:xmpp:openpgp:0:public-keys"
+	nsPubsub          = "http://jabber.org/protocol/pubsub"
+	nsPubsubOwner     = "http://jabber.org/protocol/pubsub#owner"
+	nsSid             = "urn:xmpp:sid:0"
+	nsSigned          = "jabber:x:signed"
+	nsVersion         = "jabber:iq:version"
+	nsXMPPStanzas     = "urn:ietf:params:xml:ns:xmpp-stanzas"
 	// strings
-	oxAltBody          = "This message is encrypted (XEP-0373: OpenPGP for XMPP)."
-	pubsubOMEMODevList = "eu.siacs.conversations.axolotl.devicelist"
-	pubsubOMEMOBundles = "eu.siacs.conversations.axolotl.bundles:"
-	pubsubPubOptions   = "http://jabber.org/protocol/pubsub#publish-options"
-	strChat            = "chat"
-	strEmpty           = ""
-	strError           = "error"
-	strGroupchat       = "groupchat"
-	strHeadline        = "headline"
-	strResult          = "result"
+	legacyPGPMsgBegin = "-----BEGIN PGP MESSAGE-----\n\n"
+	legacyPGPMsgEnd   = "\n-----END PGP MESSAGE-----"
+	legacyPGPSigBegin = "-----BEGIN PGP SIGNATURE-----\n\n"
+	legacyPGPSigEnd   = "\n-----END PGP SIGNATURE-----"
+	oxAltBody         = "This message is encrypted (XEP-0373: OpenPGP for XMPP)."
+	pubsubPubOptions  = "http://jabber.org/protocol/pubsub#publish-options"
+	strChat           = "chat"
+	strEmpty          = ""
+	strError          = "error"
+	strGroupchat      = "groupchat"
+	strHeadline       = "headline"
+	strResult         = "result"
 )

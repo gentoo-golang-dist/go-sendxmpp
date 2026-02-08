@@ -3,7 +3,7 @@ go-sendxmpp(1) -- A tool to send messages to an XMPP contact or MUC.
 
 ## SYNOPSIS
 
-`go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-invalidate] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [-r value] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]`
+`go-sendxmpp [-cdilntv] [-a value] [--allow-plain] [--anonymous] [--fast-invalidate] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [--legacy-pgp] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [-r value] [--retry-connect value] [--retry-connect-max value] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]`
 
 ## DESCRIPTION
 
@@ -31,7 +31,7 @@ Use anonymous authentication. Specify the the target server by using the flag `-
 Send message to a chatroom.
 
 * `-d`, `--debug`:
-Show debugging info.
+Show XMPP stanzas. These can include sensitive data.
 
 * `--fast-invalidate`:
 Invalidate XEP-0484: Fast Authentication Streamlining Tokens. The current FAST token will be invalidated and a new one will be requested. If used together with `--fast-off` the FAST token will be invalidated and the stored FAST token deleted.
@@ -56,6 +56,20 @@ Interactive mode (for use with e.g. `tail -f`).
 
 * `-j`, `--jserver`=[<value>]:
 XMPP server address.
+
+* `--legacy-pgp`:
+"Legacy PGP" encryption using the Ox key infrastructure. This means the recipient must have an Ox key published and use the same key for legacy PGP.
+The use of legacy PGP is actually discouraged and only provided as a workaround for conversations users.
+If the existing key has no ID in the form of `xmpp:user@example.org`, it can be added by using the tool *sq*:
+
+	```
+	$ sq key userid add -u xmpp:user@example.org -Bo newkey.asc oldkey.asc`
+	```
+
+	This key (`newkey.asc` in the *sq* example) can than be imported by using `--ox-import-privkey`.
+	Please note that this will store the secret key at `~/.local/share/go-sendxmpp/user_at_example_org/oxprivkey`.
+	If you don't want to use that account with go-sendxmpp and only imported the key to upload the public key to pubsub you might consider
+	deleting the file.
 
 * `-l`, `--listen`:
 Listen for messages and print them to stdout. If JIDs are specified only messages from those contacts
@@ -124,6 +138,18 @@ To send raw XML to a MUC you have to specify the MUC via `-c` and go-sendxmpp wi
 * `-r`, `--recipients`=[<value>]:
 Read recipients from file, one JID per line.
 
+* `--retry-connect`=[<value>]:
+Specify a connection retry waiting time in seconds. This specifies the waiting time until go-sendxmpp 
+will try to reconnect if connecting fails. This setting only affects the initial connection, it does not
+reconnect after losing the connection. It is also ignored if the connection fails due to an authentication
+error as then it does not make sense to try again using the same credentials. Setting a time of 0 seconds
+disables this functionality.
+(Default: 0)
+
+* `--retry-connect-max`=[<value>]:
+Number of maximum retries to perform for '--retry-connect'. A value of 0 means unlimited retries.
+(Default: 0)
+
 * `--scram-mech-pinning=[<value>]`:
 Enforce the use of a certain SCRAM authentication mechanism. Currently go-sendxmpp supports
 **SCRAM-SHA-1**, **SCRAM-SHA-1-PLUS**, **SCRAM-SHA-256**, **SCRAM-SHA-256-PLUS**, **SCRAM-SHA-512**
@@ -147,10 +173,13 @@ Connection timeout in seconds. (Default: 10)
 Use direct TLS.
 
 * `--tls-version`=[<value>]:
-Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2), 13 (TLSv1.3) (Default: 12)
+Minimal TLS version. 10 (TLSv1.0), 11 (TLSv1.1), 12 (TLSv1.2), 13 (TLSv1.3) (Default: 13)
 
 * `-u`, `--username`=[<value>]:
 Username for XMPP account (JID).
+
+* `-v`, `--verbose`:
+Show debug information. These can include sensitive data.
 
 * `--version`:
 Show version information.
@@ -190,7 +219,7 @@ There are no shell completions yet (contributions welcome) but for zsh it is
 possible to automatically create completions from `--help` which might work
 good enough.
 
-Just place the following in your `~/.zshrc` or `~/.zshrc.local`:
+Just place the following in your `~/.zshrc`:
 
 ```
 compdef _gnu_generic go-sendxmpp

@@ -13,10 +13,6 @@ sendxmpp incarnations. :)
 
 [![Go-sendxmpp MUC badge](https://chat.mdosch.de/muc_badge/go-sendxmpp@chat.mdosch.de)](https://join.jabber.network/#go-sendxmpp@chat.mdosch.de?join)
 
-## requirements
-
-* [go](https://golang.org/) >= 1.21
-
 ## installation
 
 ### repositories including go-sendxmpp
@@ -24,6 +20,12 @@ sendxmpp incarnations. :)
 [![Packaging status](https://repology.org/badge/vertical-allrepos/go:sendxmpp.svg)](https://repology.org/project/go:sendxmpp/versions)
 
 ### manual installation
+
+#### requirements
+
+* [go](https://golang.org/)
+
+#### instructions
 
 Latest release:
 
@@ -75,12 +77,12 @@ If no configuration file is present or if the values should be overridden it is 
 the account details via command line options:
 
 ```plain
-Usage: go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-invalidate] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [-r value] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]
+Usage: go-sendxmpp [-cdilntv] [-a value] [--allow-plain] [--anonymous] [--fast-invalidate] [--fast-off] [-f value] [--headline] [--help] [-h value] [-j value] [--legacy-pgp] [-m value] [--muc-password value] [--no-sasl-upgrade] [--oob-file value] [--ox] [--ox-delete-nodes] [--ox-genprivkey-rsa] [--ox-genprivkey-x25519] [--ox-import-privkey value] [--ox-passphrase value] [-p value] [--raw] [-r value] [--retry-connect value] [--retry-connect-max value] [--scram-mech-pinning value] [--ssdp-off] [-s value] [--suppress-root-warning] [--timeout value] [--tls-version value] [-u value] [--version] [recipients…]
  -a, --alias=value  Set alias/nicknamefor chatrooms.
      --allow-plain  Allow PLAIN authentication.
      --anonymous    Use anonymous authentication.
  -c, --chatroom     Send message to a chatroom.
- -d, --debug        Show debugging info.
+ -d, --debug        Show XMPP stanzas.
      --fast-invalidate
                     Invalidate XEP-0484: Fast Authentication Streamlining Tokens.
      --fast-off     Disable XEP-0484: Fast Authentication Streamlining Tokens.
@@ -93,6 +95,8 @@ Usage: go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-in
  -i, --interactive  Interactive mode (for use with e.g. 'tail -f').
  -j, --jserver=value
                     XMPP server address.
+     --legacy-pgp   Use "Legacy PGP" encryption using the Ox key infrastructure
+                    (experimental and not encouraged).
  -l, --listen       Listen for messages and print them to stdout.
  -m, --message=value
                     Set file including the message.
@@ -123,6 +127,12 @@ Usage: go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-in
      --raw          Send raw XML.
  -r, --recipients=value
                     Read recipients from file.
+     --retry-connect=value
+                    Time to retry to connect after failed connection in seconds.
+                    (0 = disabled)
+     --retry-connect-max=value
+                    Number of maximum retries to perform for '--retry-connect'.
+                    (0 = unlimited)
      --scram-mech-pinning=value
                     Enforce the use of a certain SCRAM authentication mechanism.
      --ssdp-off     Disable XEP-0474: SASL SCRAM Downgrade Protection.
@@ -138,6 +148,7 @@ Usage: go-sendxmpp [-cdilnt] [-a value] [--allow-plain] [--anonymous] [--fast-in
                     (TLSv1.2) or 13 (TLSv1.3). [12]
  -u, --username=value
                     Username for XMPP account.
+ -v, --verbose      Show debug information.
      --version      Show version information.
 ```
 

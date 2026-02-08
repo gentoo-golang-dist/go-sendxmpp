@@ -12,6 +12,7 @@ import (
 	"encoding/gob"
 	"fmt"
 	"log"
+	"log/slog"
 	"math/big"
 	"net/url"
 	"os"
@@ -71,6 +72,7 @@ func getFastData(jid string, password string) (xmpp.Fast, error) {
 		return xmpp.Fast{}, fmt.Errorf("get fast data: failed to read fast cache folder: %w", err)
 	}
 	fastFileLoc := fastPath + "fast.bin"
+	slog.Info("reading FAST data:", "file", fastFileLoc)
 	buf, err := readFile(fastFileLoc)
 	if err != nil {
 		return xmpp.Fast{}, fmt.Errorf("get fast data: failed to read fast cache file: %w", err)
@@ -112,6 +114,7 @@ func deleteFastData(jid string) error {
 		return fmt.Errorf("write fast data: failed to write fast cache file: %w", err)
 	}
 	fastFileLoc := fastPath + "fast.bin"
+	slog.Info("deleting FAST data:", "file", fastFileLoc)
 	return os.Remove(fastFileLoc)
 }
 
@@ -123,6 +126,7 @@ func writeFastData(jid string, password string, fast xmpp.Fast) error {
 		return fmt.Errorf("write fast data: failed to write fast cache file: %w", err)
 	}
 	fastFileLoc := fastPath + "fast.bin"
+	slog.Info("writing FAST data:", "file", fastFileLoc)
 	salt := make([]byte, 32)
 	key, err := scrypt.Key([]byte(password), salt, 32768, 8, 1, 32)
 	if err != nil {
@@ -201,11 +205,14 @@ func getDataPath(folder string, create bool) (string, error) {
 	switch {
 	case os.Getenv("$XDG_DATA_HOME") != "":
 		dataDir = os.Getenv("$XDG_DATA_HOME")
+		slog.Info("using", "XDG_DATA_HOME", dataDir)
 	case os.Getenv("$XDG_HOME") != "":
 		homeDir = os.Getenv("$XDG_HOME")
+		slog.Info("using", "XDG_HOME", homeDir)
 		dataDir = homeDir + "/.local/share"
 	case os.Getenv("$HOME") != "":
 		homeDir = os.Getenv("$HOME")
+		slog.Info("using", "HOME", homeDir)
 		dataDir = homeDir + "/.local/share"
 	default:
 		homeDir, err = os.UserHomeDir()
@@ -215,12 +222,14 @@ func getDataPath(folder string, create bool) (string, error) {
 		if homeDir == "" {
 			return strError, fmt.Errorf("get data path: received empty string for home directory")
 		}
+		slog.Info("using", "HOME", homeDir)
 		dataDir = homeDir + "/.local/share"
 	}
 	if folder != "" && !strings.HasSuffix(folder, "/") {
 		folder = fmt.Sprintf("%s/", folder)
 	}
 	dataDir = fmt.Sprintf("%s/go-sendxmpp/%s", dataDir, folder)
+	slog.Info("using data", "dir", dataDir)
 	_, err = os.Stat(dataDir)
 	if create && os.IsNotExist(err) {
 		err = os.MkdirAll(dataDir, defaultDirRights)
@@ -237,6 +246,7 @@ func getClientIDLoc(folder string) (string, error) {
 		return strError, fmt.Errorf("get client id location: %w", err)
 	}
 	dataFile := dataDir + "clientid"
+	slog.Info("using client id", "location", dataDir)
 	return dataFile, nil
 }
 
@@ -256,7 +266,11 @@ func getRpad(messageLength int) string {
 }
 
 func getID() string {
-	return uuid.NewString()
+	id, err := uuid.NewV7()
+	if err != nil {
+		log.Fatal(err)
+	}
+	return id.String()
 }
 
 func getShortID() string {

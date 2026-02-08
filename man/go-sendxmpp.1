@@ -1,10 +1,10 @@
-.\" generated with Ronn-NG/v0.9.1
-.\" http://github.com/apjanke/ronn-ng/tree/0.9.1
-.TH "GO\-SENDXMPP" "1" "April 2025" ""
+.\" generated with Ronn-NG/v0.10.1
+.\" http://github.com/apjanke/ronn-ng/tree/0.10.1
+.TH "GO\-SENDXMPP" "1" "August 2025" ""
 .SH "NAME"
 \fBgo\-sendxmpp\fR \- A tool to send messages to an XMPP contact or MUC\.
 .SH "SYNOPSIS"
-\fBgo\-sendxmpp [\-cdilnt] [\-a value] [\-\-allow\-plain] [\-\-anonymous] [\-\-fast\-invalidate] [\-\-fast\-off] [\-f value] [\-\-headline] [\-\-help] [\-h value] [\-j value] [\-m value] [\-\-muc\-password value] [\-\-no\-sasl\-upgrade] [\-\-oob\-file value] [\-\-ox] [\-\-ox\-delete\-nodes] [\-\-ox\-genprivkey\-rsa] [\-\-ox\-genprivkey\-x25519] [\-\-ox\-import\-privkey value] [\-\-ox\-passphrase value] [\-p value] [\-\-raw] [\-r value] [\-\-scram\-mech\-pinning value] [\-\-ssdp\-off] [\-s value] [\-\-suppress\-root\-warning] [\-\-timeout value] [\-\-tls\-version value] [\-u value] [\-\-version] [recipients…]\fR
+\fBgo\-sendxmpp [\-cdilntv] [\-a value] [\-\-allow\-plain] [\-\-anonymous] [\-\-fast\-invalidate] [\-\-fast\-off] [\-f value] [\-\-headline] [\-\-help] [\-h value] [\-j value] [\-\-legacy\-pgp] [\-m value] [\-\-muc\-password value] [\-\-no\-sasl\-upgrade] [\-\-oob\-file value] [\-\-ox] [\-\-ox\-delete\-nodes] [\-\-ox\-genprivkey\-rsa] [\-\-ox\-genprivkey\-x25519] [\-\-ox\-import\-privkey value] [\-\-ox\-passphrase value] [\-p value] [\-\-raw] [\-r value] [\-\-retry\-connect value] [\-\-retry\-connect\-max value] [\-\-scram\-mech\-pinning value] [\-\-ssdp\-off] [\-s value] [\-\-suppress\-root\-warning] [\-\-timeout value] [\-\-tls\-version value] [\-u value] [\-\-version] [recipients…]\fR
 .SH "DESCRIPTION"
 A tool to send messages to an XMPP contact or MUC inspired by \fBsendxmpp\fR\.
 .br
@@ -24,7 +24,7 @@ Use anonymous authentication\. Specify the the target server by using the flag \
 Send message to a chatroom\.
 .TP
 \fB\-d\fR, \fB\-\-debug\fR
-Show debugging info\.
+Show XMPP stanzas\. These can include sensitive data\.
 .TP
 \fB\-\-fast\-invalidate\fR
 Invalidate XEP\-0484: Fast Authentication Streamlining Tokens\. The current FAST token will be invalidated and a new one will be requested\. If used together with \fB\-\-fast\-off\fR the FAST token will be invalidated and the stored FAST token deleted\.
@@ -49,6 +49,16 @@ Interactive mode (for use with e\.g\. \fBtail \-f\fR)\.
 .TP
 \fB\-j\fR, \fB\-\-jserver\fR=[\fIvalue\fR]
 XMPP server address\.
+.TP
+\fB\-\-legacy\-pgp\fR
+"Legacy PGP" encryption using the Ox key infrastructure\. This means the recipient must have an Ox key published and use the same key for legacy PGP\. The use of legacy PGP is actually discouraged and only provided as a workaround for conversations users\. If the existing key has no ID in the form of \fBxmpp:user@example\.org\fR, it can be added by using the tool \fIsq\fR:
+.IP "" 4
+.nf
+  $ sq key userid add \-u xmpp:user@example\.org \-Bo newkey\.asc oldkey\.asc`
+.fi
+.IP "" 0
+.IP
+This key (\fBnewkey\.asc\fR in the \fIsq\fR example) can than be imported by using \fB\-\-ox\-import\-privkey\fR\. Please note that this will store the secret key at \fB~/\.local/share/go\-sendxmpp/user_at_example_org/oxprivkey\fR\. If you don't want to use that account with go\-sendxmpp and only imported the key to upload the public key to pubsub you might consider deleting the file\.
 .TP
 \fB\-l\fR, \fB\-\-listen\fR
 Listen for messages and print them to stdout\. If JIDs are specified only messages from those contacts are shown\. If no JIDs are specified all received messages will be shown\.
@@ -101,6 +111,12 @@ Send raw XML\. To send raw XML to a contact as normal chat message no contact mu
 \fB\-r\fR, \fB\-\-recipients\fR=[\fIvalue\fR]
 Read recipients from file, one JID per line\.
 .TP
+\fB\-\-retry\-connect\fR=[\fIvalue\fR]
+Specify a connection retry waiting time in seconds\. This specifies the waiting time until go\-sendxmpp will try to reconnect if connecting fails\. This setting only affects the initial connection, it does not reconnect after losing the connection\. It is also ignored if the connection fails due to an authentication error as then it does not make sense to try again using the same credentials\. Setting a time of 0 seconds disables this functionality\. (Default: 0)
+.TP
+\fB\-\-retry\-connect\-max\fR=[\fIvalue\fR]
+Number of maximum retries to perform for '\-\-retry\-connect'\. A value of 0 means unlimited retries\. (Default: 0)
+.TP
 \fB\-\-scram\-mech\-pinning=[<value>]\fR
 Enforce the use of a certain SCRAM authentication mechanism\. Currently go\-sendxmpp supports \fBSCRAM\-SHA\-1\fR, \fBSCRAM\-SHA\-1\-PLUS\fR, \fBSCRAM\-SHA\-256\fR, \fBSCRAM\-SHA\-256\-PLUS\fR, \fBSCRAM\-SHA\-512\fR and \fBSCRAM\-SHA\-512\-PLUS\fR\. You should know what you are doing when using this setting and make sure the chosen mechanism is supported by the server\. If not set, go\-sendxmpp will use XEP\-0474 to prevent downgrade attacks (needs server support and requires a SCRAM authentication mechanism)\.
 .TP
@@ -120,36 +136,51 @@ Connection timeout in seconds\. (Default: 10)
 Use direct TLS\.
 .TP
 \fB\-\-tls\-version\fR=[\fIvalue\fR]
-Minimal TLS version\. 10 (TLSv1\.0), 11 (TLSv1\.1), 12 (TLSv1\.2), 13 (TLSv1\.3) (Default: 12)
+Minimal TLS version\. 10 (TLSv1\.0), 11 (TLSv1\.1), 12 (TLSv1\.2), 13 (TLSv1\.3) (Default: 13)
 .TP
 \fB\-u\fR, \fB\-\-username\fR=[\fIvalue\fR]
 Username for XMPP account (JID)\.
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Show debug information\. These can include sensitive data\.
 .TP
 \fB\-\-version\fR
 Show version information\.
 .SH "ENVIRONMENT VARIABLES"
 .SS "HTTP_PROXY"
 A SOCKS5 proxy can be used by setting the environment variable \fBHTTP_PROXY\fR\. This feature is considered experimental and there is no guarantee that there won't be any connections not using the proxy although it didn't happen during testing\.
-.P
-\fBHTTP_PROXY="socks5://127\.0\.0\.1:9050" go\-sendxmpp \-\-http\-upload file\.txt user@example\.org\fR
+.IP "" 4
+.nf
+HTTP_PROXY="socks5://127\.0\.0\.1:9050" go\-sendxmpp \-\-http\-upload file\.txt user@example\.org
+.fi
+.IP "" 0
 .SH "TIPS"
 .SS "USAGE BY ROOT"
 In general it's a good advice to only perform commands as root when it is strictly necessary\. To be able to send the output from commands, that need to be performed as root, with go\-sendxmpp without invoking go\-sendxmpp by root sudo can be used\.
 .P
 In this example there is a user \fBsendxmpp\fR with a go\-sendxmpp config in its \fB$HOME\fR:
-.P
-\fB# command\-that\-requires\-root|sudo \-H \-u sendxmpp go\-sendxmpp me@example\.org\fR
+.IP "" 4
+.nf
+# command\-that\-requires\-root|sudo \-H \-u sendxmpp go\-sendxmpp me@example\.org
+.fi
+.IP "" 0
 .SH "SHELL COMPLETIONS"
 .SS "ZSH"
 There are no shell completions yet (contributions welcome) but for zsh it is possible to automatically create completions from \fB\-\-help\fR which might work good enough\.
 .P
-Just place the following in your \fB~/\.zshrc\fR or \fB~/\.zshrc\.local\fR:
-.P
-\fBcompdef _gnu_generic go\-sendxmpp\fR
+Just place the following in your \fB~/\.zshrc\fR:
+.IP "" 4
+.nf
+compdef _gnu_generic go\-sendxmpp
+.fi
+.IP "" 0
 .SS "FISH"
 There are no shell completions yet, but FISH can generate them from the man page with following command:
-.P
-\fBfish_update_completions\fR
+.IP "" 4
+.nf
+fish_update_completions
+.fi
+.IP "" 0
 .SH "CHAT"
 Feel free to join \fIhttps://join\.jabber\.network/#go\-sendxmpp@chat\.mdosch\.de?join\fR\.
 .SH "AUTHOR"
