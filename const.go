@@ -34,7 +34,7 @@ const (
 	nsJabberData      = "jabber:x:data"
 	nsJabberEncrypted = "jabber:x:encrypted"
 	// nsOMEMO           = "urn:xmpp:omemo:2"
-	nsOMEMO       = "urn:xmpp:omemo:2"
+	nsOMEMO       = "eu.siacs.conversations.axolotl"
 	nsOx          = "urn:xmpp:openpgp:0"
 	nsOxPubKeys   = "urn:xmpp:openpgp:0:public-keys"
 	nsPubsub      = "http://jabber.org/protocol/pubsub"
