@@ -11,14 +11,14 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/pborman/getopt/v2 v2.1.0
 	github.com/xmppo/go-xmpp v0.3.2
-	golang.org/x/crypto v0.47.0
-	golang.org/x/net v0.49.0
+	golang.org/x/crypto v0.48.0
+	golang.org/x/net v0.50.0
 	salsa.debian.org/mdosch/xmppsrv v0.3.3
 )
 
 require (
 	github.com/ProtonMail/go-crypto v1.3.0 // indirect
 	github.com/cloudflare/circl v1.6.3 // indirect
-	golang.org/x/sys v0.40.0 // indirect
-	golang.org/x/text v0.33.0 // indirect
+	golang.org/x/sys v0.41.0 // indirect
+	golang.org/x/text v0.34.0 // indirect
 )
