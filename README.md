@@ -190,7 +190,7 @@ Those might work *good enough*.
 
 #### zsh
 
-Just place the following in your `~/.zshrc` or `~/.zshrc.local`:
+Just place the following in your `~/.zshrc`:
 
 ``` bash
 compdef _gnu_generic go-sendxmpp
