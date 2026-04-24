@@ -1,6 +1,6 @@
-.\" generated with Ronn-NG/v0.9.1
-.\" http://github.com/apjanke/ronn-ng/tree/0.9.1
-.TH "GO\-SENDXMPP" "5" "November 2024" ""
+.\" generated with Ronn-NG/v0.10.1
+.\" http://github.com/apjanke/ronn-ng/tree/0.10.1
+.TH "GO\-SENDXMPP" "5" "April 2026" ""
 .SH "NAME"
 \fBgo\-sendxmpp\fR \- A tool to send messages to an XMPP contact or MUC\.
 .SH "LOCATION"
@@ -16,11 +16,35 @@ password: [\fIyour_jabber_password\fR]
 .br
 eval_password: [\fIcommand_to_unlock_your_password\fR]
 .br
-alias: [\fIyour_alias\fR]
+alias: [\fIyour_alias\fR] allow\-plain: [\fIbool\fR]
 .SH "REQUIRED SETTINGS"
 If all necessary settings are supplied as command line arguments no config file is needed at all\. Setting \fBjserver\fR and \fBport\fR might not be necessary depending on the used server\.
 .br
 You should either use a password manager and the setting \fBeval_password\fR or add your password in plaintext to the config file with the setting \fBpassword\fR\. Please be careful with \fBeval_password\fR as any command put there will be executed\.
+.SH "OPTIONS"
+.TP
+\fBusername\fR
+Your JID, e\.g\. \fBuser@example\.com\fR\.
+.TP
+\fBjserver\fR
+Your server, e\.g\. \fBxmpp\.example\.com\fR\. Should not be necessary if the server is set up properly\.
+.TP
+\fBport\fR
+The client\-to\-server port of the XMPP server, e\.g\. \fB5222\fR\. Should not be necessary if the server is set up properly\.
+.TP
+\fBpassword\fR
+Your accounts password, e\.g\. \fBhunter2\fR (please, do not use \fBhunter2\fR)\. Use \fB"\fR if your password contains spaces, e\.g\. \fB"hunter 2"\fR (please, also do nut use \fBhunter 2\fR)\.
+.TP
+\fBeval_password\fR
+A command to retrieve the password from a password manager, e\.g\. \fBpass xmpp/user@example\.com\fR\.
+.TP
+\fBalias\fR
+The alias/nickname for chatrooms, e\.g\. \fBMartin\fR or \fB"My nick contains spaces"\fR\.
+.TP
+\fBallow\-plain\fR
+Boolean to allow PLAIN authentication\. Note that this setting has no effect if there was a successful connection using a SCRAM authentication mechanism before\. In that case PLAIN is not allowed to prevent downgrades by a man\-in\-the\-middle attack\.
+.br
+Allowed values: \fBtrue\fR/\fBfalse\fR (Default: false)
 .SH "AUTHOR"
 Written by Martin Dosch\.
 .SH "REPORTING BUGS"

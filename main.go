@@ -34,6 +34,7 @@ type configuration struct {
 	port     string
 	password string
 	alias    string
+	allowPlain bool
 }
 
 func closeAndExit(client *xmpp.Client, err error) {
@@ -92,6 +93,7 @@ func main() {
 	var (
 		err                                    error
 		message, user, server, password, alias string
+		allowPlain bool
 		oxPrivKey                              *crypto.Key
 		recipients                             []recipientsType
 		fast                                   xmpp.Fast
@@ -281,6 +283,8 @@ func main() {
 			server = net.JoinHostPort(server, fmt.Sprint(config.port))
 			slog.Info("setting", "server", server)
 		}
+		allowPlain = config.allowPlain
+		slog.Info("config", "allow-plain", config.allowPlain)
 	}
 
 	// Overwrite user if specified via command line flag.
@@ -402,7 +406,7 @@ func main() {
 
 	// Check whether PLAIN authentication is disabled.
 	pinNoPLAIN, _ := parseAuthPinFile(user)
-	noPLAIN := pinNoPLAIN || !*flagPLAINAllow
+	noPLAIN := pinNoPLAIN || (!*flagPLAINAllow && !allowPlain)
 
 	// Periodic server ping settings
 	psp := true

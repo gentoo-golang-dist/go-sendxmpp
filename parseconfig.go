@@ -117,6 +117,12 @@ func parseConfig(configPath string) (output configuration, err error) {
 			output.port = column[1]
 		case "alias:":
 			output.alias = column[1]
+		case "allow-plain:":
+			if strings.ToLower(column[1]) == "true" {
+			output.allowPlain = true
+		} else {
+			output.allowPlain = false
+		}
 		default:
 			// Try to parse legacy sendxmpp config files.
 			if len(column) >= defaultConfigColumnSep {
