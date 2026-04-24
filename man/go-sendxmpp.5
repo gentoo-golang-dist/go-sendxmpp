@@ -16,7 +16,7 @@ password: [\fIyour_jabber_password\fR]
 .br
 eval_password: [\fIcommand_to_unlock_your_password\fR]
 .br
-alias: [\fIyour_alias\fR] allow\-plain: [\fIbool\fR]
+alias: [\fIyour_alias\fR] allow_plain: [\fIbool\fR]
 .SH "REQUIRED SETTINGS"
 If all necessary settings are supplied as command line arguments no config file is needed at all\. Setting \fBjserver\fR and \fBport\fR might not be necessary depending on the used server\.
 .br
@@ -41,7 +41,7 @@ A command to retrieve the password from a password manager, e\.g\. \fBpass xmpp/
 \fBalias\fR
 The alias/nickname for chatrooms, e\.g\. \fBMartin\fR or \fB"My nick contains spaces"\fR\.
 .TP
-\fBallow\-plain\fR
+\fBallow_plain\fR
 Boolean to allow PLAIN authentication\. Note that this setting has no effect if there was a successful connection using a SCRAM authentication mechanism before\. In that case PLAIN is not allowed to prevent downgrades by a man\-in\-the\-middle attack\.
 .br
 Allowed values: \fBtrue\fR/\fBfalse\fR (Default: false)

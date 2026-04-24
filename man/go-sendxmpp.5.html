@@ -90,7 +90,7 @@ port: [<var>jabber_port</var>]  <br>
 password: [<var>your_jabber_password</var>]  <br>
 eval_password: [<var>command_to_unlock_your_password</var>]  <br>
 alias: [<var>your_alias</var>]
-allow-plain: [<var>bool</var>]</p>
+allow_plain: [<var>bool</var>]</p>
 
 <h2 id="REQUIRED-SETTINGS">REQUIRED SETTINGS</h2>
 
@@ -118,7 +118,7 @@ Use <code>"</code> if your password contains spaces, e.g. <strong>"hunter 2"</st
 <dd>A command to retrieve the password from a password manager, e.g. <strong>pass xmpp/user@example.com</strong>.</dd>
 <dt><code>alias</code></dt>
 <dd>The alias/nickname for chatrooms, e.g. <strong>Martin</strong> or <strong>"My nick contains spaces"</strong>.</dd>
-<dt><code>allow-plain</code></dt>
+<dt><code>allow_plain</code></dt>
 <dd>Boolean to allow  PLAIN  authentication. Note that this setting has no effect if there was a successful
 connection using a SCRAM authentication mechanism before. In that case PLAIN is not allowed to prevent 
 downgrades by a man-in-the-middle attack.  <br>

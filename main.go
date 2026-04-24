@@ -29,12 +29,12 @@ import (
 )
 
 type configuration struct {
-	username string
-	jserver  string
-	port     string
-	password string
-	alias    string
-	allowPlain bool
+	username   string
+	jserver    string
+	port       string
+	password   string
+	alias      string
+	allowPLAIN bool
 }
 
 func closeAndExit(client *xmpp.Client, err error) {
@@ -93,7 +93,7 @@ func main() {
 	var (
 		err                                    error
 		message, user, server, password, alias string
-		allowPlain bool
+		allowPLAIN                             bool
 		oxPrivKey                              *crypto.Key
 		recipients                             []recipientsType
 		fast                                   xmpp.Fast
@@ -283,8 +283,8 @@ func main() {
 			server = net.JoinHostPort(server, fmt.Sprint(config.port))
 			slog.Info("setting", "server", server)
 		}
-		allowPlain = config.allowPlain
-		slog.Info("config", "allow-plain", config.allowPlain)
+		allowPLAIN = config.allowPLAIN
+		slog.Info("config", "allow-plain", config.allowPLAIN)
 	}
 
 	// Overwrite user if specified via command line flag.
@@ -406,7 +406,7 @@ func main() {
 
 	// Check whether PLAIN authentication is disabled.
 	pinNoPLAIN, _ := parseAuthPinFile(user)
-	noPLAIN := pinNoPLAIN || (!*flagPLAINAllow && !allowPlain)
+	noPLAIN := pinNoPLAIN || (!*flagPLAINAllow && !allowPLAIN)
 
 	// Periodic server ping settings
 	psp := true

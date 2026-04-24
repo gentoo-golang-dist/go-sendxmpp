@@ -15,7 +15,7 @@ port: [<jabber_port>]
 password: [<your_jabber_password>]    
 eval_password: [<command_to_unlock_your_password>]    
 alias: [<your_alias>]
-allow-plain: [<bool>]
+allow_plain: [<bool>]
 
 ## REQUIRED SETTINGS
 
@@ -48,7 +48,7 @@ A command to retrieve the password from a password manager, e.g. **pass xmpp/use
 * `alias`:
 The alias/nickname for chatrooms, e.g. **Martin** or **"My nick contains spaces"**.
 
-* `allow-plain`:
+* `allow_plain`:
 Boolean to allow  PLAIN  authentication. Note that this setting has no effect if there was a successful
 connection using a SCRAM authentication mechanism before. In that case PLAIN is not allowed to prevent 
 downgrades by a man-in-the-middle attack.    
