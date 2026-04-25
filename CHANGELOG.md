@@ -3,6 +3,9 @@
 ### Added
 - New config option `allow_plain`.
 
+### Changed
+- Explain each configuration option in manpage go-sendxmpp(5).
+
 ## [v0.15.5] 2026-01-01
 ### Changed
 - Fix SASL SCRAM Downgrade Protection in case of server providing different mechanisms for SASL and SASL2 (requires go-xmpp >= v0.3.2).
