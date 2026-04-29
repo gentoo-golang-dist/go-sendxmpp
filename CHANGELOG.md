@@ -5,6 +5,7 @@
 
 ### Changed
 - Explain each configuration option in manpage go-sendxmpp(5).
+- Improve config parsing robustness.
 
 ## [v0.15.5] 2026-01-01
 ### Changed
@@ -309,7 +310,7 @@
 ## [v0.1.2] 2021-11-18
 ### Changed
 - Use xml.Marshal to safely build HTTP Upload request.
-- Use salsa.debian.org/mdosch/xmppsrv for SRV lookups.
+- Use salsa.debian.org/mdosch/xmppsrv for SRV look ups.
 
 ## [v0.1.1] 2021-09-12
 ### Changed

@@ -125,7 +125,7 @@ func parseConfig(configPath string) (output configuration, err error) {
 			}
 		default:
 			// Try to parse legacy sendxmpp config files.
-			if len(column) >= defaultConfigColumnSep {
+			if len(column) >= defaultConfigColumnSep && strings.Contains(column[0], "@") {
 				if strings.Contains(scanner.Text(), ";") {
 					output.username = strings.Split(column[0], ";")[0]
 					output.jserver = strings.Split(column[0], ";")[1]
