@@ -6,6 +6,7 @@
 ### Changed
 - Explain each configuration option in manpage go-sendxmpp(5).
 - Improve config parsing robustness.
+- Update link in manpage as Gitlab calls issues now work items.
 
 ## [v0.15.5] 2026-01-01
 ### Changed
