@@ -3,7 +3,7 @@ module salsa.debian.org/mdosch/go-sendxmpp
 go 1.25.0
 
 require (
-	github.com/ProtonMail/gopenpgp/v3 v3.4.0
+	github.com/ProtonMail/gopenpgp/v3 v3.4.1
 	github.com/beevik/etree v1.6.0
 	github.com/gabriel-vasile/mimetype v1.4.13
 	github.com/google/uuid v1.6.0
