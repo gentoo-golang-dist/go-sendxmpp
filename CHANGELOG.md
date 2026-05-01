@@ -8,6 +8,7 @@
 - Improve config parsing robustness.
 - Update link in manpage as Gitlab calls issues now work items.
 - Recognize stanza size limit updates after authentication (via go-xmpp >= v0.3.3).
+- Tell connection target in error message when failing to connect.
 
 ## [v0.15.5] 2026-01-01
 ### Changed
