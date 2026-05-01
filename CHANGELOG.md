@@ -1,4 +1,6 @@
 # Changelog
+## UNRELEASED
+
 ## [v0.15.6] 2026-05-01
 ### Added
 - New config option `allow_plain`.
