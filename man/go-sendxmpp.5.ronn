@@ -14,7 +14,7 @@ jserver: [<jabber_server>]
 port: [<jabber_port>]    
 password: [<your_jabber_password>]    
 eval_password: [<command_to_unlock_your_password>]    
-alias: [<your_alias>]
+alias: [<your_alias>]    
 allow_plain: [<bool>]
 
 ## REQUIRED SETTINGS
