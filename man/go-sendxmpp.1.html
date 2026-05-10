@@ -278,6 +278,12 @@ root sudo can be used.</p>
 <pre><code># command-that-requires-root|sudo -H -u sendxmpp go-sendxmpp me@example.org
 </code></pre>
 
+<p>If go-sendxmpp is run as root it will drop the root privileges before connecting to the server.
+This means <strong>FAST</strong> and <strong>OX</strong> will be disabled as go-sendxmpp will not have the necessary rights to store
+the necessary data (e.g. FAST tokes or OX key material) after dropping the privileges.
+This is just to avoid network connections as root and  doesn't mean that running as root as a supported use case,
+in fact it is highly recommended to never run go-sendxmpp as root.</p>
+
 <h2 id="SHELL-COMPLETIONS">SHELL COMPLETIONS</h2>
 
 <h3 id="ZSH">ZSH</h3>
@@ -317,11 +323,11 @@ License: BSD 2-clause License</p>
 
 <h2 id="SEE-ALSO">SEE ALSO</h2>
 
-<p><a class="man-ref" href="go-sendxmpp.5.html">go-sendxmpp<span class="s">(5)</span></a>, <span class="man-ref">xmppc<span class="s">(1)</span></span>, <span class="man-ref">sendxmpp<span class="s">(1)</span></span></p>
+<p><span class="man-ref">go-sendxmpp<span class="s">(5)</span></span>, <span class="man-ref">xmppc<span class="s">(1)</span></span>, <span class="man-ref">sendxmpp<span class="s">(1)</span></span></p>
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>
-    <li class='tc'>April 2026</li>
+    <li class='tc'>May 2026</li>
     <li class='tr'>go-sendxmpp(1)</li>
   </ol>
 

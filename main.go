@@ -17,7 +17,9 @@ import (
 	"os/signal"
 	osUser "os/user"
 	"runtime"
+	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	gopenpgpConst "github.com/ProtonMail/gopenpgp/v3/constants" // MIT License
@@ -84,6 +86,37 @@ func readFileByLine(filePath string) (string, error) {
 	return output, nil
 }
 
+func dropPrivs() error {
+	slog.Info("Trying to drop root privileges before connecting to the server")
+	nobody, err := osUser.Lookup("nobody")
+	if err != nil {
+		slog.Info("failed to look up user nobody, will not drop privileges")
+		return fmt.Errorf("failed to drop root privilege: %w", err)
+	} else {
+		gid, err := strconv.Atoi(nobody.Gid)
+		if err != nil {
+			return fmt.Errorf("failed to drop root privilege: %w", err)
+		}
+		uid, err := strconv.Atoi(nobody.Uid)
+		if err != nil {
+			return fmt.Errorf("failed to drop root privilege: %w", err)
+		}
+		err = syscall.Setgid(gid)
+		if err != nil {
+			slog.Info("failed to drop privileges to user nobody", "GID", gid)
+			return fmt.Errorf("failed to drop root privilege: %w", err)
+		}
+		err = syscall.Setuid(uid)
+		if err != nil {
+			slog.Info("failed to drop privileges to user nobody", "UID", uid)
+			return fmt.Errorf("failed to drop root privilege: %w", err)
+		}
+	}
+	slog.Info("user identification", "UID", syscall.Getuid())
+	slog.Info("user identification", "GID", syscall.Getgid())
+	return nil
+}
+
 func main() {
 	type recipientsType struct {
 		Jid       string
@@ -93,7 +126,7 @@ func main() {
 	var (
 		err                                    error
 		message, user, server, password, alias string
-		allowPLAIN                             bool
+		allowPLAIN, isRoot                     bool
 		oxPrivKey                              *crypto.Key
 		recipients                             []recipientsType
 		fast                                   xmpp.Fast
@@ -215,12 +248,20 @@ func main() {
 			log.Fatal("Failed to get current user: ", err)
 		}
 		slog.Info("checking if OS user is root")
+		slog.Info("user identification", "UID", syscall.Getuid())
+		slog.Info("user identification", "GID", syscall.Getgid())
 		if currUser.Username == "root" {
 			fmt.Println("WARNING: It seems you are running go-sendxmpp as root user.\n" +
 				"This is not recommended as go-sendxmpp does not require root " +
 				"privileges. Please consider using a less privileged user. For an " +
 				"example how to do this with sudo please consult the manpage chapter " +
 				"TIPS.")
+			// Logging that we're running as root
+			isRoot = true
+			*flagFastOff = true
+			slog.Info("disabling fast as we're running as root")
+			*flagOx = false
+			slog.Info("disabling OX as we're running as root")
 		}
 	}
 
@@ -512,6 +553,10 @@ func main() {
 		!*flagFastInvalidate {
 		slog.Info("exiting due to empty message")
 		os.Exit(0)
+	}
+
+	if isRoot {
+		_ = dropPrivs()
 	}
 
 	// Connect to server.

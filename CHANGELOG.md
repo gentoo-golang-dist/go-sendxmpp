@@ -1,6 +1,9 @@
 # Changelog
 ## UNRELEASED
 
+### Changed
+- Try to drop root privileges before connecting to the server.
+
 ## [v0.15.6] 2026-05-01
 ### Added
 - New config option `allow_plain`.
