@@ -387,7 +387,10 @@ func main() {
 
 	if !*flagFastOff {
 		slog.Info("getting FAST data")
-		fast, _ = getFastData(user, password)
+		fast, err = getFastData(user, password)
+		if err != nil {
+			slog.Info("no FAST data found")
+		}
 		// Reset FAST token and mechanism if expired or
 		// FastInvalidate is set.
 		if time.Now().After(fast.Expiry) || *flagFastInvalidate {
