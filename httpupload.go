@@ -109,11 +109,11 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		var mimeTypeEscaped bytes.Buffer
 		xml.Escape(&mimeTypeEscaped, []byte(mimeType))
 		if oxPrivKey != nil {
-			_, err = readFile(filePath)
+			buf, err := readFile(filePath)
 			if err != nil {
 				return nil, fmt.Errorf("http-upload: %w", err)
 			}
-			buffer, err = legacyPGPEncryptFile(oxPrivKey, keyRing, buffer)
+			buffer, err = legacyPGPEncryptFile(oxPrivKey, keyRing, buf)
 			if err != nil {
 				return urls, err
 			}

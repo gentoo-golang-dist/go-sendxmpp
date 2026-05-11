@@ -1,6 +1,7 @@
 # Changelog
 ## UNRELEASED
 ### Changed
+- Fix http-upload with legacy PGP encryption.
 - Fix reading of environment variables.
 - Try to drop root privileges before connecting to the server.
 - Fix crash if a config key has no value.
