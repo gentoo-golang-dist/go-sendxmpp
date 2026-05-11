@@ -80,7 +80,7 @@ func connect(options xmpp.Options, directTLS bool, anon bool, retryWait int, ret
 				// Look up hostmeta2 file.
 				slog.Info("looking up host meta 2 for", "server", server)
 				hm2, httpStatus, err := xmppsrv.LookupHostmeta2(serverASCII)
-				if httpStatus != 404 && err != nil {
+				if httpStatus != 404 && err == nil {
 					for _, link := range hm2.Links {
 						if link.Rel == nsC2SdTLS {
 							options.NoTLS = false

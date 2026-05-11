@@ -3,6 +3,7 @@
 ### Changed
 - Fix http-upload with legacy PGP encryption.
 - Fix reading of environment variables.
+- Fix a bug in looking up host meta 2.
 - Try to drop root privileges before connecting to the server.
 - Fix crash if a config key has no value.
 - Use a salt for stored FAST token.
