@@ -419,6 +419,7 @@ func oxGetPrivKeyLoc(jid string) (string, error) {
 			return dataFile, err
 		}
 	}
+	// #nosec G304 -- old data dir comes from the local system, it's no untrusted input from the network
 	dir, err := os.Open(oldDataDir)
 	if err == nil {
 		slog.Info("ox: get private key location: entering old data", "folder", oldDataDir)
@@ -492,6 +493,7 @@ func oxGetPrivKey(jid string, passphrase string) (*crypto.Key, error) {
 func oxStoreKey(location string, key string) error {
 	var file *os.File
 	slog.Info("ox: storing key:", "location", location)
+	// #nosec G304 -- location comes from the local system, it's no untrusted input from the network
 	file, err := os.Create(location)
 	if err != nil {
 		return fmt.Errorf("ox: store key: failed to create key location: %w", err)

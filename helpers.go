@@ -51,6 +51,7 @@ func validURI(s string) (*url.URL, error) {
 }
 
 func readFile(path string) (*bytes.Buffer, error) {
+	// #nosec G304 -- path comes from the local system, it's no untrusted input from the network
 	file, err := os.Open(path)
 	if err != nil {
 		return nil, fmt.Errorf("read file: %w", err)
@@ -157,6 +158,7 @@ func writeFastData(jid string, password string, clientID string, fast xmpp.Fast)
 	if err != nil {
 		return fmt.Errorf("write fast data: failed to create fast token file: %w", err)
 	}
+	// #nosec G304 -- fast file loc comes from the local system, it's no untrusted input from the network
 	file, err := os.Create(fastFileLoc)
 	if err != nil {
 		return fmt.Errorf("write fast data: failed to create fast token file: %w", err)
@@ -189,6 +191,8 @@ func getClientID(jid string) (string, error) {
 	buf, err := readFile(clientIDLoc)
 	if err != nil {
 		clientID = uuid.NewString()
+		// #nosec G304 -- client ID location comes from the local system,
+		// it's no untrusted input from the network
 		file, err := os.Create(clientIDLoc)
 		if err != nil {
 			return strEmpty, fmt.Errorf("get client id: failed to create clientid file: %w", err)
@@ -245,8 +249,10 @@ func getDataPath(folder string, create bool) (string, error) {
 	}
 	dataDir = fmt.Sprintf("%s/go-sendxmpp/%s", dataDir, folder)
 	slog.Info("using data", "dir", dataDir)
+	// #nosec G703 -- data dir comes from the local system, it's no untrusted input from the network
 	_, err = os.Stat(dataDir)
 	if create && os.IsNotExist(err) {
+		// #nosec G703 -- data dir comes from the local system, it's no untrusted input from the network
 		err = os.MkdirAll(dataDir, defaultDirRights)
 		if err != nil {
 			return strError, fmt.Errorf("get data path: could not create folder: %w", err)

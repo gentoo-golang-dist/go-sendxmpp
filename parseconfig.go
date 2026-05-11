@@ -78,6 +78,7 @@ func parseConfig(configPath string) (output configuration, err error) {
 	}
 
 	// Open config file.
+	// #nosec G304 -- config path comes from the local system, it's no untrusted input from the network
 	file, err := os.Open(configPath)
 	if err != nil {
 		return output, fmt.Errorf("parse config: failed to open config file: %w", err)
@@ -106,6 +107,8 @@ func parseConfig(configPath string) (output configuration, err error) {
 				if shell == "" {
 					shell = "/bin/sh"
 				}
+				// #nosec G204,G702 -- command to unlock password manager is supplied by the user
+				// in the config and no untrusted data
 				out, err := exec.Command(shell, "-c", column[1]).Output()
 				if err != nil {
 					err2 := file.Close()

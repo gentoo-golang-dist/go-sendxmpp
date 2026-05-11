@@ -62,6 +62,7 @@ func readFileByLine(filePath string) (string, error) {
 
 	// Open message file.
 	slog.Info("opening file", "file", filePath)
+	// #nosec G304 -- file path is supplied by the user, it's no untrusted input from the network
 	file, err := os.Open(filePath)
 	if err != nil {
 		return output, fmt.Errorf("read file by line: %w", err)
@@ -431,6 +432,7 @@ func main() {
 	tlsConfig.NextProtos = append(tlsConfig.NextProtos, "xmpp-client")
 	slog.Info("setting TLS config:", "NextProtos", tlsConfig.NextProtos)
 	if *flagSkipVerify {
+		// #nosec G402 -- user must explicitly enable it and a warning is logged
 		tlsConfig.InsecureSkipVerify = *flagSkipVerify
 		slog.Warn("TLS config INSECURE:", "InsecureSkipVerify", tlsConfig.InsecureSkipVerify)
 	} else {

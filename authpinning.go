@@ -24,6 +24,7 @@ func parseAuthPinFile(username string) (bool, error) {
 	}
 	// Read file.
 	slog.Info("reading auth pin", "file", authPinFile)
+	// #nosec G304 -- auth pin file comes from the local system, it's no untrusted input from the network
 	f, err := os.ReadFile(authPinFile)
 	if err != nil {
 		return false, fmt.Errorf("parse auth pin file: %w", err)
