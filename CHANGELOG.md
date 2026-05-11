@@ -2,9 +2,8 @@
 ## UNRELEASED
 ### Changed
 - Fix reading of environment variables.
-
-### Changed
 - Try to drop root privileges before connecting to the server.
+- Fix crash if a config key has no value.
 
 ## [v0.15.6] 2026-05-01
 ### Added

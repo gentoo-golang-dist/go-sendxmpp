@@ -92,54 +92,56 @@ func parseConfig(configPath string) (output configuration, err error) {
 
 		column := strings.SplitN(scanner.Text(), " ", defaultConfigColumnSep)
 
-		switch column[0] {
-		case "username:":
-			output.username = column[1]
-		case "jserver:":
-			output.jserver = column[1]
-		case "password:":
-			output.password = column[1]
-		case "eval_password:":
-			shell := os.Getenv("SHELL")
-			if shell == "" {
-				shell = "/bin/sh"
-			}
-			out, err := exec.Command(shell, "-c", column[1]).Output()
-			if err != nil {
-				file.Close()
-				log.Fatal(err)
-			}
-			output.password = string(out)
-			if output.password[len(output.password)-1] == '\n' {
-				output.password = output.password[:len(output.password)-1]
-			}
-		case "port:":
-			output.port = column[1]
-		case "alias:":
-			output.alias = column[1]
-		case "allow_plain:":
-			if strings.ToLower(column[1]) == "true" {
-				output.allowPLAIN = true
-			} else {
-				output.allowPLAIN = false
-			}
-		default:
-			// Try to parse legacy sendxmpp config files.
-			if len(column) >= defaultConfigColumnSep && strings.Contains(column[0], "@") {
-				if strings.Contains(scanner.Text(), ";") {
-					output.username = strings.Split(column[0], ";")[0]
-					output.jserver = strings.Split(column[0], ";")[1]
-					output.password = column[1]
+		if len(column) > 1 {
+			switch column[0] {
+			case "username:":
+				output.username = column[1]
+			case "jserver:":
+				output.jserver = column[1]
+			case "password:":
+				output.password = column[1]
+			case "eval_password:":
+				shell := os.Getenv("SHELL")
+				if shell == "" {
+					shell = "/bin/sh"
+				}
+				out, err := exec.Command(shell, "-c", column[1]).Output()
+				if err != nil {
+					file.Close()
+					log.Fatal(err)
+				}
+				output.password = string(out)
+				if output.password[len(output.password)-1] == '\n' {
+					output.password = output.password[:len(output.password)-1]
+				}
+			case "port:":
+				output.port = column[1]
+			case "alias:":
+				output.alias = column[1]
+			case "allow_plain:":
+				if strings.ToLower(column[1]) == "true" {
+					output.allowPLAIN = true
 				} else {
-					output.username = strings.Split(column[0], ":")[0]
-					if strings.Contains(output.username, "@") {
-						jserver := strings.SplitAfter(output.username, "@")[1]
-						if len(jserver) < defaultLenServerConf {
-							log.Fatal("Couldn't parse config: ", column[0])
+					output.allowPLAIN = false
+				}
+			default:
+				// Try to parse legacy sendxmpp config files.
+				if len(column) >= defaultConfigColumnSep && strings.Contains(column[0], "@") {
+					if strings.Contains(scanner.Text(), ";") {
+						output.username = strings.Split(column[0], ";")[0]
+						output.jserver = strings.Split(column[0], ";")[1]
+						output.password = column[1]
+					} else {
+						output.username = strings.Split(column[0], ":")[0]
+						if strings.Contains(output.username, "@") {
+							jserver := strings.SplitAfter(output.username, "@")[1]
+							if len(jserver) < defaultLenServerConf {
+								log.Fatal("Couldn't parse config: ", column[0])
+							}
+							output.jserver = jserver
 						}
-						output.jserver = jserver
+						output.password = column[1]
 					}
-					output.password = column[1]
 				}
 			}
 		}
