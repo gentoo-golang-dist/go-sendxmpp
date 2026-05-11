@@ -138,6 +138,7 @@ func main() {
 
 	log.SetFlags(0)
 	log.SetOutput(new(prettyLogger))
+	slog.SetLogLoggerLevel(slog.LevelWarn)
 	// Define command line flags.
 	flagHelp := getopt.BoolLong("help", 0, "Show help.")
 	flagHTTPUpload := getopt.ListLong("http-upload", 'h', "Send a file via http-upload. Can be invoked several times to upload multiple files.")
@@ -235,8 +236,8 @@ func main() {
 		log.Fatal("Specifying a username is required when using anonymous authentication.")
 	}
 
-	if !*flagVerbose {
-		slog.SetLogLoggerLevel(slog.LevelError)
+	if *flagVerbose {
+		slog.SetLogLoggerLevel(slog.LevelDebug)
 	}
 
 	// Print a warning if go-sendxmpp is run by the user root on non-windows systems.
@@ -424,8 +425,12 @@ func main() {
 	// Use ALPN
 	tlsConfig.NextProtos = append(tlsConfig.NextProtos, "xmpp-client")
 	slog.Info("setting TLS config:", "NextProtos", tlsConfig.NextProtos)
-	tlsConfig.InsecureSkipVerify = *flagSkipVerify
-	slog.Info("setting TLS config:", "InsecureSkipVerify", tlsConfig.InsecureSkipVerify)
+	if *flagSkipVerify {
+		tlsConfig.InsecureSkipVerify = *flagSkipVerify
+		slog.Warn("TLS config INSECURE:", "InsecureSkipVerify", tlsConfig.InsecureSkipVerify)
+	} else {
+		slog.Info("setting TLS config:", "InsecureSkipVerify", tlsConfig.InsecureSkipVerify)
+	}
 	tlsConfig.Renegotiation = tls.RenegotiateNever
 	slog.Info("setting TLS config:", "Renegotiation", tlsConfig.Renegotiation)
 	switch *flagTLSMinVersion {

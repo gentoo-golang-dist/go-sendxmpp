@@ -6,6 +6,7 @@
 - Fix crash if a config key has no value.
 - Use a salt for stored FAST token.
 - Increase scrypt iterations for storing FAST token from 32768 to 65536.
+- Log a warning when `--no-tls-verify` or `-n` is set.
 
 ## [v0.15.6] 2026-05-01
 ### Added
