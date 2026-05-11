@@ -9,6 +9,7 @@ import (
 	"bufio"
 	"fmt"
 	"log"
+	"log/slog"
 	"os"
 	"os/exec"
 	"os/user"
@@ -107,7 +108,10 @@ func parseConfig(configPath string) (output configuration, err error) {
 				}
 				out, err := exec.Command(shell, "-c", column[1]).Output()
 				if err != nil {
-					file.Close()
+					err2 := file.Close()
+					if err2 != nil {
+						slog.Warn("closing file failed", "error", err)
+					}
 					log.Fatal(err)
 				}
 				output.password = string(out)
@@ -160,6 +164,9 @@ func parseConfig(configPath string) (output configuration, err error) {
 		}
 	}
 
-	file.Close()
+	err2 := file.Close()
+	if err2 != nil {
+		slog.Warn("closing file failed", "error", err)
+	}
 	return output, err
 }
