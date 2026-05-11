@@ -68,9 +68,9 @@ func readFileByLine(filePath string) (string, error) {
 		return output, fmt.Errorf("read file by line: %w", err)
 	}
 	defer func() {
-		err = file.Close()
-		if err != nil {
-			slog.Warn("closing file failed", "error", err)
+		derr := file.Close()
+		if derr != nil {
+			slog.Warn("closing file failed", "error", derr)
 		}
 	}()
 	scanner := bufio.NewScanner(file)

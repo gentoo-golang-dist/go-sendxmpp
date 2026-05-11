@@ -57,9 +57,9 @@ func readFile(path string) (*bytes.Buffer, error) {
 		return nil, fmt.Errorf("read file: %w", err)
 	}
 	defer func() {
-		err = file.Close()
-		if err != nil {
-			slog.Warn("closing file failed", "error", err)
+		derr := file.Close()
+		if derr != nil {
+			slog.Warn("closing file failed", "error", derr)
 		}
 	}()
 	buffer := new(bytes.Buffer)
@@ -164,9 +164,9 @@ func writeFastData(jid string, password string, clientID string, fast xmpp.Fast)
 		return fmt.Errorf("write fast data: failed to create fast token file: %w", err)
 	}
 	defer func() {
-		err = file.Close()
-		if err != nil {
-			slog.Warn("closing file failed", "error", err)
+		derr := file.Close()
+		if derr != nil {
+			slog.Warn("closing file failed", "error", derr)
 		}
 	}()
 	if runtime.GOOS != "windows" {
@@ -198,9 +198,9 @@ func getClientID(jid string) (string, error) {
 			return strEmpty, fmt.Errorf("get client id: failed to create clientid file: %w", err)
 		}
 		defer func() {
-			err = file.Close()
-			if err != nil {
-				slog.Warn("closing file failed", "error", err)
+			derr := file.Close()
+			if derr != nil {
+				slog.Warn("closing file failed", "error", derr)
 			}
 		}()
 		if runtime.GOOS != "windows" {
