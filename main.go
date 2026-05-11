@@ -387,7 +387,7 @@ func main() {
 
 	if !*flagFastOff {
 		slog.Info("getting FAST data")
-		fast, err = getFastData(user, password)
+		fast, err = getFastData(user, password, clientID)
 		if err != nil {
 			slog.Info("no FAST data found")
 		}
@@ -589,7 +589,7 @@ func main() {
 		fast.Expiry = client.Fast.Expiry
 		slog.Info("updating FAST:", "expiry", fast.Expiry)
 		slog.Info("writing FAST data to disk")
-		err := writeFastData(user, password, fast)
+		err := writeFastData(user, password, clientID, fast)
 		if err != nil {
 			fmt.Println(err)
 		}

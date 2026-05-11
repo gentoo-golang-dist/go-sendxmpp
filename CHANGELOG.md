@@ -4,6 +4,8 @@
 - Fix reading of environment variables.
 - Try to drop root privileges before connecting to the server.
 - Fix crash if a config key has no value.
+- Use a salt for stored FAST token.
+- Increase scrypt iterations for storing FAST token from 32768 to 65536.
 
 ## [v0.15.6] 2026-05-01
 ### Added

@@ -64,7 +64,7 @@ func readFile(path string) (*bytes.Buffer, error) {
 	return buffer, nil
 }
 
-func getFastData(jid string, password string) (xmpp.Fast, error) {
+func getFastData(jid string, password string, clientID string) (xmpp.Fast, error) {
 	folder := fsFriendlyJid(jid)
 	var fast xmpp.Fast
 	fastPath, err := getDataPath(folder, true)
@@ -83,8 +83,8 @@ func getFastData(jid string, password string) (xmpp.Fast, error) {
 	if err != nil {
 		return xmpp.Fast{}, fmt.Errorf("get fast data: failed to read fast cache file: %w", err)
 	}
-	salt := make([]byte, 32)
-	key, err := scrypt.Key([]byte(password), salt, 32768, 8, 1, 32)
+	salt := []byte(clientID)
+	key, err := scrypt.Key([]byte(password), salt, 65536, 8, 1, 32)
 	if err != nil {
 		return xmpp.Fast{}, fmt.Errorf("get fast data: failed to create aes key: %w", err)
 	}
@@ -118,7 +118,7 @@ func deleteFastData(jid string) error {
 	return os.Remove(fastFileLoc)
 }
 
-func writeFastData(jid string, password string, fast xmpp.Fast) error {
+func writeFastData(jid string, password string, clientID string, fast xmpp.Fast) error {
 	var encBuf bytes.Buffer
 	folder := fsFriendlyJid(jid)
 	fastPath, err := getDataPath(folder, true)
@@ -127,8 +127,8 @@ func writeFastData(jid string, password string, fast xmpp.Fast) error {
 	}
 	fastFileLoc := fastPath + "fast.bin"
 	slog.Info("writing FAST data:", "file", fastFileLoc)
-	salt := make([]byte, 32)
-	key, err := scrypt.Key([]byte(password), salt, 32768, 8, 1, 32)
+	salt := []byte(clientID)
+	key, err := scrypt.Key([]byte(password), salt, 65536, 8, 1, 32)
 	if err != nil {
 		return fmt.Errorf("write fast data: failed to create aes cipher: %w", err)
 	}
