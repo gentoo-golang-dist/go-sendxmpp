@@ -1,5 +1,7 @@
 # Changelog
 ## UNRELEASED
+### Changed
+- Fix reading of environment variables.
 
 ### Changed
 - Try to drop root privileges before connecting to the server.

@@ -28,7 +28,7 @@ func findConfig() (string, error) {
 	if home == "" {
 		return "", fmt.Errorf("find config: no home directory found")
 	}
-	osConfigDir := os.Getenv("$XDG_CONFIG_HOME")
+	osConfigDir := os.Getenv("XDG_CONFIG_HOME")
 	if osConfigDir == "" {
 		osConfigDir = home + "/.config"
 	}

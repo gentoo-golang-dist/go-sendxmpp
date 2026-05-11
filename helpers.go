@@ -203,15 +203,15 @@ func getDataPath(folder string, create bool) (string, error) {
 	var err error
 	var homeDir, dataDir string
 	switch {
-	case os.Getenv("$XDG_DATA_HOME") != "":
-		dataDir = os.Getenv("$XDG_DATA_HOME")
+	case os.Getenv("XDG_DATA_HOME") != "":
+		dataDir = os.Getenv("XDG_DATA_HOME")
 		slog.Info("using", "XDG_DATA_HOME", dataDir)
-	case os.Getenv("$XDG_HOME") != "":
-		homeDir = os.Getenv("$XDG_HOME")
+	case os.Getenv("XDG_HOME") != "":
+		homeDir = os.Getenv("XDG_HOME")
 		slog.Info("using", "XDG_HOME", homeDir)
 		dataDir = homeDir + "/.local/share"
-	case os.Getenv("$HOME") != "":
-		homeDir = os.Getenv("$HOME")
+	case os.Getenv("HOME") != "":
+		homeDir = os.Getenv("HOME")
 		slog.Info("using", "HOME", homeDir)
 		dataDir = homeDir + "/.local/share"
 	default:
