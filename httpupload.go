@@ -92,12 +92,6 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		if err != nil {
 			return urls, fmt.Errorf("http-upload: read file: %w", err)
 		}
-		defer func() {
-			err = file.Close()
-			if err != nil {
-				slog.Warn("closing file failed", "error", err)
-			}
-		}()
 
 		fileStat, err := file.Stat()
 		if err != nil {
