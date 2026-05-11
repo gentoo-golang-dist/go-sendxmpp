@@ -90,11 +90,19 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		// #nosec G304 -- file path is supplied by the user, it's no untrusted input from the network
 		file, err := os.Open(filePath)
 		if err != nil {
+			err2 := file.Close()
+			if err2 != nil {
+				slog.Warn("closing file failed", "error", err2)
+			}
 			return urls, fmt.Errorf("http-upload: read file: %w", err)
 		}
 
 		fileStat, err := file.Stat()
 		if err != nil {
+			err2 := file.Close()
+			if err2 != nil {
+				slog.Warn("closing file failed", "error", err2)
+			}
 			return urls, fmt.Errorf("http-upload: stat file: %w", err)
 		}
 		fileSize := fileStat.Size()
@@ -102,6 +110,10 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		// Get mime type
 		mtype, err := mimetype.DetectFile(filePath)
 		if err != nil {
+			err2 := file.Close()
+			if err2 != nil {
+				slog.Warn("closing file failed", "error", err2)
+			}
 			return urls, fmt.Errorf("http-upload: detect mimetype: %w", err)
 		}
 		mimeType := mtype.String()
@@ -111,10 +123,18 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		if oxPrivKey != nil {
 			buf, err := readFile(filePath)
 			if err != nil {
+				err2 := file.Close()
+				if err2 != nil {
+					slog.Warn("closing file failed", "error", err2)
+				}
 				return nil, fmt.Errorf("http-upload: %w", err)
 			}
 			buffer, err = legacyPGPEncryptFile(oxPrivKey, keyRing, buf)
 			if err != nil {
+				err2 := file.Close()
+				if err2 != nil {
+					slog.Warn("closing file failed", "error", err2)
+				}
 				return urls, err
 			}
 			fileSize = int64(buffer.Len())
@@ -136,6 +156,10 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		// the best.
 		if maxFileSize != 0 {
 			if int64(fileSize) > maxFileSize {
+				err2 := file.Close()
+				if err2 != nil {
+					slog.Warn("closing file failed", "error", err2)
+				}
 				return urls, fmt.Errorf("http-upload: file size %s MiB is larger than the maximum file size allowed (%s MiB)",
 					strconv.FormatInt(int64(fileSize)/1024/1024, 10), strconv.FormatInt(maxFileSize/1024/1024, 10))
 			}
@@ -150,6 +174,10 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		requestReq.CreateAttr("content-type", mimeType)
 		r, err := request.WriteToString()
 		if err != nil {
+			err2 := file.Close()
+			if err2 != nil {
+				slog.Warn("closing file failed", "error", err2)
+			}
 			return urls, err
 		}
 
@@ -157,9 +185,17 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		slog.Info("http-upload: requesting upload slot")
 		uploadSlot, err := getSlot(client, slc, uploadComponent, r)
 		if err != nil {
+			err2 := file.Close()
+			if err2 != nil {
+				slog.Warn("closing file failed", "error", err2)
+			}
 			return urls, err
 		}
 		if !strings.HasPrefix(uploadSlot.Put.Url, "https://") {
+			err2 := file.Close()
+			if err2 != nil {
+				slog.Warn("closing file failed", "error", err2)
+			}
 			return urls, fmt.Errorf("http-upload: upload slot does not provide https")
 		}
 		// Upload file
@@ -173,6 +209,10 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		if proxyEnv != "" {
 			proxyURL, err := url.Parse(proxyEnv)
 			if err != nil {
+				err2 := file.Close()
+				if err2 != nil {
+					slog.Warn("closing file failed", "error", err2)
+				}
 				return urls, err
 			}
 			slog.Info("http-upload: using http transport", "proxy", proxyURL)
@@ -185,6 +225,10 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 			req, err = http.NewRequest(http.MethodPut, uploadSlot.Put.Url, file)
 		}
 		if err != nil {
+			err2 := file.Close()
+			if err2 != nil {
+				slog.Warn("closing file failed", "error", err2)
+			}
 			return urls, err
 		}
 		req.ContentLength = fileSize
@@ -200,19 +244,35 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		}
 		resp, err := httpClient.Do(req)
 		if err != nil {
+			err2 := file.Close()
+			if err2 != nil {
+				slog.Warn("closing file failed", "error", err2)
+			}
 			return urls, err
 		}
 		slog.Info("http-upload: received http", "status", resp.StatusCode)
 		// Test for http status code "200 OK" or "201 Created"
 		if resp.StatusCode != 200 && resp.StatusCode != 201 {
+			err2 := file.Close()
+			if err2 != nil {
+				slog.Warn("closing file failed", "error", err2)
+			}
 			return urls, fmt.Errorf("http-upload: upload failed")
 		}
 
 		// Return http link
 		if uploadSlot.Get.Url == strEmpty {
+			err2 := file.Close()
+			if err2 != nil {
+				slog.Warn("closing file failed", "error", err2)
+			}
 			return urls, fmt.Errorf("http-upload: no url attribute")
 		}
 		if !strings.HasPrefix(uploadSlot.Get.Url, "https://") {
+			err2 := file.Close()
+			if err2 != nil {
+				slog.Warn("closing file failed", "error", err2)
+			}
 			return urls, fmt.Errorf("http-upload: get url does not provide https")
 		}
 		slog.Info("http-upload: received get", "URL", uploadSlot.Get.Url)
