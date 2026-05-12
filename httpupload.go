@@ -90,10 +90,6 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		// #nosec G304 -- file path is supplied by the user, it's no untrusted input from the network
 		file, err := os.Open(filePath)
 		if err != nil {
-			err2 := file.Close()
-			if err2 != nil {
-				slog.Warn("closing file failed", "error", err2)
-			}
 			return urls, fmt.Errorf("http-upload: read file: %w", err)
 		}
 
