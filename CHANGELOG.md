@@ -1,4 +1,6 @@
 # Changelog
+## UNRELEASED
+
 ## [v0.15.7] 2026-05-12
 ### Changed
 - Fix http-upload with legacy PGP encryption.
