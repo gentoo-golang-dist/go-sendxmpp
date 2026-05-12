@@ -1,4 +1,6 @@
 # Changelog
+## UNRELEASED
+
 ## [v0.15.8] 2026-05-12
 ### Changed
 - Fix windows build (windows doesn't support syscalls Setgid and Setuid).
