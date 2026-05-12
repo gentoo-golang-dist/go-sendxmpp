@@ -40,7 +40,7 @@ Should not be necessary if the server is set up properly.
 
 * `password`:
 Your accounts password, e.g. **hunter2** (please, do not use **hunter2**).
-Use `"` if your password contains spaces, e.g. **"hunter 2"** (please, also do nut use **hunter 2**).
+Use `"` if your password contains spaces, e.g. **"hunter 2"** (please, also do not use **hunter 2**).
 
 * `eval_password`:
 A command to retrieve the password from a password manager, e.g. **pass xmpp/user@example.com**.
