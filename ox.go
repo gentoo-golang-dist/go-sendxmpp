@@ -28,9 +28,6 @@ func oxDeleteNodes(jid string, client *xmpp.Client, iqc chan xmpp.IQ, disc chan 
 	}
 	slog.Info("ox: parsing reply to IQ")
 	for _, item := range discoItems.Items {
-		if item.Node == "" {
-			continue
-		}
 		if !strings.Contains(item.Node, nsOx) {
 			continue
 		}
