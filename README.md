@@ -152,6 +152,8 @@ Usage: go-sendxmpp [-cdilntv] [-a value] [--allow-plain] [--anonymous] [--fast-i
      --version      Show version information.
 ```
 
+For further information check the manpages [go-sendxmpp(1)](https://manpages.debian.org/unstable/go-sendxmpp/go-sendxmpp.1.en.html) and [go-sendxmpp(5)](https://manpages.debian.org/unstable/go-sendxmpp/go-sendxmpp.5.en.html).
+
 ### examples
 
 Send a message to two recipients using a configuration file.
