@@ -1,5 +1,7 @@
 # Changelog
 ## UNRELEASED
+### Changed
+- Fix `--ox-delete-nodes`.
 
 ## [v0.15.8] 2026-05-12
 ### Changed

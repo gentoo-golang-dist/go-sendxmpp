@@ -21,40 +21,17 @@ import (
 	"github.com/xmppo/go-xmpp"                 // BSD-3-Clause
 )
 
-func oxDeleteNodes(jid string, client *xmpp.Client, iqc chan xmpp.IQ) error {
-	nodeListRequest := etree.NewDocument()
-	nodeListRequest.WriteSettings.AttrSingleQuote = true
-	query := nodeListRequest.CreateElement("query")
-	query.CreateAttr("xmlns", nsDiscoItems)
-	nlr, err := nodeListRequest.WriteToString()
+func oxDeleteNodes(jid string, client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems) error {
+	discoItems, err := getDiscoItems(client, disc, jid)
 	if err != nil {
 		return fmt.Errorf("ox: delete nodes: failed to create node list request %w", err)
 	}
-	slog.Info("ox: sending IQ to list pep nodes")
-	iqReply, err := sendIQ(client, iqc, jid, "get", nlr)
-	if err != nil {
-		return fmt.Errorf("ox: delete nodes: failure with node list request iq: %w", err)
-	}
 	slog.Info("ox: parsing reply to IQ")
-	nodeListReply := etree.NewDocument()
-	err = nodeListReply.ReadFromBytes(iqReply.Query)
-	if err != nil {
-		return fmt.Errorf("ox: delete nodes: failed to read node list reply iq: %w", err)
-	}
-	query = nodeListReply.SelectElement("query")
-	if query == nil {
-		return fmt.Errorf("ox: error parsing iq reply")
-	}
-	items := query.SelectElements("item")
-	if items == nil {
-		return fmt.Errorf("ox: error parsing iq reply")
-	}
-	for _, item := range items {
-		node := item.SelectAttr("node")
-		if node == nil {
+	for _, item := range discoItems.Items {
+		if item.Node == "" {
 			continue
 		}
-		if !strings.Contains(node.Value, nsOx) {
+		if !strings.Contains(item.Node, nsOx) {
 			continue
 		}
 		deleteNodeRequest := etree.NewDocument()
@@ -62,12 +39,12 @@ func oxDeleteNodes(jid string, client *xmpp.Client, iqc chan xmpp.IQ) error {
 		pubsub := deleteNodeRequest.CreateElement("pubsub")
 		pubsub.CreateAttr("xmlns", nsPubsubOwner)
 		del := pubsub.CreateElement("delete")
-		del.CreateAttr("node", node.Value)
+		del.CreateAttr("node", item.Node)
 		dnr, err := deleteNodeRequest.WriteToString()
 		if err != nil {
 			continue
 		}
-		slog.Info("ox: sending IQ to list pep nodes", "node", node.Value)
+		slog.Info("ox: sending IQ to list pep nodes", "node", item.Node)
 		_, err = sendIQ(client, iqc, jid, "set", dnr)
 		if err != nil {
 			continue

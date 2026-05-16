@@ -683,7 +683,7 @@ func main() {
 			closeAndExit(client, err)
 		}
 		slog.Info("delete OX pep nodes")
-		err = oxDeleteNodes(validatedOwnJid, client, iqc)
+		err = oxDeleteNodes(validatedOwnJid, client, iqc, disc)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
