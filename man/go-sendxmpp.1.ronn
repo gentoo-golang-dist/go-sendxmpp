@@ -212,7 +212,7 @@ In this example there is a user **sendxmpp** with a go-sendxmpp config in its `$
 
 If go-sendxmpp is run as root it will drop the root privileges before connecting to the server.
 This means **FAST** and **OX** will be disabled as go-sendxmpp will not have the necessary rights to store
-the necessary data (e.g. FAST tokes or OX key material) after dropping the privileges.
+the necessary data (e.g. FAST tokens or OX key material) after dropping the privileges.
 This is just to avoid network connections as root and  doesn't mean that running as root as a supported use case,
 in fact it is highly recommended to never run go-sendxmpp as root.
 
