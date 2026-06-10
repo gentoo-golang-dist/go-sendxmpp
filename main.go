@@ -186,8 +186,6 @@ func main() {
 		os.Exit(0)
 		// Quit if Ox (OpenPGP for XMPP) is requested for unsupported operations like
 		// groupchat, http-upload or listening.
-	case *flagOx && len(*flagHTTPUpload) != 0:
-		log.Fatal("No Ox support for http-upload available.")
 	case (*flagOx || *flagLegacyPGP) && *flagChatroom:
 		log.Fatal("No Ox or legacy PGP support for chat rooms available.")
 	case len(*flagHTTPUpload) != 0 && *flagInteractive:
@@ -708,7 +706,7 @@ func main() {
 	if len(*flagHTTPUpload) != 0 && !*flagLegacyPGP {
 		slog.Info("http-upload:", "file", *flagHTTPUpload)
 		uploadMessages, err = httpUpload(client, iqc, disc, drc, slc,
-			jserver, *flagHTTPUpload, timeout, nil, nil)
+			jserver, *flagHTTPUpload, timeout, nil, nil, false)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
@@ -981,7 +979,7 @@ func main() {
 				break
 			}
 			switch {
-			case len(*flagHTTPUpload) != 0 && !*flagLegacyPGP:
+			case len(*flagHTTPUpload) != 0 && !*flagLegacyPGP && !*flagOx:
 				for _, message = range uploadMessages {
 					slog.Info("sending http-upload message:", "file", message, "JID", recipient.Jid)
 					_, err = client.SendOOB(xmpp.Chat{
@@ -993,9 +991,33 @@ func main() {
 							recipient.Jid)
 					}
 				}
+			case len(*flagHTTPUpload) != 0 && *flagOx:
+				uploadMessages, err = httpUpload(client, iqc, disc, drc, slc,
+					jserver, *flagHTTPUpload, timeout, nil, nil, true)
+				if err != nil {
+					cancel()
+					closeAndExit(client, err)
+				}
+				for _, message = range uploadMessages {
+					slog.Info("sending ox encrypted http-upload message:", "file", message, "JID", recipient.Jid)
+					cryptMessage, err := oxEncrypt(client, oxPrivKey,
+						recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
+					if err != nil {
+						fmt.Printf("ox: couldn't encrypt to %s: %v\n",
+							recipient.Jid, err)
+						failure = err
+						continue
+					}
+					_, err = client.SendOrg(cryptMessage)
+					if err != nil {
+						cancel()
+						closeAndExit(client, err)
+					}
+				}
+
 			case len(*flagHTTPUpload) != 0 && *flagLegacyPGP:
 				uploadMessages, err = httpUpload(client, iqc, disc, drc, slc,
-					jserver, *flagHTTPUpload, timeout, oxPrivKey, recipient.OxKeyRing)
+					jserver, *flagHTTPUpload, timeout, oxPrivKey, recipient.OxKeyRing, false)
 				if err != nil {
 					cancel()
 					closeAndExit(client, err)

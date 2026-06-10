@@ -1,5 +1,8 @@
 # Changelog
 ## UNRELEASED
+### Added
+- Add Ox support to http-upload.
+
 ### Changed
 - Fix `--ox-delete-nodes`.
 

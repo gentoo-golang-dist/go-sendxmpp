@@ -92,8 +92,7 @@ URL to send a file as out of band data.
 
 * `--ox`:
 Use "OpenPGP for XMPP" encryption (experimental).    
-Ox in go-sendxmpp only supports sending encrypted 1-1 messages. Sending to groupchats and
-sending encrypted files is not supported.
+Ox in go-sendxmpp only supports sending encrypted 1-1 messages. Sending to groupchats is not supported.
 There is no check whether the recipients key is trusted as there is no local keyring used.
 Go-sendxmpp just uses the most recent key that is provided via pubsub and checks that it is not
 expired. As a user facing client a notification would be shown that a new key is available and

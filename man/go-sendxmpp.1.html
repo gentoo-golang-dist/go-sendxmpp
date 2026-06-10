@@ -167,8 +167,7 @@ are shown. If no JIDs are specified all received messages will be shown.</dd>
 <dd>URL to send a file as out of band data.</dd>
 <dt><code>--ox</code></dt>
 <dd>Use "OpenPGP for XMPP" encryption (experimental).  <br>
-Ox in go-sendxmpp only supports sending encrypted 1-1 messages. Sending to groupchats and
-sending encrypted files is not supported.
+Ox in go-sendxmpp only supports sending encrypted 1-1 messages. Sending to groupchats is not supported.
 There is no check whether the recipients key is trusted as there is no local keyring used.
 Go-sendxmpp just uses the most recent key that is provided via pubsub and checks that it is not
 expired. As a user facing client a notification would be shown that a new key is available and
@@ -327,7 +326,7 @@ License: BSD 2-clause License</p>
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>
-    <li class='tc'>May 2026</li>
+    <li class='tc'>June 2026</li>
     <li class='tr'>go-sendxmpp(1)</li>
   </ol>
 

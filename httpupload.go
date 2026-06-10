@@ -6,6 +6,9 @@ package main
 
 import (
 	"bytes"
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/rand"
 	"encoding/xml"
 	"fmt"
 	"log/slog"
@@ -25,12 +28,14 @@ import (
 )
 
 func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems, drc chan xmpp.DiscoResult, slc chan xmpp.Slot,
-	jserver string, filePaths []string, timeout time.Duration, oxPrivKey *crypto.Key, keyRing *crypto.KeyRing,
+	jserver string, filePaths []string, timeout time.Duration, oxPrivKey *crypto.Key, keyRing *crypto.KeyRing, oxEnc bool,
 ) (urls []string, err error) {
 	var (
 		uploadComponent string
 		maxFileSize     int64
 		req             *http.Request
+		aesKey          []byte
+		nonce           []byte
 	)
 
 	buffer := new(bytes.Buffer)
@@ -116,6 +121,42 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		slog.Info("http-upload:", "mime type", mimeType)
 		var mimeTypeEscaped bytes.Buffer
 		xml.Escape(&mimeTypeEscaped, []byte(mimeType))
+		if oxEnc {
+			buf, err := readFile(filePath)
+			if err != nil {
+				err2 := file.Close()
+				if err2 != nil {
+					slog.Warn("closing file failed", "error", err2)
+				}
+				return nil, fmt.Errorf("http-upload: %w", err)
+			}
+
+			aesKey = make([]byte, 32)
+			_, err = rand.Read(aesKey)
+			if err != nil {
+				return nil, fmt.Errorf("http-upload: ox: generating aes key: %w", err)
+			}
+			block, err := aes.NewCipher(aesKey)
+			if err != nil {
+				return nil, fmt.Errorf("http-upload: ox: generating block cipher: %w", err)
+			}
+			nonce = make([]byte, 12)
+			_, err = rand.Read(nonce)
+			if err != nil {
+				return nil, fmt.Errorf("http-upload: ox: generating nonce: %w", err)
+			}
+			aesgcm, err := cipher.NewGCM(block)
+			if err != nil {
+				return nil, fmt.Errorf("http-upload: ox: %w", err)
+			}
+			encBytes := aesgcm.Seal(nil, nonce, buf.Bytes(), nil)
+			buffer = bytes.NewBuffer(encBytes)
+			fileSize = int64(buffer.Len())
+			err = file.Close()
+			if err != nil {
+				slog.Warn("closing file failed", "error", err)
+			}
+		}
 		if oxPrivKey != nil {
 			buf, err := readFile(filePath)
 			if err != nil {
@@ -215,7 +256,7 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 			httpTransport.Proxy = http.ProxyURL(proxyURL)
 		}
 		httpClient := &http.Client{Transport: httpTransport}
-		if oxPrivKey != nil {
+		if oxEnc || oxPrivKey != nil {
 			req, err = http.NewRequest(http.MethodPut, uploadSlot.Put.Url, buffer)
 		} else {
 			req, err = http.NewRequest(http.MethodPut, uploadSlot.Put.Url, file)
@@ -276,7 +317,14 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 		if err != nil {
 			fmt.Println("http-upload: error while closing http request body:", err)
 		}
-		urls = append(urls, uploadSlot.Get.Url)
+		var url string
+		if oxEnc {
+			url = strings.TrimPrefix(uploadSlot.Get.Url, "https://")
+			url = fmt.Sprintf("aesgcm://%s#%x%x", url, nonce, aesKey)
+		} else {
+			url = uploadSlot.Get.Url
+		}
+		urls = append(urls, url)
 		err = file.Close()
 		if err != nil {
 			slog.Warn("closing file failed", "error", err)
