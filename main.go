@@ -902,7 +902,7 @@ func main() {
 				var t time.Time
 				if isOx {
 					slog.Info("message is OX encrypted")
-					msg, t, err = oxDecrypt(v, client, iqc, user, oxPrivKey)
+					msg, t, err = oxDecrypt(v, client, iqc, drc, user, oxPrivKey, *flagChatroom)
 					if err != nil {
 						log.Println(err)
 						continue

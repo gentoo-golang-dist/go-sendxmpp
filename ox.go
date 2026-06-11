@@ -50,8 +50,11 @@ func oxDeleteNodes(jid string, client *xmpp.Client, iqc chan xmpp.IQ, disc chan 
 	return nil
 }
 
-func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user string, oxPrivKey *crypto.Key) (string, time.Time, error) {
+func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, drc chan xmpp.DiscoResult,
+	user string, oxPrivKey *crypto.Key, groupchat bool,
+) (string, time.Time, error) {
 	var cryptMsgByte []byte
+	var senderKeyRing *crypto.KeyRing
 	var err error
 	sender := strings.Split(m.Remote, "/")[0]
 	for _, r := range m.OtherElem {
@@ -69,9 +72,16 @@ func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user string, 
 		return strError, time.Now(), err
 	}
 	slog.Info("ox: decrypting: getting senders key", "sender", sender)
-	senderKeyRing, err := oxGetPublicKeyRing(client, iqc, sender)
-	if err != nil {
-		return strError, time.Now(), err
+	if groupchat {
+		senderKeyRing, err = oxGetPublicKeyRingChatroom(client, iqc, drc, sender)
+		if err != nil {
+			return strError, time.Now(), err
+		}
+	} else {
+		senderKeyRing, err = oxGetPublicKeyRing(client, iqc, sender)
+		if err != nil {
+			return strError, time.Now(), err
+		}
 	}
 	slog.Info("ox: decrypting message")
 	pgpDecrypt, err := crypto.PGP().Decryption().
@@ -111,7 +121,7 @@ func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user string, 
 	jidAttrib := strings.Split(jid.Value, "/")[0]
 	slog.Info("ox: decrypting: comparing jid attribute with local user",
 		"jid-attribute", jidAttrib, "user", user)
-	if jidAttrib != user {
+	if jidAttrib != user && !groupchat {
 		return strError, time.Now(), fmt.Errorf("ox: encrypted for wrong user")
 	}
 	slog.Info("ox: decrypting: checking time element")
