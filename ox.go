@@ -750,12 +750,12 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string)
 	return pubKeyRing, nil
 }
 
-func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, keyRing crypto.KeyRing, message string, subject string) (string, error) {
+func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, keyRing crypto.KeyRing, message string, subject string, groupchat bool) (string, error) {
 	if message == "" {
 		return "", nil
 	}
 	ownJid := strings.Split(client.JID(), "/")[0]
-	if recipient != ownJid {
+	if recipient != ownJid && !groupchat {
 		opk, err := oxPrivKey.GetPublicKey()
 		if err == nil {
 			ownKey, _ := crypto.NewKey(opk)
@@ -800,6 +800,9 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, key
 	omMessage := om.CreateElement("message")
 	omMessage.CreateAttr("to", recipient)
 	omMessage.CreateAttr("id", id)
+	if groupchat {
+		omMessage.CreateAttr("type", "groupchat")
+	}
 	omMessageStore := omMessage.CreateElement("store")
 	omMessageStore.CreateAttr("xmlns", nsHints)
 	omMessageEme := omMessage.CreateElement("encryption")
@@ -819,4 +822,75 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, key
 	}
 
 	return oms, nil
+}
+
+func oxGetPublicKeyRingChatroom(client *xmpp.Client, iqc chan xmpp.IQ, drc chan xmpp.DiscoResult,
+	chatroom string,
+) (*crypto.KeyRing, error) {
+	keyRing, err := crypto.NewKeyRing(nil)
+	if err != nil {
+		return nil, err
+	}
+	discoResult, err := getDiscoInfo(client, drc, chatroom)
+	if err != nil {
+		return nil, fmt.Errorf("ox: %w", err)
+	}
+	nonAnon := false
+	for _, feature := range discoResult.Features {
+		if feature == "muc_nonanonymous" {
+			nonAnon = true
+		}
+	}
+	if !nonAnon {
+		return nil, fmt.Errorf("ox: muc is not nonanonymous")
+	}
+	affiliations := [3]string{"admin", "owner", "member"}
+	for _, affiliation := range affiliations {
+		memberlistRequest := etree.NewDocument()
+		query := memberlistRequest.CreateElement("query")
+		query.CreateAttr("xmlns", nsMUCAdmin)
+		item := query.CreateElement("item")
+		item.CreateAttr("affiliation", affiliation)
+		mlr, err := memberlistRequest.WriteToString()
+		if err != nil {
+			return nil, err
+		}
+		iqReply, err := sendIQ(client, iqc, chatroom, "get", mlr)
+		if err != nil {
+			return nil, err
+		}
+		memberlist := etree.NewDocument()
+		err = memberlist.ReadFromBytes(iqReply.Query)
+		if err != nil {
+			return nil, err
+		}
+		query = memberlist.SelectElement("query")
+		if query == nil {
+			return nil, fmt.Errorf("ox: error during disco info query")
+		}
+		items := query.SelectElements("item")
+		if items == nil {
+			continue
+		}
+		for _, item := range items {
+			jid := item.SelectAttr("jid")
+			if jid == nil {
+				continue
+			}
+			memberKeyRing, err := oxGetPublicKeyRing(client, iqc, jid.Value)
+			if err != nil {
+				continue
+			}
+			for _, key := range memberKeyRing.GetKeys() {
+				err = keyRing.AddKey(key)
+				if err != nil {
+					continue
+				}
+			}
+		}
+	}
+	if keyRing == nil {
+		return nil, fmt.Errorf("ox: didn't receive public keys for muc members")
+	}
+	return keyRing, nil
 }

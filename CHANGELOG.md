@@ -2,6 +2,7 @@
 ## UNRELEASED
 ### Added
 - Add Ox support to http-upload.
+- Add Ox support for private group chats.
 
 ### Changed
 - Fix `--ox-delete-nodes`.

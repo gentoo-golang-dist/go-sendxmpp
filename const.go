@@ -33,6 +33,7 @@ const (
 	nsJabberClient    = "jabber:client"
 	nsJabberData      = "jabber:x:data"
 	nsJabberEncrypted = "jabber:x:encrypted"
+	nsMUCAdmin        = "http://jabber.org/protocol/muc#admin"
 	nsOx              = "urn:xmpp:openpgp:0"
 	nsOxPubKeys       = "urn:xmpp:openpgp:0:public-keys"
 	nsPubsub          = "http://jabber.org/protocol/pubsub"

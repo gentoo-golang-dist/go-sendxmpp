@@ -186,8 +186,8 @@ func main() {
 		os.Exit(0)
 		// Quit if Ox (OpenPGP for XMPP) is requested for unsupported operations like
 		// groupchat, http-upload or listening.
-	case (*flagOx || *flagLegacyPGP) && *flagChatroom:
-		log.Fatal("No Ox or legacy PGP support for chat rooms available.")
+	case *flagLegacyPGP && *flagChatroom:
+		log.Fatal("No legacy PGP support for chat rooms available.")
 	case len(*flagHTTPUpload) != 0 && *flagInteractive:
 		log.Fatal("Interactive mode and http upload can't" +
 			" be used at the same time.")
@@ -602,13 +602,20 @@ func main() {
 	for _, r := range recipientsList {
 		var re recipientsType
 		re.Jid = r
-		if *flagOx || *flagLegacyPGP {
+		switch {
+		case (*flagOx || *flagLegacyPGP) && !*flagChatroom:
 			slog.Info("requesting OX key for", "JID", re.Jid)
 			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, r)
 			if err != nil {
 				re.OxKeyRing = nil
 				fmt.Printf("ox: error fetching key for %s: %v\n", r, err)
 				failure = err
+			}
+		case *flagOx && *flagChatroom:
+			re.OxKeyRing, err = oxGetPublicKeyRingChatroom(client, iqc, drc, r)
+			if err != nil {
+				re.OxKeyRing = nil
+				fmt.Println("Couldn't receive keys for:", r)
 			}
 		}
 		recipients = append(recipients, re)
@@ -830,7 +837,7 @@ func main() {
 					case *flagOx:
 						slog.Info("encrypting message with OX for", "JID", recipient.Jid)
 						cryptMessage, err = oxEncrypt(client, oxPrivKey,
-							recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
+							recipient.Jid, *recipient.OxKeyRing, message, *flagSubject, *flagChatroom)
 						if err != nil {
 							fmt.Printf("ox: couldn't encrypt to %s: %v\n",
 								recipient.Jid, err)
@@ -1001,7 +1008,7 @@ func main() {
 				for _, message = range uploadMessages {
 					slog.Info("sending ox encrypted http-upload message:", "file", message, "JID", recipient.Jid)
 					cryptMessage, err := oxEncrypt(client, oxPrivKey,
-						recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
+						recipient.Jid, *recipient.OxKeyRing, message, *flagSubject, *flagChatroom)
 					if err != nil {
 						fmt.Printf("ox: couldn't encrypt to %s: %v\n",
 							recipient.Jid, err)
@@ -1055,7 +1062,7 @@ func main() {
 				case *flagOx:
 					slog.Info("encrypting message with OX for", "JID", recipient.Jid)
 					cryptMessage, err = oxEncrypt(client, oxPrivKey,
-						recipient.Jid, *recipient.OxKeyRing, message, *flagSubject)
+						recipient.Jid, *recipient.OxKeyRing, message, *flagSubject, *flagChatroom)
 					if err != nil {
 						fmt.Printf("ox: couldn't encrypt to %s: %v\n",
 							recipient.Jid, err)
