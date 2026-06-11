@@ -902,7 +902,7 @@ func main() {
 				var t time.Time
 				if isOx {
 					slog.Info("message is OX encrypted")
-					msg, t, err = oxDecrypt(v, client, iqc, drc, user, oxPrivKey, *flagChatroom)
+					msg, t, err = oxDecrypt(v, client, iqc, drc, user, oxPrivKey)
 					if err != nil {
 						log.Println(err)
 						continue
@@ -933,8 +933,11 @@ func main() {
 				default:
 					bareFrom = strings.Split(v.Remote, "/")[0]
 				}
-				// Print any messages if no recipients are specified
-				if len(recipients) == 0 {
+				// Print any messages if no recipients are specified and if we are not
+				// joined to a MUC. MUC messages are only received when joining them,
+				// therefore a recipient (MUC) is specified even if we did not intend
+				// to block receiving of other messages.
+				if len(recipients) == 0 || *flagChatroom {
 					fmt.Println(t.In(tz).Format(time.RFC3339), prefix,
 						bareFrom+":", msg)
 				} else {
