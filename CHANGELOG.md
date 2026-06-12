@@ -1,5 +1,5 @@
 # Changelog
-## UNRELEASED
+## [v0.16.0-beta3] 2026-06-12
 ### Added
 - Add Ox support to http-upload.
 - Add Ox support for private group chats.
