@@ -6,6 +6,7 @@
 
 ### Changed
 - Fix `--ox-delete-nodes`.
+- Fix receiving of 1-1 messages while joined in a MUC.
 
 ## [v0.15.8] 2026-05-12
 ### Changed

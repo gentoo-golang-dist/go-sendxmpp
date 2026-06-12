@@ -73,7 +73,7 @@ If the existing key has no ID in the form of `xmpp:user@example.org`, it can be 
 
 * `-l`, `--listen`:
 Listen for messages and print them to stdout. If JIDs are specified only messages from those contacts
-are shown. If no JIDs are specified all received messages will be shown.
+are shown. If no JIDs are specified or a chat room is joined all received messages will be shown.
 
 * `-m`, `--message`=[<value>]:
 Set file including the message.
