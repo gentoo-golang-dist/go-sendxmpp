@@ -51,7 +51,8 @@ func oxDeleteNodes(jid string, client *xmpp.Client, iqc chan xmpp.IQ, disc chan 
 }
 
 func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, drc chan xmpp.DiscoResult,
-	user string, oxPrivKey *crypto.Key) (string, time.Time, error) {
+	user string, oxPrivKey *crypto.Key,
+) (string, time.Time, error) {
 	var cryptMsgByte []byte
 	var senderKeyRing *crypto.KeyRing
 	var err error
