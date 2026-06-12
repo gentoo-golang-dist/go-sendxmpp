@@ -341,7 +341,7 @@ func main() {
 	// Use "go-sendxmpp" if no nick is specified via config or command line flag.
 	case *flagChatroom && alias == "" && *flagAlias == "":
 		slog.Info("no alias defined, using go-sendxmpp")
-		alias = "go-sendxmpp"
+		alias = "go-sendxmpp." + getShortID()
 		// Overwrite configured alias if a nick is specified via command line flag.
 	case *flagAlias != "":
 		alias = *flagAlias
