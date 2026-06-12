@@ -8,6 +8,8 @@
 - Fix `--ox-delete-nodes`.
 - Fix receiving of 1-1 messages while joined in a MUC.
 - Use go-sendxmpp + a random ID as fallback MUC alias.
+- Strip leading "xmpp:" from recipients.
+- Strip trailing "?join" from MUC JIDs.
 
 ## [v0.15.8] 2026-05-12
 ### Changed

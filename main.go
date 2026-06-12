@@ -601,21 +601,24 @@ func main() {
 	go rcvStanzas(client, ctx, iqc, msgc, prsc, disc, drc, slc)
 	for _, r := range recipientsList {
 		var re recipientsType
-		re.Jid = r
+		re.Jid = strings.TrimPrefix(strings.ToLower(r), "xmpp:")
+		if *flagChatroom {
+			re.Jid = strings.TrimSuffix(re.Jid, "?join")
+		}
 		switch {
 		case (*flagOx || *flagLegacyPGP) && !*flagChatroom:
 			slog.Info("requesting OX key for", "JID", re.Jid)
-			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, r)
+			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, re.Jid)
 			if err != nil {
 				re.OxKeyRing = nil
-				fmt.Printf("ox: error fetching key for %s: %v\n", r, err)
+				fmt.Printf("ox: error fetching key for %s: %v\n", re.Jid, err)
 				failure = err
 			}
 		case *flagOx && *flagChatroom:
-			re.OxKeyRing, err = oxGetPublicKeyRingChatroom(client, iqc, drc, r)
+			re.OxKeyRing, err = oxGetPublicKeyRingChatroom(client, iqc, drc, re.Jid)
 			if err != nil {
 				re.OxKeyRing = nil
-				fmt.Println("Couldn't receive keys for:", r)
+				fmt.Println("Couldn't receive keys for:", re.Jid)
 			}
 		}
 		recipients = append(recipients, re)
