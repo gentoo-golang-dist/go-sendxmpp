@@ -9,7 +9,6 @@ import (
 	"encoding/base64"
 	"fmt"
 	"io"
-	"log"
 	"log/slog"
 	"os"
 	"runtime"
@@ -233,7 +232,7 @@ func oxImportPrivKey(jid string, privKeyLocation string, client *xmpp.Client, iq
 	err = oxStoreKey(location,
 		base64.StdEncoding.EncodeToString(keySerialized))
 	if err != nil {
-		log.Fatal(err)
+		return fmt.Errorf("ox: import privkey: failed to store private key: %w", err)
 	}
 	slog.Info("ox: importing private key: requesting public key ring")
 	pubKeyRing, err := oxGetPublicKeyRing(client, iqc, jid)
@@ -435,12 +434,12 @@ func oxGetPubKeyLoc(fingerprint string) (string, error) {
 func oxGetPrivKey(jid string, passphrase string) (*crypto.Key, error) {
 	dataFile, err := oxGetPrivKeyLoc(jid)
 	if err != nil {
-		log.Fatal(err)
+		return nil, fmt.Errorf("ox: get privkey: failed to get private key location: %w", err)
 	}
 	slog.Info("ox: getting private key:", "file", dataFile)
 	keyBuffer, err := readFile(dataFile)
 	if err != nil {
-		log.Fatal(err)
+		return nil, fmt.Errorf("ox: get privkey: failed to read private key: %w", err)
 	}
 	keyString := keyBuffer.String()
 	slog.Info("ox: getting private key: base64 decoding key")
@@ -457,7 +456,7 @@ func oxGetPrivKey(jid string, passphrase string) (*crypto.Key, error) {
 		slog.Info("ox: getting private key: unlocking key", "passphrase", "REDACTED")
 		key, err = key.Unlock([]byte(passphrase))
 		if err != nil {
-			log.Fatal("ox: couldn't unlock private key")
+			return nil, fmt.Errorf("ox: failed to unlock private key: %w", err)
 		}
 	}
 	isLocked, err := key.IsLocked()
@@ -465,7 +464,7 @@ func oxGetPrivKey(jid string, passphrase string) (*crypto.Key, error) {
 		return nil, fmt.Errorf("ox: get privkey: failed to check whether private key is locked: %w", err)
 	}
 	if isLocked {
-		log.Fatal("ox: private key is locked")
+		return nil, fmt.Errorf("ox: get privkey: failed to unlock private key: %w", err)
 	}
 	slog.Info("ox: getting private  checking if key is expired")
 	if key.IsExpired(time.Now().Unix()) {
@@ -533,7 +532,7 @@ func oxGenPrivKey(jid string, client *xmpp.Client, iqc chan xmpp.IQ,
 	err = oxStoreKey(location,
 		base64.StdEncoding.EncodeToString(keySerialized))
 	if err != nil {
-		log.Fatal(err)
+		return fmt.Errorf("ox: generate privkey: failed store private key: %w", err)
 	}
 	slog.Info("ox: generating privkey: deriving public key")
 	decodedPubKey, err := key.GetPublicKey()
@@ -636,11 +635,11 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string)
 	oxPubKeyListReqPsItems.CreateAttr("max_items", "1")
 	opkl, err := oxPubKeyListReq.WriteToString()
 	if err != nil {
-		log.Fatal(err)
+		return nil, fmt.Errorf("ox: %w", err)
 	}
 	oxPublicKeyList, err := sendIQ(client, iqc, recipient, "get", opkl)
 	if err != nil {
-		log.Fatal(err)
+		return nil, fmt.Errorf("ox: %w", err)
 	}
 	if oxPublicKeyList.Type != strResult {
 		return nil, fmt.Errorf("ox: error while requesting public openpgp keys for %s",
