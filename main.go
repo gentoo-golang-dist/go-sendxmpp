@@ -768,7 +768,7 @@ func main() {
 			select {
 			case presence = <-pc:
 				if presence.Type == "error" {
-					fmt.Printf("Could not join MUC %s\n", recipient.Jid)
+					fmt.Printf("Could not join MUC %s: %s\n", recipient.Jid, presence.Error)
 					failure = fmt.Errorf("failed to join one or more MUCs: last error: %s: %s", recipient.Jid, presence.Error)
 				}
 			case <-time.After(60 * time.Second):
