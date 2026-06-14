@@ -713,7 +713,7 @@ func main() {
 	}
 
 	var uploadMessages []string
-	if len(*flagHTTPUpload) != 0 && !*flagLegacyPGP {
+	if len(*flagHTTPUpload) != 0 && !*flagLegacyPGP && !*flagOx {
 		slog.Info("http-upload:", "file", *flagHTTPUpload)
 		uploadMessages, err = httpUpload(client, iqc, disc, drc, slc,
 			jserver, *flagHTTPUpload, timeout, nil, nil, false)

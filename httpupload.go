@@ -325,10 +325,6 @@ func httpUpload(client *xmpp.Client, iqc chan xmpp.IQ, disc chan xmpp.DiscoItems
 			url = uploadSlot.Get.Url
 		}
 		urls = append(urls, url)
-		err = file.Close()
-		if err != nil {
-			slog.Warn("closing file failed", "error", err)
-		}
 	}
 	return urls, nil
 }
