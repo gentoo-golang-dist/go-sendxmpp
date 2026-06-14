@@ -13,6 +13,7 @@
 - Strip trailing "?join" from MUC JIDs.
 - Add context for timeouts in stanza handling.
 - Check ID for disco items reply (requires go-xmpp >= v0.3.6).
+- Reduce channel buffer size to 1 where only one item will be returned.
 
 ## [v0.15.8] 2026-05-12
 ### Changed

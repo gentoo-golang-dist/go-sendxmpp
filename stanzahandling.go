@@ -21,7 +21,7 @@ import (
 
 func getDiscoInfo(client *xmpp.Client, drc chan xmpp.DiscoResult, target string) (dr xmpp.DiscoResult, err error) {
 	id := getID()
-	c := make(chan xmpp.DiscoResult, defaultBufferSize)
+	c := make(chan xmpp.DiscoResult, 1)
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	go getDr(ctx, c, drc)
@@ -55,7 +55,7 @@ func getDr(ctx context.Context, c chan xmpp.DiscoResult, drc chan xmpp.DiscoResu
 
 func getSlot(client *xmpp.Client, slc chan xmpp.Slot, target, request string) (sl xmpp.Slot, err error) {
 	id := getID()
-	c := make(chan xmpp.Slot, defaultBufferSize)
+	c := make(chan xmpp.Slot, 1)
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	go getSl(ctx, c, slc)
@@ -88,7 +88,7 @@ func getSl(ctx context.Context, c chan xmpp.Slot, slc chan xmpp.Slot) {
 
 func getDiscoItems(client *xmpp.Client, disc chan xmpp.DiscoItems, target string) (dis xmpp.DiscoItems, err error) {
 	id := getID()
-	c := make(chan xmpp.DiscoItems, defaultBufferSize)
+	c := make(chan xmpp.DiscoItems, 1)
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	go getDis(ctx, target, id, c, disc)
@@ -124,7 +124,7 @@ func getDis(ctx context.Context, jid string, id string, c chan xmpp.DiscoItems, 
 func sendIQ(client *xmpp.Client, iqc chan xmpp.IQ, target string, iQtype string, content string) (xmpp.IQ, error) {
 	var iq xmpp.IQ
 	id := getID()
-	c := make(chan xmpp.IQ, defaultBufferSize)
+	c := make(chan xmpp.IQ, 1)
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	go getIQ(ctx, id, c, iqc)
