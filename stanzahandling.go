@@ -109,11 +109,10 @@ func getDiscoItems(client *xmpp.Client, disc chan xmpp.DiscoItems, target string
 }
 
 func getDis(ctx context.Context, jid string, id string, c chan xmpp.DiscoItems, disc chan xmpp.DiscoItems) {
-	_ = id // TODO: Make the library expose the ID.
 	for {
 		select {
 		case dis := <-disc:
-			if dis.Jid == jid {
+			if dis.Jid == jid && id == dis.ID {
 				c <- dis
 				return
 			}

@@ -12,6 +12,7 @@
 - Strip leading "xmpp:" from recipients.
 - Strip trailing "?join" from MUC JIDs.
 - Add context for timeouts in stanza handling.
+- Check ID for disco items reply (requires go-xmpp >= v0.3.6).
 
 ## [v0.15.8] 2026-05-12
 ### Changed
