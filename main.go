@@ -164,7 +164,7 @@ func main() {
 	flagRecipientsFile := getopt.StringLong("recipients", 'r', "", "Read recipients from file.")
 	flagRetryConnect := getopt.IntLong("retry-connect", 0, 0, "Time to retry to connect after failed connection in seconds. (0 = disabled)")
 	flagRetryConnectMax := getopt.IntLong("retry-connect-max", 0, 0, "Number of maximum retries to perform for '--retry-connect'. (0 = unlimited)")
-	flagLegacyPGP := getopt.BoolLong("legacy-pgp", 0, "Use \"Legacy PGP\" encryption using the Ox key infrastructure (experimental and not encouraged).")
+	flagLegacyPGP := getopt.BoolLong("legacy-pgp", 0, "Use \"Legacy PGP\" encryption using the Ox key infrastructure (deprecated and not encouraged).")
 
 	// Parse command line flags.
 	getopt.Parse()
@@ -210,6 +210,11 @@ func main() {
 
 	if *flagVerbose {
 		slog.SetLogLoggerLevel(slog.LevelDebug)
+	}
+
+	if *flagLegacyPGP {
+		slog.Warn("Legacy PGP is deprecated and will be removed in a future version, " +
+			"please use 'OpenPGP for XMPP' (OX) instead.")
 	}
 
 	// Print a warning if go-sendxmpp is run by the user root on non-windows systems.

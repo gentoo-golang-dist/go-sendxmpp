@@ -51,7 +51,7 @@ Interactive mode (for use with e\.g\. \fBtail \-f\fR)\.
 XMPP server address\.
 .TP
 \fB\-\-legacy\-pgp\fR
-"Legacy PGP" encryption using the Ox key infrastructure\. This means the recipient must have an Ox key published and use the same key for legacy PGP\. The use of legacy PGP is actually discouraged and only provided as a workaround for conversations users\. If the existing key has no ID in the form of \fBxmpp:user@example\.org\fR, it can be added by using the tool \fIsq\fR:
+"Legacy PGP" encryption using the Ox key infrastructure\. This means the recipient must have an Ox key published and use the same key for legacy PGP\. This encryption method is deprecated and will be removed in a future version, please consider switching to \fIOpenPGP for XMPP\fR (OX)\. The use of legacy PGP is actually discouraged and only provided as a workaround for conversations users\. If the existing key has no ID in the form of \fBxmpp:user@example\.org\fR, it can be added by using the tool \fIsq\fR:
 .IP "" 4
 .nf
   $ sq key userid add \-u xmpp:user@example\.org \-Bo newkey\.asc oldkey\.asc`

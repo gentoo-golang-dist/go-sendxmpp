@@ -96,7 +96,7 @@ Usage: go-sendxmpp [-cdilntv] [-a value] [--allow-plain] [--anonymous] [--fast-i
  -j, --jserver=value
                     XMPP server address.
      --legacy-pgp   Use "Legacy PGP" encryption using the Ox key infrastructure
-                    (experimental and not encouraged).
+                    (deprecated and not encouraged).
  -l, --listen       Listen for messages and print them to stdout.
  -m, --message=value
                     Set file including the message.
