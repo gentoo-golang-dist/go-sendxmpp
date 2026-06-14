@@ -1011,6 +1011,9 @@ func main() {
 					cancel()
 					closeAndExit(client, err)
 				}
+				if recipient.OxKeyRing == nil {
+					continue
+				}
 				for _, message = range uploadMessages {
 					slog.Info("sending ox encrypted http-upload message:", "file", message, "JID", recipient.Jid)
 					cryptMessage, err := oxEncrypt(client, oxPrivKey,
