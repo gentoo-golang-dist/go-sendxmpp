@@ -91,7 +91,7 @@ func getDiscoItems(client *xmpp.Client, disc chan xmpp.DiscoItems, target string
 	c := make(chan xmpp.DiscoItems, defaultBufferSize)
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	go getDis(ctx, target, c, disc)
+	go getDis(ctx, target, id, c, disc)
 	slog.Info("stanzahandling: requesting disco items")
 	_, err = client.RawInformation(client.JID(), target, id, "get",
 		fmt.Sprintf("<query xmlns='%s'/>", nsDiscoItems))
@@ -108,7 +108,8 @@ func getDiscoItems(client *xmpp.Client, disc chan xmpp.DiscoItems, target string
 	return dis, err
 }
 
-func getDis(ctx context.Context, jid string, c chan xmpp.DiscoItems, disc chan xmpp.DiscoItems) {
+func getDis(ctx context.Context, jid string, id string, c chan xmpp.DiscoItems, disc chan xmpp.DiscoItems) {
+	_ = id // TODO: Make the library expose the ID.
 	for {
 		select {
 		case dis := <-disc:
