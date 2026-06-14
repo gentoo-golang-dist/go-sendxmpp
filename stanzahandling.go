@@ -22,7 +22,9 @@ import (
 func getDiscoInfo(client *xmpp.Client, drc chan xmpp.DiscoResult, target string) (dr xmpp.DiscoResult, err error) {
 	id := getID()
 	c := make(chan xmpp.DiscoResult, defaultBufferSize)
-	go getDr(c, drc)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	go getDr(ctx, c, drc)
 	slog.Info("stanzahandling: requesting disco info")
 	_, err = client.RawInformation(client.JID(), target, id, "get",
 		fmt.Sprintf("<query xmlns='%s'/>", nsDiscoInfo))
@@ -32,25 +34,31 @@ func getDiscoInfo(client *xmpp.Client, drc chan xmpp.DiscoResult, target string)
 	select {
 	case dr = <-c:
 		slog.Info("stanzahandling: requesting disco info: received reply")
-	case <-time.After(60 * time.Second):
+	case <-ctx.Done():
 		slog.Info("stanzahandling: requesting disco info: timeout")
 		return dr, fmt.Errorf("get disco info: %s didn't reply to disco info request", target)
 	}
 	return dr, err
 }
 
-func getDr(c chan xmpp.DiscoResult, drc chan xmpp.DiscoResult) {
+func getDr(ctx context.Context, c chan xmpp.DiscoResult, drc chan xmpp.DiscoResult) {
 	for {
-		dr := <-drc
-		c <- dr
-		return
+		select {
+		case <-ctx.Done():
+			return
+		case dr := <-drc:
+			c <- dr
+			return
+		}
 	}
 }
 
 func getSlot(client *xmpp.Client, slc chan xmpp.Slot, target, request string) (sl xmpp.Slot, err error) {
 	id := getID()
 	c := make(chan xmpp.Slot, defaultBufferSize)
-	go getSl(c, slc)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	go getSl(ctx, c, slc)
 	slog.Info("stanzahandling: requesting upload slot")
 	_, err = client.RawInformation(client.JID(), target, id, "get", request)
 	if err != nil {
@@ -59,25 +67,31 @@ func getSlot(client *xmpp.Client, slc chan xmpp.Slot, target, request string) (s
 	select {
 	case sl = <-c:
 		slog.Info("stanzahandling: requesting upload slot: received reply")
-	case <-time.After(60 * time.Second):
+	case <-ctx.Done():
 		slog.Info("stanzahandling: requesting upload slot: timeout")
 		return sl, fmt.Errorf("get upload slot: %s didn't reply to upload slot request", target)
 	}
 	return sl, err
 }
 
-func getSl(c chan xmpp.Slot, slc chan xmpp.Slot) {
+func getSl(ctx context.Context, c chan xmpp.Slot, slc chan xmpp.Slot) {
 	for {
-		sl := <-slc
-		c <- sl
-		return
+		select {
+		case sl := <-slc:
+			c <- sl
+			return
+		case <-ctx.Done():
+			return
+		}
 	}
 }
 
 func getDiscoItems(client *xmpp.Client, disc chan xmpp.DiscoItems, target string) (dis xmpp.DiscoItems, err error) {
 	id := getID()
 	c := make(chan xmpp.DiscoItems, defaultBufferSize)
-	go getDis(target, c, disc)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	go getDis(ctx, target, c, disc)
 	slog.Info("stanzahandling: requesting disco items")
 	_, err = client.RawInformation(client.JID(), target, id, "get",
 		fmt.Sprintf("<query xmlns='%s'/>", nsDiscoItems))
@@ -87,19 +101,22 @@ func getDiscoItems(client *xmpp.Client, disc chan xmpp.DiscoItems, target string
 	select {
 	case dis = <-c:
 		slog.Info("stanzahandling: requesting disco items: received reply")
-	case <-time.After(60 * time.Second):
+	case <-ctx.Done():
 		slog.Info("stanzahandling: requesting disco items: timeout")
 		return dis, fmt.Errorf("get disco items: %s didn't reply to disco items request", target)
 	}
 	return dis, err
 }
 
-func getDis(jid string, c chan xmpp.DiscoItems, disc chan xmpp.DiscoItems) {
+func getDis(ctx context.Context, jid string, c chan xmpp.DiscoItems, disc chan xmpp.DiscoItems) {
 	for {
-		dis := <-disc
-		if dis.Jid == jid {
-			c <- dis
-			return
+		select {
+		case dis := <-disc:
+			if dis.Jid == jid {
+				c <- dis
+				return
+			}
+		case <-ctx.Done():
 		}
 	}
 }
@@ -108,7 +125,9 @@ func sendIQ(client *xmpp.Client, iqc chan xmpp.IQ, target string, iQtype string,
 	var iq xmpp.IQ
 	id := getID()
 	c := make(chan xmpp.IQ, defaultBufferSize)
-	go getIQ(id, c, iqc)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	go getIQ(ctx, id, c, iqc)
 	_, err := client.RawInformation(client.JID(), target, id,
 		iQtype, content)
 	if err != nil {
@@ -116,17 +135,21 @@ func sendIQ(client *xmpp.Client, iqc chan xmpp.IQ, target string, iQtype string,
 	}
 	select {
 	case iq = <-c:
-	case <-time.After(60 * time.Second):
+	case <-ctx.Done():
 		return iq, fmt.Errorf("send iq: server didn't reply to IQ: %s", content)
 	}
 	return iq, nil
 }
 
-func getIQ(id string, c chan xmpp.IQ, iqc chan xmpp.IQ) {
+func getIQ(ctx context.Context, id string, c chan xmpp.IQ, iqc chan xmpp.IQ) {
 	for {
-		iq := <-iqc
-		if iq.ID == id {
-			c <- iq
+		select {
+		case iq := <-iqc:
+			if iq.ID == id {
+				c <- iq
+				return
+			}
+		case <-ctx.Done():
 			return
 		}
 	}
