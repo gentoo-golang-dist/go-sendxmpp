@@ -150,6 +150,8 @@ func main() {
 	flagOxImportPrivKey := getopt.StringLong("ox-import-privkey", 0, "",
 		"Import an existing private OpenPGP key.")
 	flagOxDeleteNodes := getopt.BoolLong("ox-delete-nodes", 0, "Delete existing OpenPGP nodes on the server.")
+	flagOxTransPrivKey := getopt.BoolLong("ox-transfer-private-key", 0, "Upload your encrypted private Ox key to the server for key transfer.")
+	flagOxRecvPrivKey := getopt.StringLong("ox-receive-private-key", 0, "", "Import your encrypted private Ox key from the server. Requires the transfer code.")
 	flagOOBFile := getopt.StringLong("oob-file", 0, "", "URL to send a file as out of band data.")
 	flagHeadline := getopt.BoolLong("headline", 0, "Send message as type headline.")
 	flagSCRAMPinning := getopt.StringLong("scram-mech-pinning", 0, "", "Enforce the use of a certain SCRAM authentication mechanism.")
@@ -275,7 +277,8 @@ func main() {
 
 	if (len(recipientsList) == 0 && !*flagRaw && !*flagListen && !*flagOxGenPrivKeyX25519 &&
 		!*flagOxGenPrivKeyRSA && *flagOxImportPrivKey == "" && !*flagFastInvalidate) &&
-		!*flagOxDeleteNodes || (len(recipientsList) == 0 && *flagChatroom) {
+		!*flagOxDeleteNodes && *flagOxRecvPrivKey == "" && !*flagOxTransPrivKey ||
+		(len(recipientsList) == 0 && *flagChatroom) {
 		log.Fatal("No recipient specified.")
 	}
 
@@ -509,7 +512,8 @@ func main() {
 	if !*flagInteractive && !*flagListen && len(*flagHTTPUpload) == 0 &&
 		!*flagOxDeleteNodes && *flagOxImportPrivKey == "" &&
 		!*flagOxGenPrivKeyX25519 && !*flagOxGenPrivKeyRSA && *flagOOBFile == "" &&
-		!*flagFastInvalidate && message == "" {
+		!*flagFastInvalidate && *flagOxRecvPrivKey == "" && !*flagOxTransPrivKey &&
+		message == "" {
 		slog.Info("reading message from stdin")
 		scanner := bufio.NewScanner(os.Stdin)
 		for scanner.Scan() {
@@ -536,7 +540,7 @@ func main() {
 	if message == "" && !*flagInteractive && !*flagListen && !*flagOxGenPrivKeyRSA &&
 		!*flagOxGenPrivKeyX25519 && *flagOxImportPrivKey == "" &&
 		!*flagOxDeleteNodes && len(*flagHTTPUpload) == 0 && *flagOOBFile == "" &&
-		!*flagFastInvalidate {
+		!*flagFastInvalidate && !*flagOxTransPrivKey && *flagOxRecvPrivKey == "" {
 		slog.Info("exiting due to empty message")
 		os.Exit(0)
 	}
@@ -640,14 +644,15 @@ func main() {
 		recipients[i].Jid = validatedJid
 	}
 
+	slog.Info("checking validity", "JID", user)
+	validatedOwnJid, err := MarshalJID(user)
+	if err != nil {
+		cancel()
+		closeAndExit(client, err)
+	}
+
 	switch {
 	case *flagOxGenPrivKeyX25519:
-		slog.Info("checking validity", "JID", user)
-		validatedOwnJid, err := MarshalJID(user)
-		if err != nil {
-			cancel()
-			closeAndExit(client, err)
-		}
 		slog.Info("generating X25519 private OX key")
 		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase,
 			crypto.KeyGenerationCurve25519Legacy)
@@ -660,12 +665,6 @@ func main() {
 		}
 		os.Exit(0)
 	case *flagOxGenPrivKeyRSA:
-		slog.Info("checking validity", "JID", user)
-		validatedOwnJid, err := MarshalJID(user)
-		if err != nil {
-			cancel()
-			closeAndExit(client, err)
-		}
 		slog.Info("generating RSA4096 private OX key")
 		err = oxGenPrivKey(validatedOwnJid, client, iqc, *flagOxPassphrase, crypto.KeyGenerationRSA4096)
 		if err != nil {
@@ -674,12 +673,6 @@ func main() {
 		}
 		os.Exit(0)
 	case *flagOxImportPrivKey != "":
-		slog.Info("checking validity", "JID", user)
-		validatedOwnJid, err := MarshalJID(user)
-		if err != nil {
-			cancel()
-			closeAndExit(client, err)
-		}
 		slog.Info("importing private OX key:", "file", *flagOxImportPrivKey)
 		err = oxImportPrivKey(validatedOwnJid, *flagOxImportPrivKey,
 			client, iqc)
@@ -689,12 +682,6 @@ func main() {
 		}
 		os.Exit(0)
 	case *flagOxDeleteNodes:
-		slog.Info("checking validity", "JID", user)
-		validatedOwnJid, err := MarshalJID(user)
-		if err != nil {
-			cancel()
-			closeAndExit(client, err)
-		}
 		slog.Info("delete OX pep nodes")
 		err = oxDeleteNodes(validatedOwnJid, client, iqc, disc)
 		if err != nil {
@@ -702,13 +689,28 @@ func main() {
 			closeAndExit(client, err)
 		}
 		os.Exit(0)
-	case *flagOx, *flagLegacyPGP:
-		slog.Info("checking validity", "JID", user)
-		validatedOwnJid, err := MarshalJID(user)
+	case *flagOxTransPrivKey:
+		slog.Info("transferring private OX key to the server")
+		oxPrivKey, err = oxGetPrivKey(validatedOwnJid, *flagOxPassphrase)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
 		}
+		err = oxTransPrivKey(validatedOwnJid, oxPrivKey, client, iqc, drc)
+		if err != nil {
+			cancel()
+			closeAndExit(client, err)
+		}
+		os.Exit(0)
+	case *flagOxRecvPrivKey != "":
+		slog.Info("requesting private OX key from the server")
+		err = oxRecvPrivKey(validatedOwnJid, *flagOxRecvPrivKey, client, iqc, drc)
+		if err != nil {
+			cancel()
+			closeAndExit(client, err)
+		}
+		os.Exit(0)
+	case *flagOx, *flagLegacyPGP:
 		slog.Info("reading private OX key")
 		oxPrivKey, err = oxGetPrivKey(validatedOwnJid, *flagOxPassphrase)
 		if err != nil {

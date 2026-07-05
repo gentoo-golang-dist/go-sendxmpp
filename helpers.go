@@ -298,8 +298,56 @@ func getShortID() string {
 	return uuid.NewString()[:6]
 }
 
+func getSecret(alphabet string, length int, chunkSize int) (string, error) {
+	if length%chunkSize != 0 {
+		return strEmpty, fmt.Errorf("%d is not a multiple of %d", length, chunkSize)
+	}
+	secret := make([]rune, length+length/chunkSize-1)
+	secretRunes := []rune(alphabet)
+	delimiter := []rune("-")
+	max := big.NewInt(int64(len(secretRunes)))
+	chunks := length / chunkSize
+	secretLength := length + chunks - 1
+	count := 0
+	for range chunks {
+		for range chunkSize {
+			randInt, err := rand.Int(rand.Reader, max)
+			if err != nil {
+				return strEmpty, err
+			}
+			secret[count] = secretRunes[randInt.Int64()]
+			count++
+		}
+		if count >= secretLength {
+			break
+		}
+		secret[count] = delimiter[0]
+		count++
+	}
+	return string(secret), nil
+}
+
 // Remove @ and dots
 func fsFriendlyJid(jid string) string {
 	jid = strings.ReplaceAll(jid, "@", "_at_")
 	return strings.ReplaceAll(jid, ".", "_")
+}
+
+func checkPEPsupport(jid string, client *xmpp.Client, iqc chan xmpp.IQ, drc chan xmpp.DiscoResult) error {
+	var pep bool
+	slog.Info("check pep support:", "target", jid)
+	discoResult, err := getDiscoInfo(client, drc, jid)
+	if err != nil {
+		return fmt.Errorf("check pep support: %w", err)
+	}
+	slog.Info("ox: check disco info reply for:", "type", "pep", "category", "pubsub")
+	for _, identity := range discoResult.Identities {
+		if identity.Category == "pubsub" && identity.Type == "pep" {
+			pep = true
+		}
+	}
+	if !pep {
+		return fmt.Errorf("no pep support")
+	}
+	return nil
 }

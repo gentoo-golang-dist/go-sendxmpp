@@ -23,7 +23,7 @@ const (
 	defaultTLS11           = 11
 	defaultTLS12           = 12
 	defaultTLS13           = 13
-	// namespace
+	// namespaces
 	nsC2SdTLS         = "urn:xmpp:alt-connections:tls"
 	nsDiscoInfo       = "http://jabber.org/protocol/disco#info"
 	nsDiscoItems      = "http://jabber.org/protocol/disco#items"
@@ -36,18 +36,24 @@ const (
 	nsMUCAdmin        = "http://jabber.org/protocol/muc#admin"
 	nsOx              = "urn:xmpp:openpgp:0"
 	nsOxPubKeys       = "urn:xmpp:openpgp:0:public-keys"
-	nsPubsub          = "http://jabber.org/protocol/pubsub"
-	nsPubsubOwner     = "http://jabber.org/protocol/pubsub#owner"
-	nsSid             = "urn:xmpp:sid:0"
-	nsSigned          = "jabber:x:signed"
-	nsVersion         = "jabber:iq:version"
-	nsXMPPStanzas     = "urn:ietf:params:xml:ns:xmpp-stanzas"
-	// strings
+	// #nosec G101 -- This is a namespace and not a hardcoded secret
+	nsOxSecretKey = "urn:xmpp:openpgp:0:secret-key"
+	nsPubsub      = "http://jabber.org/protocol/pubsub"
+	nsPubsubOwner = "http://jabber.org/protocol/pubsub#owner"
+	nsSid         = "urn:xmpp:sid:0"
+	nsSigned      = "jabber:x:signed"
+	nsVersion     = "jabber:iq:version"
+	nsXMPPStanzas = "urn:ietf:params:xml:ns:xmpp-stanzas"
+	// strings and numbers
 	legacyPGPMsgBegin = "-----BEGIN PGP MESSAGE-----\n\n"
 	legacyPGPMsgEnd   = "\n-----END PGP MESSAGE-----"
 	legacyPGPSigBegin = "-----BEGIN PGP SIGNATURE-----\n\n"
 	legacyPGPSigEnd   = "\n-----END PGP SIGNATURE-----"
 	oxAltBody         = "This message is encrypted (XEP-0373: OpenPGP for XMPP)."
+	oxSecretAlphabet  = "123456789ABCDEFGHIJKLMNPQRSTUVWXYZ"
+	oxSecretLength    = 24
+	oxSecretChunkSize = 4
+	pubsubNodeConfig  = "http://jabber.org/protocol/pubsub#node_config"
 	pubsubPubOptions  = "http://jabber.org/protocol/pubsub#publish-options"
 	strChat           = "chat"
 	strEmpty          = ""

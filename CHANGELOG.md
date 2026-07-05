@@ -1,5 +1,8 @@
 # Changelog
 ## UNRELEASED
+### Added
+- Add `--ox-transfer-private-key` to transfer the encrypted private key to PEP to transfer it to other devices (requires go-xmpp >= v0.3.7).
+- Add `--ox-receive-private-key` to receive the encrypted private key from PEP.
 
 ## [v0.16.0] 2026-06-20
 ### Added

@@ -3,6 +3,8 @@
 // license that can be found in the LICENSE file.
 
 // TODO: Add more logging
+// TODO: Deduplicate code
+
 package main
 
 import (
@@ -902,4 +904,228 @@ func oxGetPublicKeyRingChatroom(client *xmpp.Client, iqc chan xmpp.IQ, drc chan 
 		return nil, fmt.Errorf("ox: didn't receive public keys for muc members")
 	}
 	return keyRing, nil
+}
+
+func oxCheckPrivKeyNode(jid string, client *xmpp.Client, iqc chan xmpp.IQ) (xmpp.IQ, error) {
+	slog.Info("ox: parsing private key request to IQ")
+	recvPrivKeyRequest := etree.NewDocument()
+	recvPrivKeyRequest.WriteSettings.AttrSingleQuote = true
+	rpkrPubsub := recvPrivKeyRequest.CreateElement("pubsub")
+	rpkrPubsub.CreateAttr("xmlns", nsPubsub)
+	rpkrItems := rpkrPubsub.CreateElement("items")
+	rpkrItems.CreateAttr("node", nsOxSecretKey)
+	rpkrItems.CreateAttr("max_items", "1")
+	rpkr, err := recvPrivKeyRequest.WriteToString()
+	if err != nil {
+		return xmpp.IQ{}, fmt.Errorf("ox: check private key node: failed to create private key request: %w", err)
+	}
+	slog.Info("ox: sending IQ to request private key", "node", nsOxSecretKey)
+	oxPrivKeyReply, err := sendIQ(client, iqc, jid, "get", rpkr)
+	if err != nil {
+		return xmpp.IQ{}, fmt.Errorf("ox: check private key node: failed parsing iq reply to private key request: %w", err)
+	}
+	if oxPrivKeyReply.Type != strResult {
+		slog.Info("ox: received iq reply", "error", oxPrivKeyReply.Error.Condition)
+		if oxPrivKeyReply.Error.Condition == "item-not-found" {
+			slog.Info("ox: creating pep node")
+			createPrivKeyNodeRequest := etree.NewDocument()
+			createPrivKeyNodeRequest.WriteSettings.AttrSingleQuote = true
+			cpnrPubsub := createPrivKeyNodeRequest.CreateElement("pubsub")
+			cpnrPubsub.CreateAttr("xmlns", nsPubsub)
+			cpnrCreate := cpnrPubsub.CreateElement("create")
+			cpnrCreate.CreateAttr("node", nsOxSecretKey)
+			cpnrConfigure := cpnrPubsub.CreateElement("configure")
+			cpnrX := cpnrConfigure.CreateElement("x")
+			cpnrX.CreateAttr("xmlns", nsJabberData)
+			cpnrX.CreateAttr("type", "submit")
+			cpnrField1 := cpnrX.CreateElement("field")
+			cpnrField1.CreateAttr("var", "FORM_TYPE")
+			cpnrField1.CreateAttr("type", "hidden")
+			cpnrField1Val := cpnrField1.CreateElement("value")
+			cpnrField1Val.CreateText(pubsubNodeConfig)
+			cpnrField2 := cpnrX.CreateElement("field")
+			cpnrField2.CreateAttr("var", "pubsub#access_model")
+			cpnrField2Val := cpnrField2.CreateElement("value")
+			cpnrField2Val.CreateText("whitelist")
+			cpnrField3 := cpnrX.CreateElement("field")
+			cpnrField3.CreateAttr("var", "pubsub#send_last_published_item")
+			cpnrField3Val := cpnrField3.CreateElement("value")
+			cpnrField3Val.CreateText("on_sub")
+			cpnr, err := createPrivKeyNodeRequest.WriteToString()
+			if err != nil {
+				return xmpp.IQ{}, fmt.Errorf("ox: failed to create private key node: %w", err)
+			}
+			slog.Info("ox: sending IQ to create private key node", "node", nsOxSecretKey)
+			oxCreateNodeReply, err := sendIQ(client, iqc, jid, "set", cpnr)
+			if err != nil {
+				return xmpp.IQ{}, fmt.Errorf("ox: create private key node: failed parsing iq reply to private key node creation request: %w", err)
+			}
+			if oxCreateNodeReply.Type != strResult {
+				return xmpp.IQ{}, fmt.Errorf("ox: failed to create private key node: %s", oxCreateNodeReply.Error)
+			}
+
+		}
+	}
+	return oxPrivKeyReply, nil
+}
+
+func oxRecvPrivKey(jid string, secret string, client *xmpp.Client, iqc chan xmpp.IQ, drc chan xmpp.DiscoResult) error {
+	err := checkPEPsupport(jid, client, iqc, drc)
+	if err != nil {
+		return fmt.Errorf("ox: receive private key: %w", err)
+	}
+	oxPrivKeyReply, err := oxCheckPrivKeyNode(jid, client, iqc)
+	if err != nil {
+		return fmt.Errorf("ox: receive private key: %w", err)
+	}
+	slog.Info("ox: receiving private key: received result")
+	slog.Info("ox: receiving private key: receiving own private key from pubsub")
+	oxPrivKeyXML := etree.NewDocument()
+	err = oxPrivKeyXML.ReadFromBytes(oxPrivKeyReply.Query)
+	if err != nil {
+		return fmt.Errorf("ox: receive private key: failed parsing iq reply to private key request: %w", err)
+	}
+	oxPrivKeyXMLPubsub := oxPrivKeyXML.SelectElement("pubsub")
+	if oxPrivKeyXMLPubsub == nil {
+		return fmt.Errorf("ox: receive private key: no pubsub element in reply to private key request")
+	}
+	oxPrivKeyXMLItems := oxPrivKeyXMLPubsub.SelectElement("items")
+	if oxPrivKeyXMLItems == nil {
+		return fmt.Errorf("ox: receive private key: no items element in reply to private key request")
+	}
+	oxPrivKeyXMLItemsNode := oxPrivKeyXMLItems.SelectAttr("node")
+	if oxPrivKeyXMLItemsNode.Value != nsOxSecretKey {
+		return fmt.Errorf("ox: receive private key: wrong node: %s instead of %s", oxPrivKeyXMLItemsNode.Value, nsOxSecretKey)
+	}
+	oxPrivKeyXMLItem := oxPrivKeyXMLItems.SelectElement("item")
+	if oxPrivKeyXMLItem == nil {
+		return fmt.Errorf("ox: receive private key: no item element in reply to private key request")
+	}
+	oxPrivKeyXMLSecretKey := oxPrivKeyXMLItem.SelectElement("secretkey")
+	if oxPrivKeyXMLSecretKey == nil {
+		return fmt.Errorf("ox: receive private key: no secretkey element in reply to private key request")
+	}
+	if oxPrivKeyXMLSecretKey.NamespaceURI() != nsOx {
+		return fmt.Errorf("ox: receive private key: wrong namespace: %s instead of %s", oxPrivKeyXMLSecretKey.NamespaceURI(), nsOx)
+	}
+	decodedPrivKey, err := base64.StdEncoding.DecodeString(oxPrivKeyXMLSecretKey.Text())
+	if err != nil {
+		return fmt.Errorf("ox: receive private key: failed to decode private key: %w", err)
+	}
+	pgpDecrypt, err := crypto.PGP().
+		Decryption().
+		Password([]byte(secret)).
+		New()
+	if err != nil {
+		return fmt.Errorf("ox: receive private key: failed to decode private key: %w", err)
+	}
+	oxPrivKey, err := pgpDecrypt.Decrypt(decodedPrivKey, crypto.Bytes)
+	if err != nil {
+		return fmt.Errorf("ox receive private key: failed to decrypt private key: %w", err)
+	}
+	location, err := oxGetPrivKeyLoc(jid)
+	if err != nil {
+		return fmt.Errorf("ox: receive private key: failed to determine private key location: %w", err)
+	}
+	slog.Info("ox: receive private key: getting private key location", "jid", jid, "location", location)
+	key, err := crypto.NewKey(oxPrivKey.Bytes())
+	if err != nil {
+		return fmt.Errorf("ox: receive private key: failed to read private key: %w", err)
+	}
+	keySerialized, err := key.Serialize()
+	if err != nil {
+		return fmt.Errorf("ox: receive private key: failed to serialize private key: %w", err)
+	}
+	err = oxStoreKey(location, base64.StdEncoding.EncodeToString(keySerialized))
+	if err != nil {
+		return fmt.Errorf("ox: receive private key: failed to store private key: %w", err)
+	}
+	slog.Info("ox: receive private key: requesting public key ring")
+	fingerprint := key.GetFingerprint()
+	pubKeyRing, err := oxGetPublicKeyRing(client, iqc, jid)
+	if err == nil {
+		slog.Info("ox: receive private key: checking if public key ring contains", "fingerprint", fingerprint)
+		pubKeys := pubKeyRing.GetKeys()
+		for _, r := range pubKeys {
+			fp := strings.ToUpper(r.GetFingerprint())
+			slog.Info("ox: receive private key: checking", "fingerprint", fp)
+			if fp == fingerprint {
+				slog.Info("ox: receive private key: checking if public key ring contains fingerprint: success")
+				return nil
+			}
+		}
+	}
+	pk, err := key.GetPublicKey()
+	if err != nil {
+		return fmt.Errorf("ox: receive private key: failed to derive public key: %w", err)
+	}
+	pubKey, err := crypto.NewKey(pk)
+	if err != nil {
+		return fmt.Errorf("ox: receive private key: failed to serialize public key: %w", err)
+	}
+	slog.Info("ox: import private key: publishing public key")
+	err = oxPublishPubKey(jid, client, iqc, pubKey)
+	if err != nil {
+		return fmt.Errorf("ox: receive private key: failed to publish public key: %w", err)
+	}
+	return nil
+}
+
+func oxTransPrivKey(jid string, oxPrivKey *crypto.Key, client *xmpp.Client, iqc chan xmpp.IQ, drc chan xmpp.DiscoResult) error {
+	err := checkPEPsupport(jid, client, iqc, drc)
+	if err != nil {
+		return fmt.Errorf("ox: transfer private key: %w", err)
+	}
+	slog.Info("ox: transferring private key: generating secret")
+	secret, err := getSecret(oxSecretAlphabet, oxSecretLength, oxSecretChunkSize)
+	if err != nil {
+		return fmt.Errorf("ox: transfer private key: failed to get secret: %w", err)
+	}
+	slog.Info("ox: transferring private key: creating encryption interface")
+	pgpEncrypt, err := crypto.PGP().
+		Encryption().
+		Password([]byte(secret)).
+		New()
+	if err != nil {
+		return fmt.Errorf("ox: transfer private key: failed to create pgp encryption interface: %w", err)
+	}
+	slog.Info("ox: transferring private key: serializing private key")
+	oxPrivKeySerialized, err := oxPrivKey.Serialize()
+	if err != nil {
+		return fmt.Errorf("ox: transfer private key: failed to serialize private key: %w", err)
+	}
+	slog.Info("ox: transferring private key: encrypting private key")
+	pgpMessage, err := pgpEncrypt.Encrypt(oxPrivKeySerialized)
+	if err != nil {
+		return fmt.Errorf("ox: transfer private key: failed to create pgp message: %w", err)
+	}
+	_, err = oxCheckPrivKeyNode(jid, client, iqc)
+	if err != nil {
+		return fmt.Errorf("ox: transfer private key: %w", err)
+	}
+	slog.Info("ox: publishing private key")
+	publishPrivKeyRequest := etree.NewDocument()
+	publishPrivKeyRequest.WriteSettings.AttrSingleQuote = true
+	ppkrPubsub := publishPrivKeyRequest.CreateElement("pubsub")
+	ppkrPubsub.CreateAttr("xmlns", nsPubsub)
+	ppkrPublish := ppkrPubsub.CreateElement("publish")
+	ppkrPublish.CreateAttr("node", nsOxSecretKey)
+	ppkrItem := ppkrPublish.CreateElement("item")
+	ppkrSecretKey := ppkrItem.CreateElement("secretkey")
+	ppkrSecretKey.CreateAttr("xmlns", nsOx)
+	ppkrSecretKey.CreateText(base64.StdEncoding.EncodeToString(pgpMessage.Bytes()))
+	ppkr, err := publishPrivKeyRequest.WriteToString()
+	if err != nil {
+		return fmt.Errorf("ox: failed to create private key publish request: %w", err)
+	}
+	slog.Info("ox: sending IQ to publish private key")
+	oxPublishPrivateKeyReply, err := sendIQ(client, iqc, jid, "set", ppkr)
+	if err != nil {
+		return fmt.Errorf("ox: publish private key: failed parsing iq reply to publish private key request: %w", err)
+	}
+	if oxPublishPrivateKeyReply.Type != strResult {
+		return fmt.Errorf("ox: publish private key: %s", oxPublishPrivateKeyReply.Error.Condition)
+	}
+	fmt.Printf("OX: Secret key published: Encrypted with the secret phrase: %s\n", secret)
+	return nil
 }
