@@ -84,7 +84,7 @@ Use "OpenPGP for XMPP" encryption (experimental)\.
 There is no check whether the recipients key is trusted as there is no local keyring used\. Go\-sendxmpp just uses the most recent key that is provided via pubsub and checks that it is not expired\. As a user facing client a notification would be shown that a new key is available and ask the user whether to use the new key or stick to the old one\. As go\-sendxmpp is usually used in scripts it just accepts the new key to prevent the user from missing a new notification due to changed keys\.
 .TP
 \fB\-\-ox\-delete\-nodes\fR
-Delete existing OpenPGP nodes on the server\.
+Delete existing OpenPGP nodes (public key and private key backup) on the server\.
 .TP
 \fB\-\-ox\-genprivkey\-rsa\fR
 Generate a private OpenPGP key (RSA 4096 bit) for the configured account (via config file or \fB\-u\fR and \fB\-p\fR) and publish the corresponding public key\. Go\-sendxmpp will save the key in \fB$XDG_DATA_HOME/go\-sendxmpp/oxprivkeys\fR or \fB$HOME/\.local/share/go\-sendxmpp/oxprivkeys\fR\. To protect the key a passphrase might be set using \fB\-\-ox\-passphrase\fR while generating the key\.
