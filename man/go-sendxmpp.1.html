@@ -239,7 +239,7 @@ to prevent downgrade attacks (needs server support and requires a SCRAM authenti
 <dd>Set message subject.</dd>
 <dt><code>--suppress-root-warning</code></dt>
 <dd>Suppress warning when run as root.
-Note that running as root is discouraged although <em>go-sendxmpp</em> tries to drop the root privileges
+Note that running as root is discouraged although go-sendxmpp tries to drop the root privileges
 before doing network calls. Be aware that <strong>OX</strong>, <strong>legacy PGP</strong> and the pinning to not use <strong>PLAIN</strong>
 authentication after a successful <strong>SCRAM</strong> authentication are disabled as those need file system access
 in the private user scope after dropping the privileges.</dd>

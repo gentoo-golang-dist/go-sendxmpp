@@ -172,7 +172,7 @@ Set message subject.
 
 * `--suppress-root-warning`:
 Suppress warning when run as root.
-Note that running as root is discouraged although *go-sendxmpp* tries to drop the root privileges
+Note that running as root is discouraged although go-sendxmpp tries to drop the root privileges
 before doing network calls. Be aware that **OX**, **legacy PGP** and the pinning to not use **PLAIN**
 authentication after a successful **SCRAM** authentication are disabled as those need file system access
 in the private user scope after dropping the privileges.    
