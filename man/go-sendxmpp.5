@@ -1,6 +1,6 @@
 .\" generated with Ronn-NG/v0.10.1
 .\" http://github.com/apjanke/ronn-ng/tree/0.10.1
-.TH "GO\-SENDXMPP" "5" "May 2026" ""
+.TH "GO\-SENDXMPP" "5" "July 2026" ""
 .SH "NAME"
 \fBgo\-sendxmpp\fR \- A tool to send messages to an XMPP contact or MUC\.
 .SH "LOCATION"
@@ -18,7 +18,7 @@ eval_password: [\fIcommand_to_unlock_your_password\fR]
 .br
 alias: [\fIyour_alias\fR]
 .br
-allow_plain: [\fIbool\fR]
+allow_plain: [\fIbool\fR] no_root_warning: [\fIbool\fR] no_legacy_pgp_warning: [\fIbool\fR]
 .SH "REQUIRED SETTINGS"
 If all necessary settings are supplied as command line arguments no config file is needed at all\. Setting \fBjserver\fR and \fBport\fR might not be necessary depending on the used server\.
 .br
@@ -45,6 +45,16 @@ The alias/nickname for chatrooms, e\.g\. \fBMartin\fR or \fB"My nick contains sp
 .TP
 \fBallow_plain\fR
 Boolean to allow PLAIN authentication\. Note that this setting has no effect if there was a successful connection using a SCRAM authentication mechanism before\. In that case PLAIN is not allowed to prevent downgrades by a man\-in\-the\-middle attack\.
+.br
+Allowed values: \fBtrue\fR/\fBfalse\fR (Default: false)
+.TP
+\fBno_root_warning\fR
+Boolean to disable the warning when running as root\. Note that running as root is discouraged although \fIgo\-sendxmpp\fR tries to drop the root privileges before doing network calls\. Be aware that \fBOX\fR, \fBlegacy PGP\fR and the pinning to not use \fBPLAIN\fR authentication after a successful \fBSCRAM\fR authentication are disabled as those need file system access in the private user scope after dropping the privileges\.
+.br
+Allowed values: \fBtrue\fR/\fBfalse\fR (Default: false)
+.TP
+\fBno_legacy_pgp_warning\fR
+Boolean to disable the warning when using \fBlegacy PGP\fR\. Please note, that *legacy PGP** is deprecated and will be removed in an upcoming update\. It is highly recommended to use OX instead\.
 .br
 Allowed values: \fBtrue\fR/\fBfalse\fR (Default: false)
 .SH "AUTHOR"

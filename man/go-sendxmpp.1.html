@@ -238,7 +238,11 @@ to prevent downgrade attacks (needs server support and requires a SCRAM authenti
 <code>-s</code>, <code>--subject</code>=[<var>value</var>]</dt>
 <dd>Set message subject.</dd>
 <dt><code>--suppress-root-warning</code></dt>
-<dd>Suppress warning when run as root.</dd>
+<dd>Suppress warning when run as root.
+Note that running as root is discouraged although <em>go-sendxmpp</em> tries to drop the root privileges
+before doing network calls. Be aware that <strong>OX</strong>, <strong>legacy PGP</strong> and the pinning to not use <strong>PLAIN</strong>
+authentication after a successful <strong>SCRAM</strong> authentication are disabled as those need file system access
+in the private user scope after dropping the privileges.</dd>
 <dt>
 <code>--timeout=</code>[<var>value</var>]</dt>
 <dd>Connection timeout in seconds. (Default: 10)</dd>
@@ -329,7 +333,7 @@ License: BSD 2-clause License</p>
 
 <h2 id="SEE-ALSO">SEE ALSO</h2>
 
-<p><span class="man-ref">go-sendxmpp<span class="s">(5)</span></span>, <span class="man-ref">xmppc<span class="s">(1)</span></span>, <span class="man-ref">sendxmpp<span class="s">(1)</span></span></p>
+<p><a class="man-ref" href="go-sendxmpp.5.html">go-sendxmpp<span class="s">(5)</span></a>, <span class="man-ref">xmppc<span class="s">(1)</span></span>, <span class="man-ref">sendxmpp<span class="s">(1)</span></span></p>
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>

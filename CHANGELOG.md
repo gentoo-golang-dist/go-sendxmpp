@@ -3,6 +3,10 @@
 ### Added
 - Add `--ox-transfer-private-key` to transfer the encrypted private key to PEP to transfer it to other devices (requires go-xmpp >= v0.3.7).
 - Add `--ox-receive-private-key` to receive the encrypted private key from PEP.
+- Add config option `no_root_warning`.
+- Add config option `no_legacy_pgp_warning`.
+- Also disable legacy PGP when running as root (Ox was already disabled).
+- Disable pinning for not using PLAIN when running as root.
 
 ## [v0.16.0] 2026-06-20
 ### Added

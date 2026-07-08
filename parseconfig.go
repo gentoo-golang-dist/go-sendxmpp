@@ -95,7 +95,7 @@ func parseConfig(configPath string) (output configuration, err error) {
 		column := strings.SplitN(scanner.Text(), " ", defaultConfigColumnSep)
 
 		if len(column) > 1 {
-			switch column[0] {
+			switch strings.ToLower(column[0]) {
 			case "username:":
 				output.username = column[1]
 			case "jserver:":
@@ -130,6 +130,18 @@ func parseConfig(configPath string) (output configuration, err error) {
 					output.allowPLAIN = true
 				} else {
 					output.allowPLAIN = false
+				}
+			case "no_root_warning:":
+				if strings.ToLower(column[1]) == "true" {
+					output.noRootWarn = true
+				} else {
+					output.noRootWarn = false
+				}
+			case "no_legacy_pgp_warning:":
+				if strings.ToLower(column[1]) == "true" {
+					output.noLPGPWarn = true
+				} else {
+					output.noLPGPWarn = false
 				}
 			default:
 				// Try to parse legacy sendxmpp config files.

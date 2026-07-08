@@ -90,7 +90,9 @@ port: [<var>jabber_port</var>]  <br>
 password: [<var>your_jabber_password</var>]  <br>
 eval_password: [<var>command_to_unlock_your_password</var>]  <br>
 alias: [<var>your_alias</var>]  <br>
-allow_plain: [<var>bool</var>]</p>
+allow_plain: [<var>bool</var>]
+no_root_warning: [<var>bool</var>]
+no_legacy_pgp_warning: [<var>bool</var>]</p>
 
 <h2 id="REQUIRED-SETTINGS">REQUIRED SETTINGS</h2>
 
@@ -123,6 +125,17 @@ Use <code>"</code> if your password contains spaces, e.g. <strong>"hunter 2"</st
 connection using a SCRAM authentication mechanism before. In that case PLAIN is not allowed to prevent 
 downgrades by a man-in-the-middle attack.  <br>
 Allowed values: <strong>true</strong>/<strong>false</strong> (Default: false)</dd>
+<dt><code>no_root_warning</code></dt>
+<dd>Boolean to disable the warning when running as root. Note that running as root is discouraged although 
+<em>go-sendxmpp</em> tries to drop the root privileges before doing network calls. Be aware that <strong>OX</strong>,
+<strong>legacy PGP</strong> and the pinning to not use <strong>PLAIN</strong> authentication after a successful <strong>SCRAM</strong>
+authentication are disabled as those need file system access in the private user scope after dropping
+the privileges.  <br>
+Allowed values: <strong>true</strong>/<strong>false</strong> (Default: false)</dd>
+<dt><code>no_legacy_pgp_warning</code></dt>
+<dd>Boolean to disable the warning when using <strong>legacy PGP</strong>. Please note, that *legacy PGP** is deprecated
+and will be removed in an upcoming update. It is highly recommended to use OX instead.  <br>
+Allowed values: <strong>true</strong>/<strong>false</strong> (Default: false)</dd>
 </dl>
 
 <h2 id="AUTHOR">AUTHOR</h2>
@@ -140,11 +153,11 @@ License: BSD 2-clause License</p>
 
 <h2 id="SEE-ALSO">SEE ALSO</h2>
 
-<p><span class="man-ref">go-sendxmpp<span class="s">(1)</span></span>, <span class="man-ref">sendxmpp<span class="s">(1)</span></span></p>
+<p><a class="man-ref" href="go-sendxmpp.1.html">go-sendxmpp<span class="s">(1)</span></a>, <span class="man-ref">sendxmpp<span class="s">(1)</span></span></p>
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>
-    <li class='tc'>May 2026</li>
+    <li class='tc'>July 2026</li>
     <li class='tr'>go-sendxmpp(5)</li>
   </ol>
 

@@ -16,6 +16,8 @@ password: [<your_jabber_password>]
 eval_password: [<command_to_unlock_your_password>]    
 alias: [<your_alias>]    
 allow_plain: [<bool>]
+no_root_warning: [<bool>]
+no_legacy_pgp_warning: [<bool>]
 
 ## REQUIRED SETTINGS
 
@@ -52,6 +54,19 @@ The alias/nickname for chatrooms, e.g. **Martin** or **"My nick contains spaces"
 Boolean to allow  PLAIN  authentication. Note that this setting has no effect if there was a successful
 connection using a SCRAM authentication mechanism before. In that case PLAIN is not allowed to prevent 
 downgrades by a man-in-the-middle attack.    
+Allowed values: **true**/**false** (Default: false)
+
+* `no_root_warning`:
+Boolean to disable the warning when running as root. Note that running as root is discouraged although 
+*go-sendxmpp* tries to drop the root privileges before doing network calls. Be aware that **OX**,
+**legacy PGP** and the pinning to not use **PLAIN** authentication after a successful **SCRAM**
+authentication are disabled as those need file system access in the private user scope after dropping
+the privileges.    
+Allowed values: **true**/**false** (Default: false)
+
+* `no_legacy_pgp_warning`:
+Boolean to disable the warning when using **legacy PGP**. Please note, that *legacy PGP** is deprecated
+and will be removed in an upcoming update. It is highly recommended to use OX instead.    
 Allowed values: **true**/**false** (Default: false)
 
 ## AUTHOR

@@ -133,7 +133,7 @@ Disable XEP\-0474: SASL SCRAM Downgrade Protection\.
 Set message subject\.
 .TP
 \fB\-\-suppress\-root\-warning\fR
-Suppress warning when run as root\.
+Suppress warning when run as root\. Note that running as root is discouraged although \fIgo\-sendxmpp\fR tries to drop the root privileges before doing network calls\. Be aware that \fBOX\fR, \fBlegacy PGP\fR and the pinning to not use \fBPLAIN\fR authentication after a successful \fBSCRAM\fR authentication are disabled as those need file system access in the private user scope after dropping the privileges\.
 .TP
 \fB\-\-timeout=\fR[\fIvalue\fR]
 Connection timeout in seconds\. (Default: 10)

@@ -36,6 +36,8 @@ type configuration struct {
 	password   string
 	alias      string
 	allowPLAIN bool
+	noRootWarn bool
+	noLPGPWarn bool
 }
 
 func closeAndExit(client *xmpp.Client, err error) {
@@ -98,12 +100,12 @@ func main() {
 	}
 
 	var (
-		err                                    error
-		message, user, server, password, alias string
-		allowPLAIN, isRoot                     bool
-		oxPrivKey                              *crypto.Key
-		recipients                             []recipientsType
-		fast                                   xmpp.Fast
+		err                                                    error
+		message, user, server, password, alias                 string
+		allowPLAIN, pinNoPLAIN, isRoot, noRootWarn, noLPGPWarn bool
+		oxPrivKey                                              *crypto.Key
+		recipients                                             []recipientsType
+		fast                                                   xmpp.Fast
 		// There are some errors that we ignore as we do not want to
 		// stop the execution. Failure is used to track those to exit
 		// with a non-success return value.
@@ -214,37 +216,6 @@ func main() {
 		slog.SetLogLoggerLevel(slog.LevelDebug)
 	}
 
-	if *flagLegacyPGP {
-		slog.Warn("Legacy PGP is deprecated and will be removed in a future version, " +
-			"please use 'OpenPGP for XMPP' (OX) instead.")
-	}
-
-	// Print a warning if go-sendxmpp is run by the user root on non-windows systems.
-	if runtime.GOOS != "windows" && !*flagNoRootWarning {
-		// Get the current user.
-		slog.Info("checking for current OS user")
-		currUser, err := osUser.Current()
-		if err != nil {
-			log.Fatal("Failed to get current user: ", err)
-		}
-		slog.Info("checking if OS user is root")
-		slog.Info("user identification", "UID", syscall.Getuid())
-		slog.Info("user identification", "GID", syscall.Getgid())
-		if currUser.Username == "root" {
-			fmt.Println("WARNING: It seems you are running go-sendxmpp as root user.\n" +
-				"This is not recommended as go-sendxmpp does not require root " +
-				"privileges. Please consider using a less privileged user. For an " +
-				"example how to do this with sudo please consult the manpage chapter " +
-				"TIPS.")
-			// Logging that we're running as root
-			isRoot = true
-			*flagFastOff = true
-			slog.Info("disabling fast as we're running as root")
-			*flagOx = false
-			slog.Info("disabling OX as we're running as root")
-		}
-	}
-
 	switch *flagSCRAMPinning {
 	case "", "SCRAM-SHA-1", "SCRAM-SHA-1-PLUS", "SCRAM-SHA-256", "SCRAM-SHA-256-PLUS",
 		"SCRAM-SHA-512", "SCRAM-SHA-512-PLUS":
@@ -306,7 +277,45 @@ func main() {
 			slog.Info("setting", "server", server)
 		}
 		allowPLAIN = config.allowPLAIN
+		noRootWarn = config.noRootWarn
+		noLPGPWarn = config.noLPGPWarn
 		slog.Info("config", "allow-plain", config.allowPLAIN)
+	}
+
+	// Print a warning if go-sendxmpp is run by the user root on non-windows systems.
+	if runtime.GOOS != "windows" && !*flagNoRootWarning && !noRootWarn {
+		println("!!!!!!!!! ROOTWARN !!!!!!!!!!!!!!")
+		// Get the current user.
+		slog.Info("checking for current OS user")
+		currUser, err := osUser.Current()
+		if err != nil {
+			log.Fatal("Failed to get current user: ", err)
+		}
+		slog.Info("checking if OS user is root")
+		slog.Info("user identification", "UID", syscall.Getuid())
+		slog.Info("user identification", "GID", syscall.Getgid())
+		if currUser.Username == "root" {
+			fmt.Println("WARNING: It seems you are running go-sendxmpp as root user.\n" +
+				"This is not recommended as go-sendxmpp does not require root " +
+				"privileges. Please consider using a less privileged user. For an " +
+				"example how to do this with sudo please consult the manpage chapter " +
+				"TIPS.")
+			// Logging that we're running as root
+			isRoot = true
+			// Disabling FAST, legacy PGP and OX when running as root as both features
+			// need to read/write local date in the users context and access the network
+			// but we drop root privileges prior to network activity.
+			*flagFastOff = true
+			slog.Info("disabling fast as we're running as root")
+			*flagOx = false
+			*flagLegacyPGP = false
+			slog.Info("disabling OX as we're running as root")
+		}
+	}
+
+	if *flagLegacyPGP && !noLPGPWarn {
+		slog.Warn("Legacy PGP is deprecated and will be removed in a future version, " +
+			"please use 'OpenPGP for XMPP' (OX) instead.")
 	}
 
 	// Overwrite user if specified via command line flag.
@@ -435,7 +444,9 @@ func main() {
 	resource := "go-sendxmpp." + getShortID()
 
 	// Check whether PLAIN authentication is disabled.
-	pinNoPLAIN, _ := parseAuthPinFile(user)
+	if !isRoot {
+		pinNoPLAIN, _ = parseAuthPinFile(user)
+	}
 	noPLAIN := pinNoPLAIN || (!*flagPLAINAllow && !allowPLAIN)
 
 	// Periodic server ping settings
@@ -591,7 +602,7 @@ func main() {
 	}
 	// If authentication is not yet pinned to not use PLAIN and a SCRAM mechanism is
 	// used, write the auth pin file.
-	if !pinNoPLAIN && (strings.HasPrefix(client.Mechanism, "SCRAM") ||
+	if !pinNoPLAIN && !isRoot && (strings.HasPrefix(client.Mechanism, "SCRAM") ||
 		strings.HasPrefix(client.Mechanism, "HT")) {
 		slog.Info("writing auth pin file")
 		err = writeAuthPinFile(user)
