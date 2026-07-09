@@ -284,7 +284,6 @@ func main() {
 
 	// Print a warning if go-sendxmpp is run by the user root on non-windows systems.
 	if runtime.GOOS != "windows" && !*flagNoRootWarning && !noRootWarn {
-		println("!!!!!!!!! ROOTWARN !!!!!!!!!!!!!!")
 		// Get the current user.
 		slog.Info("checking for current OS user")
 		currUser, err := osUser.Current()
