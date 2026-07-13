@@ -424,13 +424,13 @@ func oxGetPrivKeyLoc(jid string) (string, error) {
 	return dataFile, nil
 }
 
-func oxGetPubKeyLoc(fingerprint string) (string, error) {
+func oxGetPubKeyLoc(jid string) (string, error) {
 	dataDir, err := getDataPath("oxpubkeys/", true)
 	slog.Info("ox: getting public key", "location", dataDir)
 	if err != nil {
 		return strError, fmt.Errorf("ox: get pubkey location: %w", err)
 	}
-	dataFile := dataDir + fingerprint
+	dataFile := dataDir + fsFriendlyJid(jid)
 	slog.Info("ox: getting public key location", "file", dataFile)
 	return dataFile, nil
 }
@@ -597,29 +597,27 @@ func oxRecvPublicKeys(client *xmpp.Client, iqc chan xmpp.IQ, recipient string, f
 		return nil, fmt.Errorf("ox: no item element in reply to public key request")
 	}
 	slog.Info("ox: receiving public keys: received public keys")
-	oxPublicKeyXMLPubkeys := oxPublicKeyXMLItem.SelectElements("pubkey")
-	for _, r := range oxPublicKeyXMLPubkeys {
-		slog.Info("ox: receiving public keys: decoding public", "key", r)
-		data := r.SelectElement("data")
-		if data == nil {
-			continue
-		}
-		decodedPubKey, err := base64.StdEncoding.DecodeString(data.Text())
-		if err != nil {
-			return nil, fmt.Errorf("ox: receive public keys: failed to decode public key: %w", err)
-		}
-		key, err := crypto.NewKey(decodedPubKey)
-		if err != nil {
-			return nil, fmt.Errorf("ox: receive public keys: failed to decode public key: %w", err)
-		}
-		slog.Info("ox: receiving public keys: checking for expiry:", "fingerprint", fingerprint)
-		if key.IsExpired(time.Now().Unix()) {
-			return nil, fmt.Errorf("ox: key is expired: %s", fingerprint)
-		}
-		err = keyring.AddKey(key)
-		if err != nil {
-			return nil, fmt.Errorf("ox: receive public keys: failed adding public key to keyring: %w", err)
-		}
+	oxPublicKeyXMLPubkey := oxPublicKeyXMLItem.SelectElements("pubkey")
+	slog.Info("ox: receiving public keys: decoding public", "key", oxPublicKeyXMLPubkey[0])
+	data := oxPublicKeyXMLPubkey[0].SelectElement("data")
+	if data == nil {
+		return nil, fmt.Errorf("ox: receive public keys: no data element")
+	}
+	decodedPubKey, err := base64.StdEncoding.DecodeString(data.Text())
+	if err != nil {
+		return nil, fmt.Errorf("ox: receive public keys: failed to decode public key: %w", err)
+	}
+	key, err := crypto.NewKey(decodedPubKey)
+	if err != nil {
+		return nil, fmt.Errorf("ox: receive public keys: failed to decode public key: %w", err)
+	}
+	slog.Info("ox: receiving public keys: checking for expiry:", "fingerprint", fingerprint)
+	if key.IsExpired(time.Now().Unix()) {
+		return nil, fmt.Errorf("ox: key is expired: %s", fingerprint)
+	}
+	err = keyring.AddKey(key)
+	if err != nil {
+		return nil, fmt.Errorf("ox: receive public keys: failed adding public key to keyring: %w", err)
 	}
 	return keyring, nil
 }
@@ -701,7 +699,7 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string,
 		return nil, fmt.Errorf("ox: server didn't provide public key fingerprints for %s", recipient)
 	}
 
-	pubKeyRingLocation, err := oxGetPubKeyLoc(pubKeyRingID)
+	pubKeyRingLocation, err := oxGetPubKeyLoc(recipient)
 	if err != nil {
 		return nil, fmt.Errorf("ox: get public keyring: failed to get public key ring location: %w", err)
 	}
@@ -715,27 +713,30 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string,
 			if err != nil {
 				return nil, fmt.Errorf("ox: get public keyring: failed to parse time for saved key: %w", err)
 			}
+			pubKey := pubKeyReadXML.SelectElements("pubkey")
+			if pubKey == nil {
+				return nil, fmt.Errorf("ox: couldn't read public key from cache")
+			}
+			keyByte, err := base64.StdEncoding.DecodeString(pubKey[0].Text())
+			if err != nil {
+				return nil, fmt.Errorf("ox: get public keyring: failed to decode saved key: %w", err)
+			}
+			key, err := crypto.NewKey(keyByte)
+			if err != nil {
+				return nil, fmt.Errorf("ox: get public keyring: failed to parse saved key: %w", err)
+			}
+			if !key.IsExpired(time.Now().Unix()) {
+				err = publicKeyRing.AddKey(key)
+				if err != nil {
+					return nil, fmt.Errorf("ox: get public keyring: failed to add key to public keyring: %w", err)
+				}
+			}
+			storedKeyFingerprint := strings.ToUpper(key.GetFingerprint())
+			if oxTrustMode != "blind" && storedKeyFingerprint != pubKeyRingID {
+				return nil, fmt.Errorf("ox: get public keyring: failed to use stored key %s for %s as server advertises %s but trust mode is set to \"%s\"",
+					storedKeyFingerprint, recipient, pubKeyRingID, oxTrustMode)
+			}
 			if !savedKeysDate.Before(newestKey) {
-				pubKeys := pubKeyReadXML.SelectElements("pubkey")
-				if pubKeys == nil {
-					return nil, fmt.Errorf("ox: couldn't read public keys from cache")
-				}
-				for _, r := range pubKeys {
-					keyByte, err := base64.StdEncoding.DecodeString(r.Text())
-					if err != nil {
-						return nil, fmt.Errorf("ox: get public keyring: failed to decode saved key: %w", err)
-					}
-					key, err := crypto.NewKey(keyByte)
-					if err != nil {
-						return nil, fmt.Errorf("ox: get public keyring: failed to parse saved key: %w", err)
-					}
-					if !key.IsExpired(time.Now().Unix()) {
-						err = publicKeyRing.AddKey(key)
-						if err != nil {
-							return nil, fmt.Errorf("ox: get public keyring: failed to add key to public keyring: %w", err)
-						}
-					}
-				}
 				if publicKeyRing.CanEncrypt(time.Now().Unix()) {
 					return publicKeyRing, nil
 				}
