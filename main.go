@@ -30,14 +30,15 @@ import (
 )
 
 type configuration struct {
-	username   string
-	jserver    string
-	port       string
-	password   string
-	alias      string
-	allowPLAIN bool
-	noRootWarn bool
-	noLPGPWarn bool
+	username    string
+	jserver     string
+	port        string
+	password    string
+	alias       string
+	oxTrustMode string
+	allowPLAIN  bool
+	noRootWarn  bool
+	noLPGPWarn  bool
 }
 
 func closeAndExit(client *xmpp.Client, err error) {
@@ -101,7 +102,7 @@ func main() {
 
 	var (
 		err                                                    error
-		message, user, server, password, alias                 string
+		message, user, server, password, alias, oxTrustMode    string
 		allowPLAIN, pinNoPLAIN, isRoot, noRootWarn, noLPGPWarn bool
 		oxPrivKey                                              *crypto.Key
 		recipients                                             []recipientsType
@@ -279,6 +280,7 @@ func main() {
 		allowPLAIN = config.allowPLAIN
 		noRootWarn = config.noRootWarn
 		noLPGPWarn = config.noLPGPWarn
+		oxTrustMode = config.oxTrustMode
 		slog.Info("config", "allow-plain", config.allowPLAIN)
 	}
 
@@ -627,14 +629,14 @@ func main() {
 		switch {
 		case (*flagOx || *flagLegacyPGP) && !*flagChatroom:
 			slog.Info("requesting OX key for", "JID", re.Jid)
-			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, re.Jid)
+			re.OxKeyRing, err = oxGetPublicKeyRing(client, iqc, re.Jid, oxTrustMode)
 			if err != nil {
 				re.OxKeyRing = nil
 				fmt.Printf("ox: error fetching key for %s: %v\n", re.Jid, err)
 				failure = err
 			}
 		case *flagOx && *flagChatroom:
-			re.OxKeyRing, err = oxGetPublicKeyRingChatroom(client, iqc, drc, re.Jid)
+			re.OxKeyRing, err = oxGetPublicKeyRingChatroom(client, iqc, drc, re.Jid, oxTrustMode)
 			if err != nil {
 				re.OxKeyRing = nil
 				fmt.Println("Couldn't receive keys for:", re.Jid)
@@ -685,7 +687,7 @@ func main() {
 	case *flagOxImportPrivKey != "":
 		slog.Info("importing private OX key:", "file", *flagOxImportPrivKey)
 		err = oxImportPrivKey(validatedOwnJid, *flagOxImportPrivKey,
-			client, iqc)
+			client, iqc, oxTrustMode)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
@@ -714,7 +716,7 @@ func main() {
 		os.Exit(0)
 	case *flagOxRecvPrivKey != "":
 		slog.Info("requesting private OX key from the server")
-		err = oxRecvPrivKey(validatedOwnJid, *flagOxRecvPrivKey, client, iqc, drc)
+		err = oxRecvPrivKey(validatedOwnJid, *flagOxRecvPrivKey, client, iqc, drc, oxTrustMode)
 		if err != nil {
 			cancel()
 			closeAndExit(client, err)
@@ -922,7 +924,7 @@ func main() {
 				var t time.Time
 				if isOx {
 					slog.Info("message is OX encrypted")
-					msg, t, err = oxDecrypt(v, client, iqc, drc, user, oxPrivKey)
+					msg, t, err = oxDecrypt(v, client, iqc, drc, user, oxPrivKey, oxTrustMode)
 					if err != nil {
 						log.Println(err)
 						continue
@@ -933,7 +935,7 @@ func main() {
 					}
 					prefix = "[OX]"
 				} else {
-					msg, t, err = legacyPGPDecrypt(v, client, iqc, user, oxPrivKey)
+					msg, t, err = legacyPGPDecrypt(v, client, iqc, user, oxPrivKey, oxTrustMode)
 					if err != nil {
 						log.Println(err)
 						continue

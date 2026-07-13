@@ -120,7 +120,9 @@ func isLegacyPGPMsg(m xmpp.Chat) bool {
 	return false
 }
 
-func legacyPGPDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user string, oxPrivKey *crypto.Key) (string, time.Time, error) {
+func legacyPGPDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user string, oxPrivKey *crypto.Key,
+	oxTrustMode string,
+) (string, time.Time, error) {
 	var legacyPGPMsg *crypto.PGPMessage
 	var err error
 	sender := strings.Split(m.Remote, "/")[0]
@@ -143,7 +145,7 @@ func legacyPGPDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user s
 		return strError, time.Now(), err
 	}
 	slog.Info("legacy pgp: decrypting: getting senders key", "sender", sender)
-	senderKeyRing, err := oxGetPublicKeyRing(client, iqc, sender)
+	senderKeyRing, err := oxGetPublicKeyRing(client, iqc, sender, oxTrustMode)
 	if err != nil {
 		return strError, time.Now(), err
 	}

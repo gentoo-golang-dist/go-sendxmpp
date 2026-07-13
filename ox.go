@@ -52,7 +52,7 @@ func oxDeleteNodes(jid string, client *xmpp.Client, iqc chan xmpp.IQ, disc chan 
 }
 
 func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, drc chan xmpp.DiscoResult,
-	user string, oxPrivKey *crypto.Key,
+	user string, oxPrivKey *crypto.Key, oxTrustMode string,
 ) (string, time.Time, error) {
 	var cryptMsgByte []byte
 	var senderKeyRing *crypto.KeyRing
@@ -74,12 +74,12 @@ func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, drc chan xmpp
 	}
 	slog.Info("ox: decrypting: getting senders key", "sender", sender)
 	if m.Type == "groupchat" {
-		senderKeyRing, err = oxGetPublicKeyRingChatroom(client, iqc, drc, sender)
+		senderKeyRing, err = oxGetPublicKeyRingChatroom(client, iqc, drc, sender, oxTrustMode)
 		if err != nil {
 			return strError, time.Now(), err
 		}
 	} else {
-		senderKeyRing, err = oxGetPublicKeyRing(client, iqc, sender)
+		senderKeyRing, err = oxGetPublicKeyRing(client, iqc, sender, oxTrustMode)
 		if err != nil {
 			return strError, time.Now(), err
 		}
@@ -168,7 +168,9 @@ func isOxMsg(m xmpp.Chat) bool {
 	return false
 }
 
-func oxImportPrivKey(jid string, privKeyLocation string, client *xmpp.Client, iqc chan xmpp.IQ) error {
+func oxImportPrivKey(jid string, privKeyLocation string, client *xmpp.Client, iqc chan xmpp.IQ,
+	oxTrustMode string,
+) error {
 	xmppURI := "xmpp:" + jid
 	slog.Info("ox: importing private key:", "xmpp-uri", xmppURI)
 	slog.Info("ox: importing private key:", "location", privKeyLocation)
@@ -237,7 +239,7 @@ func oxImportPrivKey(jid string, privKeyLocation string, client *xmpp.Client, iq
 		return fmt.Errorf("ox: import privkey: failed to store private key: %w", err)
 	}
 	slog.Info("ox: importing private key: requesting public key ring")
-	pubKeyRing, err := oxGetPublicKeyRing(client, iqc, jid)
+	pubKeyRing, err := oxGetPublicKeyRing(client, iqc, jid, oxTrustMode)
 	if err == nil {
 		slog.Info("ox: importing private key: checking if public key ring contains", "fingerprint", fingerprint)
 		pubKeys := pubKeyRing.GetKeys()
@@ -622,7 +624,8 @@ func oxRecvPublicKeys(client *xmpp.Client, iqc chan xmpp.IQ, recipient string, f
 	return keyring, nil
 }
 
-func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string) (*crypto.KeyRing, error) {
+func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string, oxTrustMode string,
+) (*crypto.KeyRing, error) {
 	publicKeyRing, err := crypto.NewKeyRing(nil)
 	if err != nil {
 		return nil, fmt.Errorf("ox: get public keyring: failed to create a new keyring: %w", err)
@@ -739,6 +742,9 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string)
 			}
 		}
 	}
+	if oxTrustMode != "blind" {
+		return nil, fmt.Errorf("ox: get public keyring: failed to use stored key for %s but trust mode is set to \"%s\"", recipient, oxTrustMode)
+	}
 	pubKeyRing, err := oxRecvPublicKeys(client, iqc, recipient, pubKeyRingID)
 	if err != nil {
 		return nil, fmt.Errorf("ox: get public keyring: failed to get public keyring: %w", err)
@@ -836,7 +842,7 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, key
 }
 
 func oxGetPublicKeyRingChatroom(client *xmpp.Client, iqc chan xmpp.IQ, drc chan xmpp.DiscoResult,
-	chatroom string,
+	chatroom string, oxTrustMode string,
 ) (*crypto.KeyRing, error) {
 	keyRing, err := crypto.NewKeyRing(nil)
 	if err != nil {
@@ -888,7 +894,7 @@ func oxGetPublicKeyRingChatroom(client *xmpp.Client, iqc chan xmpp.IQ, drc chan 
 			if jid == nil {
 				continue
 			}
-			memberKeyRing, err := oxGetPublicKeyRing(client, iqc, jid.Value)
+			memberKeyRing, err := oxGetPublicKeyRing(client, iqc, jid.Value, oxTrustMode)
 			if err != nil {
 				continue
 			}
@@ -969,7 +975,9 @@ func oxCheckPrivKeyNode(jid string, client *xmpp.Client, iqc chan xmpp.IQ) (xmpp
 	return oxPrivKeyReply, nil
 }
 
-func oxRecvPrivKey(jid string, secret string, client *xmpp.Client, iqc chan xmpp.IQ, drc chan xmpp.DiscoResult) error {
+func oxRecvPrivKey(jid string, secret string, client *xmpp.Client, iqc chan xmpp.IQ, drc chan xmpp.DiscoResult,
+	oxTrustMode string,
+) error {
 	err := checkPEPsupport(jid, client, iqc, drc)
 	if err != nil {
 		return fmt.Errorf("ox: receive private key: %w", err)
@@ -1042,7 +1050,7 @@ func oxRecvPrivKey(jid string, secret string, client *xmpp.Client, iqc chan xmpp
 	}
 	slog.Info("ox: receive private key: requesting public key ring")
 	fingerprint := key.GetFingerprint()
-	pubKeyRing, err := oxGetPublicKeyRing(client, iqc, jid)
+	pubKeyRing, err := oxGetPublicKeyRing(client, iqc, jid, oxTrustMode)
 	if err == nil {
 		slog.Info("ox: receive private key: checking if public key ring contains", "fingerprint", fingerprint)
 		pubKeys := pubKeyRing.GetKeys()

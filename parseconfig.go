@@ -52,6 +52,8 @@ func findConfig() (string, error) {
 // Opens the config file and returns the specified values
 // for username, server and port.
 func parseConfig(configPath string) (output configuration, err error) {
+	// Set default OX trust mode to "blind"
+	output.oxTrustMode = "blind"
 	// Use $XDG_CONFIG_HOME/.config/go-sendxmpp/config,
 	// $XDG_CONFIG_HOME/.config/go-sendxmpp/sendxmpprc or
 	// ~/.sendxmpprc if no config path is specified.
@@ -142,6 +144,11 @@ func parseConfig(configPath string) (output configuration, err error) {
 					output.noLPGPWarn = true
 				} else {
 					output.noLPGPWarn = false
+				}
+			case "ox_trust_mode:":
+				switch strings.ToLower(column[1]) {
+				case "tofu", "blind":
+					output.oxTrustMode = strings.ToLower(column[1])
 				}
 			default:
 				// Try to parse legacy sendxmpp config files.
