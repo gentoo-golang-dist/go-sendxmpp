@@ -741,10 +741,10 @@ func oxGetPublicKeyRing(client *xmpp.Client, iqc chan xmpp.IQ, recipient string,
 					return publicKeyRing, nil
 				}
 			}
+		} else if oxTrustMode != "blind" {
+			return nil, fmt.Errorf("ox: get public keyring: failed to parse date of store key for %s but trust mode is set to \"%s\"",
+				recipient, oxTrustMode)
 		}
-	}
-	if oxTrustMode != "blind" {
-		return nil, fmt.Errorf("ox: get public keyring: failed to use stored key for %s but trust mode is set to \"%s\"", recipient, oxTrustMode)
 	}
 	pubKeyRing, err := oxRecvPublicKeys(client, iqc, recipient, pubKeyRingID)
 	if err != nil {
