@@ -92,7 +92,8 @@ eval_password: [<var>command_to_unlock_your_password</var>]  <br>
 alias: [<var>your_alias</var>]  <br>
 allow_plain: [<var>bool</var>]
 no_root_warning: [<var>bool</var>]
-no_legacy_pgp_warning: [<var>bool</var>]</p>
+no_legacy_pgp_warning: [<var>bool</var>]
+ox_trust_mode: [blind|tofu]</p>
 
 <h2 id="REQUIRED-SETTINGS">REQUIRED SETTINGS</h2>
 
@@ -136,6 +137,11 @@ Allowed values: <strong>true</strong>/<strong>false</strong> (Default: false)</d
 <dd>Boolean to disable the warning when using <strong>legacy PGP</strong>. Please note, that *legacy PGP** is deprecated
 and will be removed in an upcoming update. It is highly recommended to use OX instead.  <br>
 Allowed values: <strong>true</strong>/<strong>false</strong> (Default: false)</dd>
+<dt><code>ox_trust_mode</code></dt>
+<dd>Accepts the strings <strong>tofu</strong> and <strong>blind</strong>. Tofu means trust on first usage and accepts any OX key if none
+is stored in the cache yet. If the key ID changes go-sendxmpp will refuse to encrypt. Blind means
+go-sendxmpp will import and trust any new key that is advertised by the recipient.
+Allowed values: <strong>tofu</strong>/<strong>blind</strong> (Default: blind)</dd>
 </dl>
 
 <h2 id="AUTHOR">AUTHOR</h2>
@@ -153,7 +159,7 @@ License: BSD 2-clause License</p>
 
 <h2 id="SEE-ALSO">SEE ALSO</h2>
 
-<p><a class="man-ref" href="go-sendxmpp.1.html">go-sendxmpp<span class="s">(1)</span></a>, <span class="man-ref">sendxmpp<span class="s">(1)</span></span></p>
+<p><span class="man-ref">go-sendxmpp<span class="s">(1)</span></span>, <span class="man-ref">sendxmpp<span class="s">(1)</span></span></p>
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>

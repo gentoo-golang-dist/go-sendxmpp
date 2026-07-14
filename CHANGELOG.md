@@ -7,6 +7,10 @@
 - Add config option `no_legacy_pgp_warning`.
 - Also disable legacy PGP when running as root (Ox was already disabled).
 - Disable pinning for not using PLAIN when running as root.
+- Add config option `ox_trust_mode` with settings `blind` and `tofu`.
+
+### Changed
+- Due to new `tofu` trust mode for Ox, only one public key per contact is accepted for easier ID handling.
 
 ## [v0.16.0] 2026-06-20
 ### Added
