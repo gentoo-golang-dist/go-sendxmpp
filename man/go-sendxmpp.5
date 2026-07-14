@@ -18,7 +18,13 @@ eval_password: [\fIcommand_to_unlock_your_password\fR]
 .br
 alias: [\fIyour_alias\fR]
 .br
-allow_plain: [\fIbool\fR] no_root_warning: [\fIbool\fR] no_legacy_pgp_warning: [\fIbool\fR] ox_trust_mode: [blind|tofu]
+allow_plain: [\fIbool\fR]
+.br
+no_root_warning: [\fIbool\fR]
+.br
+no_legacy_pgp_warning: [\fIbool\fR]
+.br
+ox_trust_mode: [blind|tofu]
 .SH "REQUIRED SETTINGS"
 If all necessary settings are supplied as command line arguments no config file is needed at all\. Setting \fBjserver\fR and \fBport\fR might not be necessary depending on the used server\.
 .br
@@ -59,7 +65,9 @@ Boolean to disable the warning when using \fBlegacy PGP\fR\. Please note, that *
 Allowed values: \fBtrue\fR/\fBfalse\fR (Default: false)
 .TP
 \fBox_trust_mode\fR
-Accepts the strings \fBtofu\fR and \fBblind\fR\. Tofu means trust on first usage and accepts any OX key if none is stored in the cache yet\. If the key ID changes go\-sendxmpp will refuse to encrypt\. Blind means go\-sendxmpp will import and trust any new key that is advertised by the recipient\. Allowed values: \fBtofu\fR/\fBblind\fR (Default: blind)
+Accepts the strings \fBtofu\fR and \fBblind\fR\. Tofu means trust on first usage and accepts any OX key if none is stored in the cache yet\. If the key ID changes go\-sendxmpp will refuse to encrypt\. Blind means go\-sendxmpp will import and trust any new key that is advertised by the recipient\.
+.br
+Allowed values: \fBtofu\fR/\fBblind\fR (Default: blind)
 .SH "AUTHOR"
 Written by Martin Dosch\.
 .SH "REPORTING BUGS"

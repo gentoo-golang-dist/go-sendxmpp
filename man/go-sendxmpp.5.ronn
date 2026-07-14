@@ -15,10 +15,10 @@ port: [<jabber_port>]
 password: [<your_jabber_password>]    
 eval_password: [<command_to_unlock_your_password>]    
 alias: [<your_alias>]    
-allow_plain: [<bool>]
-no_root_warning: [<bool>]
-no_legacy_pgp_warning: [<bool>]
-ox_trust_mode: [blind|tofu]
+allow_plain: [<bool>]    
+no_root_warning: [<bool>]    
+no_legacy_pgp_warning: [<bool>]    
+ox_trust_mode: [blind|tofu]    
 
 ## REQUIRED SETTINGS
 
@@ -73,7 +73,7 @@ Allowed values: **true**/**false** (Default: false)
 * `ox_trust_mode`:
 Accepts the strings **tofu** and **blind**. Tofu means trust on first usage and accepts any OX key if none
 is stored in the cache yet. If the key ID changes go-sendxmpp will refuse to encrypt. Blind means
-go-sendxmpp will import and trust any new key that is advertised by the recipient.
+go-sendxmpp will import and trust any new key that is advertised by the recipient.    
 Allowed values: **tofu**/**blind** (Default: blind)
 
 ## AUTHOR
