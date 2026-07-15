@@ -611,6 +611,10 @@ func oxRecvPublicKeys(client *xmpp.Client, iqc chan xmpp.IQ, recipient string, f
 	if err != nil {
 		return nil, fmt.Errorf("ox: receive public keys: failed to decode public key: %w", err)
 	}
+	if strings.ToUpper(key.GetFingerprint()) != fingerprint {
+		return nil, fmt.Errorf("ox: receive public keys: received key has fingerprint %s but %s was advertised",
+			strings.ToUpper(key.GetFingerprint()), fingerprint)
+	}
 	slog.Info("ox: receiving public keys: checking for expiry:", "fingerprint", fingerprint)
 	if key.IsExpired(time.Now().Unix()) {
 		return nil, fmt.Errorf("ox: key is expired: %s", fingerprint)

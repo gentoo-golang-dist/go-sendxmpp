@@ -11,6 +11,7 @@
 
 ### Changed
 - Due to new `tofu` trust mode for Ox, only one public key per contact is accepted for easier ID handling.
+- Ox: Check that fingerprint of received key equals the advertised one.
 
 ## [v0.16.0] 2026-06-20
 ### Added
