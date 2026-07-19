@@ -225,6 +225,10 @@ func main() {
 		log.Fatal("Unknown SCRAM mechanism: ", *flagSCRAMPinning)
 	}
 
+	if *flagOxRecvPrivKey != "" && len(*flagOxRecvPrivKey) != 29 {
+		log.Fatal("OX: passphrase to decrypt private key has wrong length: ", len(*flagOxRecvPrivKey), " instead of 29")
+	}
+
 	// Read recipients from command line, if no recipients list is specified, and quit
 	// if none are specified. For listening or sending raw XML it's not required to
 	// specify a recipient except when sending raw messages to MUCs (go-sendxmpp will
