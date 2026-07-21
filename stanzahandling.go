@@ -171,8 +171,8 @@ func rcvStanzas(client *xmpp.Client, ctx context.Context, iqc chan xmpp.IQ, msgc
 		Text    string   `xml:"text"`
 	}
 	var me messageError
-	var received interface{}
-	r := make(chan interface{}, defaultBufferSize)
+	var received any
+	r := make(chan any, defaultBufferSize)
 	e := make(chan error, defaultBufferSize)
 	go func() {
 		for {
