@@ -5,7 +5,7 @@ go 1.25.0
 require (
 	github.com/ProtonMail/gopenpgp/v3 v3.4.1
 	github.com/beevik/etree v1.7.0
-	github.com/gabriel-vasile/mimetype v1.4.13
+	github.com/gabriel-vasile/mimetype v1.4.14
 	github.com/google/uuid v1.6.0
 	github.com/pborman/getopt/v2 v2.1.0
 	github.com/xmppo/go-xmpp v0.3.7
