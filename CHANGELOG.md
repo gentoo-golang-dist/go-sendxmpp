@@ -19,7 +19,7 @@
 ### Added
 - Add Ox support to http-upload.
 - Add Ox support for private group chats.
-- Show error cause if joining MUCs failedi (requires go-xmpp >= v0.3.5).
+- Show error cause if joining MUCs failed (requires go-xmpp >= v0.3.5).
 
 ### Changed
 - Fix `--ox-delete-nodes`.
