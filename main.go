@@ -889,7 +889,7 @@ func main() {
 					}
 				default:
 					slog.Info("sending message to", "JID", recipient.Jid)
-					_, err = client.Send(xmpp.Chat{
+					_, _, err = client.Send(xmpp.Chat{
 						Remote: recipient.Jid,
 						Type:   msgType, Text: message,
 						Subject: *flagSubject,
@@ -1018,7 +1018,7 @@ func main() {
 			case len(*flagHTTPUpload) != 0 && !*flagLegacyPGP && !*flagOx:
 				for _, message = range uploadMessages {
 					slog.Info("sending http-upload message:", "file", message, "JID", recipient.Jid)
-					_, err = client.SendOOB(xmpp.Chat{
+					_, _, err = client.SendOOB(xmpp.Chat{
 						Remote: recipient.Jid,
 						Type:   msgType, Oob: xmpp.Oob{Url: message}, Subject: *flagSubject,
 					})
@@ -1063,7 +1063,7 @@ func main() {
 				}
 				for _, message = range uploadMessages {
 					slog.Info("sending legacy pgp http-upload message:", "file", message, "JID", recipient.Jid)
-					_, err = client.SendOOB(xmpp.Chat{
+					_, _, err = client.SendOOB(xmpp.Chat{
 						Remote: recipient.Jid,
 						Type:   msgType, Oob: xmpp.Oob{Url: message}, Subject: *flagSubject,
 					})
@@ -1076,7 +1076,7 @@ func main() {
 			// (Hopefully) temporary workaround due to go-xmpp choking on URL encoding.
 			// Once this is fixed in the lib the http-upload case above can be reused.
 			case *flagOOBFile != "":
-				_, err = client.SendOOB(xmpp.Chat{
+				_, _, err = client.SendOOB(xmpp.Chat{
 					Remote: recipient.Jid,
 					Type:   msgType, Oob: xmpp.Oob{Url: message}, Subject: *flagSubject,
 				})
@@ -1119,7 +1119,7 @@ func main() {
 				}
 			default:
 				slog.Info("sending message to", "JID", recipient.Jid)
-				_, err = client.Send(xmpp.Chat{
+				_, _, err = client.Send(xmpp.Chat{
 					Remote: recipient.Jid,
 					Type:   msgType, Text: message,
 					Subject: *flagSubject,
