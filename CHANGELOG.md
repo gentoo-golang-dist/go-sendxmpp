@@ -1,6 +1,12 @@
 # Changelog
 ## UNRELEASED
 
+### Added
+- Add support for XEP-0515: TLS Channel-Binding Downgrade Protection (via go-xmpp >= v0.4.0).
+
+### Changed
+- Changed SCRAM behavior to better follow XEP-0440: SASL Channel-Binding Type Capability (via go-xmpp >= v0.4.0).
+
 ## [v0.17.0] 2026-07-24
 ### Added
 - Add `--ox-transfer-private-key` to transfer the encrypted private key to PEP to transfer it to other devices (requires go-xmpp >= v0.3.7).
