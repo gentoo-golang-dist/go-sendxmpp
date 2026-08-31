@@ -57,7 +57,7 @@ func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, drc chan xmpp
 	var cryptMsgByte []byte
 	var senderKeyRing *crypto.KeyRing
 	var err error
-	sender := strings.Split(m.Remote, "/")[0]
+	sender, _, _ := strings.Cut(m.Remote, "/")
 	for _, r := range m.OtherElem {
 		if r.XMLName.Space == nsOx {
 			cryptMsgByte, err = base64.StdEncoding.DecodeString(r.InnerXML)
@@ -119,7 +119,7 @@ func oxDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, drc chan xmpp
 	if jid == nil {
 		return strError, time.Now(), fmt.Errorf("ox: no jid attribute")
 	}
-	jidAttrib := strings.Split(jid.Value, "/")[0]
+	jidAttrib, _, _ := strings.Cut(jid.Value, "/")
 	slog.Info("ox: decrypting: comparing jid attribute with local user",
 		"jid-attribute", jidAttrib, "user", user)
 	if jidAttrib != user && m.Type != "groupchat" {
@@ -776,7 +776,7 @@ func oxEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient string, key
 	if message == "" {
 		return "", nil
 	}
-	ownJid := strings.Split(client.JID(), "/")[0]
+	ownJid, _, _ := strings.Cut(client.JID(), "/")
 	if recipient != ownJid && !groupchat {
 		opk, err := oxPrivKey.GetPublicKey()
 		if err == nil {

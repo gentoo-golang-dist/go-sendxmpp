@@ -41,7 +41,7 @@ func legacyPGPEncrypt(client *xmpp.Client, oxPrivKey *crypto.Key, recipient stri
 	if message == "" {
 		return "", nil
 	}
-	ownJid := strings.Split(client.JID(), "/")[0]
+	ownJid, _, _ := strings.Cut(client.JID(), "/")
 	if recipient != ownJid {
 		opk, err := oxPrivKey.GetPublicKey()
 		if err == nil {
@@ -125,7 +125,7 @@ func legacyPGPDecrypt(m xmpp.Chat, client *xmpp.Client, iqc chan xmpp.IQ, user s
 ) (string, time.Time, error) {
 	var legacyPGPMsg *crypto.PGPMessage
 	var err error
-	sender := strings.Split(m.Remote, "/")[0]
+	sender, _, _ := strings.Cut(m.Remote, "/")
 	for _, r := range m.OtherElem {
 		if r.XMLName.Space == nsJabberEncrypted {
 			armored := legacyPGPMsgBegin +
