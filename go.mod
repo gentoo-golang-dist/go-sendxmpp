@@ -1,6 +1,6 @@
 module salsa.debian.org/mdosch/go-sendxmpp
 
-go 1.25.0
+go 1.26.0
 
 require (
 	github.com/ProtonMail/gopenpgp/v3 v3.4.1
@@ -8,8 +8,8 @@ require (
 	github.com/gabriel-vasile/mimetype v1.4.15
 	github.com/google/uuid v1.6.0
 	github.com/pborman/getopt/v2 v2.2.0
-	github.com/xmppo/go-xmpp v0.3.8-0.20260814063538-0ee5bc876880
-	golang.org/x/crypto v0.55.0
+	github.com/xmppo/go-xmpp v0.3.8-0.20260831180801-edd8c019e222
+	golang.org/x/crypto v0.56.0
 	golang.org/x/net v0.58.0
 	salsa.debian.org/mdosch/xmppsrv v0.3.3
 )
