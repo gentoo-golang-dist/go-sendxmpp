@@ -1,5 +1,5 @@
 # Changelog
-## UNRELEASED
+## [v0.17.1] 2026-10-17
 
 ### Added
 - Add support for XEP-0515: TLS Channel-Binding Downgrade Protection (via go-xmpp >= v0.4.0).
