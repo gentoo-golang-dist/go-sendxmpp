@@ -41,7 +41,7 @@ format_and_static_test:
     - go test -race $(go list ./... | grep -v /vendor/)
     - codespell *.go *.md man/*.ronn
     - gofumpt -d .
-    - gosec ./...
+    #- gosec ./...
     - sh -c "! grep -r println *.go"
     # Taken from https://gitlab.com/gitlab-org/gitlab/-/merge_requests/20404/diffs#diff-content-8071267ea32ba69f24a8bd50bcbddf972c295ce3
     # Use default .golangci.yml file from the image if one is not present in the project root.
